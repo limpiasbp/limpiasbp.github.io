@@ -1349,19 +1349,30 @@ function mostrarRes(txt, ok) {
   r.classList.add(ok ? 'ok' : 'bloq');
   if (r.scrollIntoView) r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
+function copiarTexto(t) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    var ok = document.execCommand('copy'); document.body.removeChild(ta);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function () {});
+    return ok;
+  } catch (e) { return false; }
+}
 document.getElementById('copy').addEventListener('click', function () {
   estadoCopia();
   if (S.enviando || !(pasosListos() && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto))) return;
   var c = calcular(), btn = this, ct = citaTexto(c.max);
   var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), tel: S.tel.trim(), total: c.total,
     extras: c.lineas.filter(function (l) { return !l.base; }).map(function (l) { return l.n; }), texto: textoResumen(), web: '' };
+  var copiado = copiarTexto(payload.texto);
   S.enviando = true; btn.disabled = true; btn.textContent = 'Reservando…';
   document.getElementById('reserva-res').hidden = true;
   fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       if (j && j.ok) {
-        mostrarRes('✓ Reserva enviada para el ' + ct + ' Bloqueamos tu horario y te contactaremos al teléfono que indicaste para coordinar el acceso y las llaves.', true);
+        mostrarRes('✓ Reserva enviada para el ' + ct + ' Bloqueamos tu horario y te contactaremos al teléfono que indicaste para coordinar el acceso y las llaves.' + (copiado ? ' Copiamos el resumen de tu cotización para que lo puedas pegar.' : ''), true);
         S.dia = null; S.hora = null;
       } else if (j && j.error === 'ocupado') {
         mostrarRes('Ese horario se acaba de ocupar. Elige otro, por favor.', false);
