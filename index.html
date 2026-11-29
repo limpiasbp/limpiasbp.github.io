@@ -1376,7 +1376,7 @@ document.getElementById('copy').addEventListener('click', function () {
     .then(function (r) { return r.json(); })
     .then(function (j) {
       if (j && j.ok) {
-        mostrarRes('✓ Reserva enviada para el ' + ct + ' Bloqueamos tu horario y te contactaremos al teléfono que indicaste para coordinar el acceso y las llaves.' + (copiado ? ' Copiamos el resumen de tu cotización para que lo puedas pegar.' : ''), true);
+        mostrarRes('✓ Reserva enviada para el ' + ct + ' Bloqueamos tu horario y te contactaremos al teléfono que indicaste para coordinar el acceso y las llaves.' + (copiado ? ' Copiamos el resumen de tu cotización para que lo puedas pegar en Notas o en un mensaje de WhatsApp.' : ''), true);
         S.dia = null; S.hora = null; S.reservado = true;
       } else if (j && j.error === 'ocupado') {
         mostrarRes('Ese horario se acaba de ocupar. Elige otro, por favor.', false);
