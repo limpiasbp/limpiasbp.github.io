@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LimpIA Cotizador</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: cotizador de una columna en celular y dos columnas (formulario + resumen fijo) en pantalla ancha.
+   Turquesa y verde como acento, fondo beige y blanco, números siempre visibles. */
+:root {
+  --bg: #F6F2E9;
+  --surface: #FFFFFF;
+  --ink: #2B5146;
+  --muted: #5F7169;
+  --line: #E2DCCD;
+  --accent: #5CCFB8;
+  --accent-text: #11806F;
+  --accent-ink: #0E3B32;
+  --accent-soft: #E6F6F0;
+  --warn: #7A6232;
+  --warn-soft: #F1E8D3;
+  --track: #E5E8E4;
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 20px 16px 120px; }
+
+/* Encabezado */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+.brand-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; }
+.brand-mark svg { width: 18px; height: 18px; }
+.brand-logo { height: 52px; width: auto; display: block; }
+.tag { font-size: 12px; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 4px 10px; border-radius: 999px; }
+[hidden] { display: none !important; }
+.nav { display: flex; gap: 4px; margin-top: 14px; border-bottom: 1px solid var(--line); }
+.nav a { padding: 12px 18px; text-decoration: none; color: var(--muted); font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.nav a:hover { color: var(--ink); }
+.nav { overflow-x: auto; overflow-y: hidden; padding-bottom: 1px; scrollbar-width: none; -ms-overflow-style: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { white-space: nowrap; }
+@media (max-width: 480px) { .nav a { padding: 12px 10px; font-size: 14px; } }
+.nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.cta { display: inline-block; margin-top: 22px; padding: 14px 24px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+.cta:hover { filter: brightness(1.06); }
+.sec-title { font-size: 24px; margin: 36px 0 12px; }
+.how { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 700px) { .how { grid-template-columns: repeat(3, 1fr); } }
+.how > .card { margin: 0; }
+@media (min-width: 700px) { #cob-grid.how { grid-template-columns: repeat(2, 1fr); } }
+.how h3 { font-size: 18px; margin: 10px 0 6px; }
+.how p { color: var(--muted); font-size: 15px; }
+.ej-price { font-family: var(--font-display); font-size: 34px; font-weight: 700; letter-spacing: -0.02em; margin: 6px 0 2px; }
+.ej-meta { color: var(--muted); font-size: 14px; }
+.menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 700px) { .menu-grid { grid-template-columns: repeat(2, 1fr); } }
+.menu-grid > .card { margin: 0; }
+.menu-grid h3 { font-size: 18px; margin-bottom: 8px; }
+.plist { list-style: none; margin: 0; padding: 0; font-size: 15px; }
+.plist li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.plist li:last-child { border-bottom: 0; }
+.plist li span:last-child { font-weight: 600; white-space: nowrap; }
+.cta-card { margin-top: 28px !important; display: flex; flex-direction: column; align-items: flex-start; background: var(--accent-soft); border-color: var(--accent); }
+.cta-card h2 { font-size: 24px; }
+.cta-card p { color: var(--muted); margin-top: 6px; }
+.hero { margin: 28px 0 24px; max-width: 640px; }
+.hero h1 { font-size: clamp(30px, 7vw, 46px); font-weight: 700; letter-spacing: -0.02em; }
+.hero-wrap { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; margin: 16px 0 24px; }
+.hero-wrap .hero { margin: 0; max-width: 560px; }
+.piloto { margin: 0; order: -1; }
+.piloto img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 0%; border-radius: 16px; }
+@media (min-width: 760px) {
+  .hero-wrap { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 36px; }
+  .piloto { order: 0; }
+  .piloto img { aspect-ratio: 3 / 4; object-position: 50% 0%; }
+}
+.hero p { margin-top: 12px; color: var(--muted); font-size: 17px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.chip { font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); }
+
+.mas { margin-top: 10px; font-size: 13px; }
+.mas summary { cursor: pointer; font-weight: 600; color: var(--accent-text); padding: 4px 0; }
+.mas p { margin-top: 8px; }
+/* Disposición */
+.layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+@media (min-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; }
+  .summary { position: sticky; top: 16px; max-height: calc(100vh - 32px); display: flex; }
+  .summary > .card { display: flex; flex-direction: column; width: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .summary > .card > * { flex-shrink: 0; }
+  .summary .lines .l-det { display: none; }
+  .summary .lines { max-height: 28vh; overflow-y: auto; scrollbar-width: thin; }
+  .bar { display: none !important; }
+  .wrap { padding-bottom: 48px; }
+}
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 16px; }
+.contacto-card { display: grid; grid-template-columns: 160px 1fr; gap: 20px 24px; align-items: center; }
+.contacto-foto { width: 160px; height: 160px; border-radius: 8px; object-fit: cover; display: block; }
+.contacto-info h2 { margin: 0 0 8px; }
+.contacto-info p { margin: 0 0 8px; }
+.contacto-info .contacto-nombre { font-size: 1.1rem; line-height: 1.4; }
+.contacto-info .contacto-zona { color: var(--muted); margin-bottom: 0; }
+.contacto-botones { grid-column: 1 / -1; display: flex; gap: 12px; flex-wrap: wrap; }
+.contacto-botones .cta { margin-top: 0; flex: 1 1 200px; text-align: center; }
+.contacto-botones .cta-sec { background: transparent; border: 2px solid var(--accent); color: var(--accent-text); }
+@media (max-width: 520px) { .contacto-card { grid-template-columns: 1fr; justify-items: start; } .contacto-foto { width: 120px; height: 120px; } .contacto-botones { width: 100%; } }
+.cond-hero { background: var(--accent-soft); border: 1px solid var(--line); border-radius: 16px; padding: 22px 20px; }
+.cond-hero h2 { margin: 0 0 6px; }
+.cond-hero p { margin: 0 0 16px; }
+.cond-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.cond-chips li { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px 8px 10px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.cond-chips svg { width: 20px; height: 20px; color: var(--accent-text); flex: none; }
+.cond-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.cond-grid > .card { margin: 0; }
+.cond-card { display: flex; gap: 14px; align-items: flex-start; }
+.cond-wide { grid-column: 1 / -1; }
+.cond-ico { flex: none; width: 46px; height: 46px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); display: flex; align-items: center; justify-content: center; }
+.cond-card h3 { margin: 2px 0 6px; }
+.cond-card p { margin: 0 0 8px; }
+.cond-reglas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+.cond-regla { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 12px; font-size: 14px; }
+.cond-regla svg { width: 22px; height: 22px; flex: none; }
+.cond-regla strong { display: block; margin-bottom: 2px; }
+.cond-regla.ok { background: var(--accent-soft); color: var(--accent-ink); }
+.cond-regla.ok svg { color: var(--accent-text); }
+.cond-regla.no { background: var(--warn-soft); color: var(--warn); }
+.cond-nota { color: var(--muted); font-size: 14px; margin-bottom: 0 !important; }
+.cond-cta { text-align: center; }
+@media (max-width: 640px) { .cond-grid, .cond-reglas { grid-template-columns: 1fr; } .cond-chips li { width: 100%; } }
+.sbp-inline { display: inline-flex; align-items: center; gap: 6px; background: #131F32; color: #F6F7F4; border-radius: 8px; padding: 1px 9px 1px 7px; font-weight: 600; font-size: 0.92em; line-height: 1.5; text-decoration: none; vertical-align: baseline; white-space: nowrap; }
+.sbp-inline svg { flex: none; }
+.garantias { list-style: none; margin: 28px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.garantias li { display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.garantias svg { width: 38px; height: 38px; padding: 8px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); box-sizing: border-box; }
+.garantias strong { display: block; color: var(--ink); font-size: 15px; }
+@media (max-width: 640px) { .garantias { grid-template-columns: 1fr; gap: 12px; } .garantias li { flex-direction: row; align-items: center; gap: 12px; } }
+.cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; margin-top: 24px; }
+.cta-row > .card, .cta-row > .card + .card { margin: 0; display: flex; flex-direction: column; }
+.urgente-card a { white-space: nowrap; }
+.cta-row .cta { align-self: flex-start; margin-top: auto; }
+.cta-row > .cta-card { margin-top: 0 !important; }
+.cta-row .cta-card p { margin-bottom: 16px; }
+@media (max-width: 720px) { .cta-row { grid-template-columns: 1fr; } }
+.card + .card { margin-top: 16px; }
+.how > .card + .card, .menu-grid > .card + .card { margin-top: 0; }
+.layout > main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.step-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+.step-n { font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--accent-text); background: var(--accent-soft); width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; flex: none; }
+.card h2 { font-size: 21px; }
+.card h3 { font-size: 17px; }
+.about { padding: 8px 4px 0; max-width: 640px; }
+.about h2 { font-size: 26px; margin-bottom: 14px; }
+.about p { font-size: 17px; line-height: 1.65; margin: 0 0 18px; }
+.about .about-sign { margin-bottom: 0; }
+.about h3 { font-size: 20px; margin: 28px 0 8px; }
+.about ul { padding-left: 20px; margin: 0 0 22px; }
+.about li { font-size: 17px; line-height: 1.6; margin-bottom: 10px; }
+.img-slot { aspect-ratio: 16 / 9; width: 100%; margin: 4px 0 22px; border-radius: 16px; background: var(--accent-soft); overflow: hidden; color: var(--accent-text); display: grid; place-items: center; font-weight: 600; }
+.img-slot img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; display: block; }
+.ref-just { font-size: 13px; line-height: 1.45; color: var(--ink); margin: 10px 0 0; }
+.ref-det { border-top: 1px solid var(--line); padding: 10px 0; }
+.ref-det:first-of-type { border-top: 0; }
+.ref-det summary { display: flex; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 600; font-size: 15px; }
+.ref-det p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.hint { color: var(--muted); font-size: 14px; margin: 4px 0 14px; }
+
+/* Datos del departamento */
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+.seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.seg-b { flex: 0 0 auto; padding: 8px 16px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.seg-b[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.seg-b:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.field > label, .field > .lbl { font-size: 14px; font-weight: 600; }
+.field > label.una { height: 20px; line-height: 20px; white-space: nowrap; }
+.field > label.una .sub { line-height: 1; }
+.field .sub { font-size: 13px; color: var(--muted); font-weight: 400; }
+.aviso-min { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; font-weight: 600; }
+.err { font-size: 13px; color: #b3261e; min-height: 0; }
+.aviso-sector { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #8c1d18; border: 1px solid #f0b8b4; font-size: 14px; font-weight: 600; }
+.aviso-sector[hidden] { display: none; }
+select.input { appearance: auto; }
+.cob-list { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+.cob-list li { margin: 2px 0; }
+.cob-sub { font-size: 12px; color: var(--muted); margin: 10px 0 2px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.err:empty { display: none; }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.input[aria-invalid="true"] { border-color: #b3261e; }
+.input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); min-height: 46px; }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); overflow: hidden; align-self: flex-start; }
+.stepper output { min-width: 40px; text-align: center; font-weight: 600; }
+.sb { width: 44px; height: 44px; border: 0; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: var(--accent-text); }
+.sb:hover { background: var(--accent-soft); }
+.sb[disabled] { opacity: .35; cursor: default; }
+
+/* Opciones con casilla */
+.opts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 4px 10px 4px 4px; background: var(--bg); }
+.opt.on { border-color: var(--accent); background: var(--accent-soft); }
+.opt-main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 8px 6px 8px 8px; cursor: pointer; }
+.opt-main input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--muted); flex: none; display: grid; place-items: center; background: var(--surface); }
+.box svg { width: 14px; height: 14px; opacity: 0; }
+.opt-main input:checked + .box { background: var(--accent); border-color: var(--accent); }
+.opt-main input:checked + .box svg { opacity: 1; }
+.opt-main input:focus-visible + .box { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opt-text { display: flex; flex-direction: column; min-width: 0; }
+.opt-name { font-weight: 600; }
+.opt-det { font-size: 13px; color: var(--muted); }
+.opt-right { display: flex; align-items: center; gap: 8px; flex: none; }
+.opt-price { font-weight: 600; white-space: nowrap; }
+.opt-amt { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.opt-time { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.opt-time:empty { display: none; }
+.opt-time.up { color: var(--accent-text); font-weight: 600; }
+.opt .stepper .sb { width: 36px; height: 36px; font-size: 20px; }
+.opt .stepper output { min-width: 28px; }
+.unit { font-size: 12px; color: var(--muted); }
+.group-note { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.sq-row { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--track); }
+.sqbtn { min-height: 40px; padding: 8px 16px; border: 2px solid transparent; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.sqbtn[aria-pressed="true"] { background: var(--surface); border-color: var(--accent); color: var(--accent-text); }
+.sqbtn[aria-pressed="false"]:hover { color: var(--ink); }
+.sqbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .sqbtn { transition: none; } }
+.linkbtn { background: none; border: 0; color: var(--accent-text); font-weight: 600; cursor: pointer; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+.subhead { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 8px; }
+
+/* Espacios del departamento */
+.space { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 16px; }
+.space + .space { margin-top: 14px; }
+.space-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.space-head h3 { font-size: 19px; }
+.space-meta { display: flex; align-items: baseline; gap: 14px; }
+.space-sub { font-weight: 600; color: var(--muted); font-size: 14px; min-width: 70px; text-align: right; }
+.space-sub.has { color: var(--accent-text); }
+.base-card { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border: 2px solid var(--accent); background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+.base-card b { font-family: var(--font-display); font-size: 26px; letter-spacing: -0.02em; }
+.base-card .sub { font-size: 13px; color: var(--muted); display: block; }
+.inc { margin: -4px 0 8px; padding-left: 20px; font-size: 14px; color: var(--ink); }
+.inc li { margin: 2px 0; }
+.aviso { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--warn); background: var(--warn-soft); color: var(--warn); font-size: 14px; font-weight: 600; }
+.aviso b { text-transform: uppercase; letter-spacing: .04em; font-size: 12px; margin-right: 6px; }
+.opt.has-modo { flex-wrap: wrap; }
+.modo { flex-basis: 100%; padding: 2px 10px 12px 46px; font-size: 14px; }
+.modo-q { font-weight: 600; margin: 0 0 8px; }
+.modo-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.modo label { flex: 1 1 160px; cursor: pointer; display: block; }
+.modo input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.modo-btn { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); }
+.modo-btn b { font-size: 15px; }
+.modo-btn .mp { font-weight: 700; color: var(--accent-text); }
+.modo input:checked + .modo-btn { border-color: var(--accent); background: var(--accent-soft); }
+.modo input:focus-visible + .modo-btn { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opt-price .up { color: var(--accent-text); }
+.delta { display: inline-block; font-size: 13px; font-weight: 700; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease; }
+.delta.show { opacity: 1; transform: none; }
+.delta.neg { background: var(--warn-soft); color: var(--warn); }
+@media (prefers-reduced-motion: reduce) { .delta { transition: none; } }
+
+/* Calendario */
+.cal-info { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; background: var(--accent-soft); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+.cal-info b { font-family: var(--font-display); font-size: 20px; letter-spacing: -0.01em; }
+.cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-nav h3 { font-size: 18px; text-transform: capitalize; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-dow { font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; padding: 4px 0; }
+.day { min-height: 46px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px; font-weight: 600; }
+.day small { font-size: 10px; font-weight: 500; color: var(--muted); }
+.day.free { background: var(--accent-soft); border-color: var(--accent); }
+.day.free small { color: var(--accent-text); }
+.day[disabled] { opacity: .4; cursor: default; background: transparent; border-color: transparent; }
+.day[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.day[aria-pressed="true"] small { color: var(--accent-ink); }
+.day.blank { visibility: hidden; }
+.hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 10px; }
+.hour { min-height: 44px; border: 1px solid var(--accent); border-radius: 10px; background: var(--surface); color: var(--accent-text); font-weight: 600; cursor: pointer; }
+.hour[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.cal-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 10px; }
+.cal-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 5px; border: 1px solid var(--accent); background: var(--accent-soft); }
+.cal-legend i.na { background: transparent; border-color: var(--line); }
+.cita { margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--accent-text); }
+.cita.pend { color: var(--muted); font-weight: 500; }
+
+/* Resumen */
+.summary .card { border-width: 2px; border-color: var(--accent); }
+.summary h2 { font-size: 20px; margin-bottom: 12px; }
+.lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.lines li { display: flex; justify-content: space-between; gap: 12px; }
+.lines .l-det { display: block; font-size: 12px; color: var(--muted); }
+.lines .l-amt { font-weight: 600; white-space: nowrap; text-align: right; }
+.lines .l-min { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.time-row { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+.time-row > span:first-child { font-weight: 600; }
+.tope { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 600; }
+.time-hint { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+.time { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.lines .rec .l-amt { color: var(--warn); }
+.empty { color: var(--muted); font-size: 14px; }
+.total-row { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.total-row span:first-child { font-weight: 600; }
+.total { font-family: var(--font-display); font-size: 36px; font-weight: 700; letter-spacing: -0.02em; }
+
+.meter { margin-top: 16px; }
+.meter-track { position: relative; height: 12px; border-radius: 999px; background: var(--track); }
+.meter-fill { z-index: 1; position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); transition: width .25s ease; max-width: 100%; }
+.meter.over .meter-fill { background: var(--warn); }
+.meter-band { position: absolute; top: -4px; bottom: -4px; z-index: 2; border: 2px solid var(--accent-text); border-radius: 6px; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .6) 0 4px, rgba(255, 255, 255, 0) 4px 8px); pointer-events: none; }
+.meter.dentro .meter-msg { font-size: 13px; font-weight: 500; }
+.meter-bracket { position: absolute; top: 22px; height: 6px; border: 2px solid var(--accent-text); border-top: 0; border-radius: 0 0 5px 5px; opacity: .75; }
+.meter.has-range .meter-scale { margin-top: 28px; }
+.meter.has-range .meter-tick { display: none; }
+.meter.has-range #scale-avg { color: var(--accent-text); font-weight: 600; }
+.meter-tick { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); border-radius: 2px; }
+.meter-scale { position: relative; height: 18px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.meter-scale span { position: absolute; top: 0; white-space: nowrap; }
+.meter-msg { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--accent-text); }
+.meter.over .meter-msg { color: var(--warn); }
+
+.btn { width: 100%; margin-top: 16px; min-height: 50px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 16px; cursor: pointer; }
+.btn:hover { filter: brightness(1.06); }
+.btn-sec { margin-top: 10px; background: var(--surface); color: var(--accent-text); border: 2px solid var(--accent); }
+.btn-sec:disabled { background: transparent; color: var(--muted); border-color: var(--line); cursor: not-allowed; }
+.copied { margin-top: 8px; font-size: 13px; color: var(--muted); min-height: 18px; }
+.copied.bloq { margin-bottom: 4px; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: 14px; font-weight: 600; line-height: 1.35; }
+.copied.ok { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); border: 2px solid var(--accent); font-size: 15px; font-weight: 700; line-height: 1.35; animation: copiado .25s ease-out; }
+@keyframes copiado { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .copied.ok { animation: none; } }
+.sample { margin-top: 10px; width: 100%; min-height: 120px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 10px; font-size: 13px; }
+
+.foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); max-width: 720px; }
+
+/* Transición sutil al cambiar de pestaña: la vista entra con un leve desvanecido y desplazamiento */
+#view-inicio, #view-cotizar, #view-nosotros, #view-condiciones, #view-contacto { animation: vista-der .4s cubic-bezier(.22, .8, .3, 1) both; }
+body[data-dir="izq"] #view-inicio, body[data-dir="izq"] #view-cotizar, body[data-dir="izq"] #view-nosotros, body[data-dir="izq"] #view-condiciones, body[data-dir="izq"] #view-contacto { animation-name: vista-izq; }
+@keyframes vista-der { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes vista-izq { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+body { overflow-x: hidden; }
+.nav a { transition: color .2s ease, border-color .2s ease; }
+@media (prefers-reduced-motion: reduce) { #view-inicio, #view-cotizar, #view-nosotros, #view-condiciones, #view-contacto { animation: none; } .nav a { transition: none; } }
+
+/* Barra inferior en celular */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 12px; z-index: 5; }
+.bar-total { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1; }
+.bar-time { font-size: 13px; font-weight: 600; margin-top: 4px; }
+.bar-msg { font-size: 12px; color: var(--accent-text); font-weight: 600; margin-top: 4px; }
+.bar.over .bar-msg { color: var(--warn); }
+.bar button { background: var(--accent); color: var(--accent-ink); border: 0; cursor: pointer; font-weight: 600; padding: 12px 16px; border-radius: 12px; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { .meter-fill { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><img src="logo-limpia.png" alt="LimpIA" class="brand-logo"></div>
+  </header>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#inicio" id="tab-inicio">Inicio</a>
+    <a href="#cotizar" id="tab-cotizar">Cotizar</a>
+    <a href="#nosotros" id="tab-nosotros">Quiénes somos</a>
+    <a href="#condiciones" id="tab-condiciones">Condiciones</a>
+    <a href="#contacto" id="tab-contacto">Contacto</a>
+  </nav>
+
+  <div id="view-inicio">
+  <div class="hero-wrap">
+  <section class="hero">
+    <h1>Una limpieza base completa. Los extras, a tu medida.</h1>
+    <p>Limpieza de recambio para departamentos de arriendo de temporada en La Serena y Coquimbo. El precio base según el tamaño de tu departamento ya incluye la limpieza completa de un recambio, y encima puedes sumar los extras que necesites.</p>
+    <div class="chips">
+      <span class="chip">Precio base según tu departamento</span>
+      <span class="chip">Extras por espacio</span>
+      <span class="chip">Precio visible mientras marcas, bajo el promedio del mercado</span>
+    </div>
+    <a class="cta" href="#cotizar">Cotizar mi departamento</a>
+    <ul class="garantias">
+      <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span><strong>Reservas con 12 horas</strong>de anticipación mínima</span></li>
+      <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M10 14l4 4M14 14l-4 4"/></svg><span><strong>Cancelación gratis</strong>hasta 24 horas antes</span></li>
+      <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18M7 15h3"/></svg><span><strong>Pagas después</strong>del servicio</span></li>
+    </ul>
+  </section>
+  <figure class="piloto">
+    <img src="piloto.jpg" alt="Departamento piloto con living, cocina y comedor ordenados" loading="eager">
+  </figure>
+  </div>
+
+  <h2 class="sec-title">Cómo funciona</h2>
+  <div class="how">
+    <div class="card"><span class="step-n" aria-hidden="true">1</span><h3>Cuéntanos tu departamento</h3><p>Dormitorios y baños. Con eso fijamos tu precio base.</p></div>
+    <div class="card"><span class="step-n" aria-hidden="true">2</span><h3>Suma extras por espacio</h3><p>El precio base ya cubre la limpieza completa y cada extra suma su precio.</p></div>
+    <div class="card"><span class="step-n" aria-hidden="true">3</span><h3>Mira cómo cambia el precio</h3><p>El total se actualiza al instante y se compara con el promedio de mercado.</p></div>
+  </div>
+
+  <h2 class="sec-title">Dónde atendemos</h2>
+  <p class="hint" id="cob-hint"></p>
+  <div class="how" id="cob-grid"></div>
+
+  <h2 class="sec-title">Ejemplos de precio</h2>
+  <div class="how" id="ej-grid"></div>
+  <p class="hint" id="ej-note" style="margin-top:10px"></p>
+
+  <div class="cta-row">
+  <div class="card cta-card">
+    <h2>¿Cuánto cuesta tu departamento?</h2>
+    <p>Arma tu limpieza en un minuto y mira el precio al instante.</p>
+    <a class="cta" href="#cotizar">Ir a cotizar</a>
+  </div>
+
+  <div class="card urgente-card" style="background:#FFF1E6;border:2px solid #E8590C">
+    <h2 style="font-size:18px;color:#C2410C">¿Necesitas un servicio urgente?</h2>
+    <p style="color:#7C2D12;margin-top:6px">Comunícate directamente con Martin Marin al <a href="https://wa.me/56944100640" style="color:#C2410C;font-weight:700;text-decoration:underline">+56 9 4410 0640</a>.</p>
+  </div>
+  </div>
+  </div>
+
+  <div id="view-nosotros" hidden>
+    <article class="about">
+      <h2>Quiénes somos</h2>
+      <p>Somos un servicio de limpieza de recambio para departamentos de arriendo temporal en La Serena y Coquimbo. Sabemos lo importante que es tu propiedad, por eso trabajamos para que puedas entregarla con tranquilidad y recibirla lista para el próximo huésped.</p>
+      <p>LimpIA es un proyecto de <a class="sbp-inline" href="https://generalsbp01-cpu.github.io/sbp-sitio/" target="_blank" rel="noopener" aria-label="Smart Business Performance (SBP), abre su sitio"><svg width="14" height="16" viewBox="0 0 160 182" aria-hidden="true"><path d="M62 0 L0 146 C30 112 62 86 80 86 C86 86 88 90 92 96 L155 178 C158 180 157 176 153 168 C130 120 90 60 62 0 Z" fill="#D4B55A"></path></svg>Smart Business Performance</a>, un emprendimiento que ayuda a integrar la tecnología en la vida cotidiana de las personas y en los negocios, con la convicción de que no es solo para grandes empresas.</p>
+      <div class="img-slot" id="about-img"><img src="bahia-limpia.jpg" alt="Bahía de Coquimbo y La Serena, con la Cruz del Tercer Milenio y el Faro Monumental" loading="lazy"></div>
+      <h3>Misión</h3>
+      <p>Cuidar cada departamento como si fuera nuestro y dejarlo impecable para el siguiente huésped, usando la tecnología para que coordinar una limpieza sea simple, transparente y sin sorpresas.</p>
+      <h3>Visión</h3>
+      <p>Ser el servicio de limpieza de recambio en el que los propietarios de la región confían, y seguir incorporando tecnología, como la automatización y los robots de limpieza, para que cuidar una propiedad sea cada vez más fácil.</p>
+      <h3>Valores</h3>
+      <ul>
+        <li><strong>Confianza y cuidado.</strong> Tratamos tu propiedad y tus cosas con respeto, como nos gustaría que trataran las nuestras.</li>
+        <li><strong>Transparencia.</strong> Conoces el precio antes de agendar y cada extra suma solo su valor.</li>
+        <li><strong>Compromiso y puntualidad.</strong> Llegamos en el horario acordado y dejamos el trabajo terminado.</li>
+        <li><strong>Comunicación directa.</strong> Resolvemos tus dudas por WhatsApp, sin intermediarios.</li>
+        <li><strong>Tecnología al servicio de las personas.</strong> Creemos que la tecnología debe hacer la vida más fácil, y la usamos para ahorrarte tiempo y preocupaciones.</li>
+      </ul>
+      <p class="about-sign"><strong>Equipo LimpIA</strong></p>
+    </article>
+  </div>
+
+  <div id="view-condiciones" hidden>
+    <section class="cond-hero">
+      <h2>Condiciones del servicio</h2>
+      <p>Para que todo sea claro desde el principio, estas son las condiciones con las que trabajamos.</p>
+      <ul class="cond-chips">
+        <li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Reservas con 12 horas de anticipación</span></li>
+        <li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M10 14l4 4M14 14l-4 4"/></svg><span>Cancelación gratis hasta 24 horas antes</span></li>
+        <li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18M7 15h3"/></svg><span>Pago después del servicio</span></li>
+      </ul>
+    </section>
+    <div class="cond-grid">
+      <article class="card cond-card cond-wide">
+        <div class="cond-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M10 14l4 4M14 14l-4 4"/></svg></div>
+        <div>
+          <h3>Cancelación</h3>
+          <p>Puedes cancelar gratis hasta 24 horas antes del servicio.</p>
+          <div class="cond-reglas">
+            <div class="cond-regla ok"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><strong>Con más de 24 horas</strong>Cancelación gratis.</span></div>
+            <div class="cond-regla no"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M10 14l4 4M14 14l-4 4"/></svg><span><strong>Con menos de 24 horas</strong>Tu departamento queda bloqueado del sistema de reservas.</span></div>
+          </div>
+          <p class="cond-nota">Como aceptamos reservas con un mínimo de 12 horas de anticipación, las reservas hechas con menos de 24 horas no admiten cancelación gratis.</p>
+        </div>
+      </article>
+      <article class="card cond-card">
+        <div class="cond-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18M7 15h3"/></svg></div>
+        <div>
+          <h3>Pago</h3>
+          <p>El pago se realiza después del servicio.</p>
+        </div>
+      </article>
+      <article class="card cond-card">
+        <div class="cond-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg></div>
+        <div>
+          <h3>Reclamos</h3>
+          <p>Aceptamos reclamos en todo momento. Deben enviarse por correo a <a href="mailto:limpia.sbp@gmail.com" style="color:var(--accent-text);font-weight:600">limpia.sbp@gmail.com</a>.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div id="view-contacto" hidden>
+    <div class="card contacto-card">
+      <img class="contacto-foto" src="martin.jpg" alt="Martin Marin" width="160" height="160">
+      <div class="contacto-info">
+        <h2>Contacto</h2>
+        <p class="contacto-nombre"><strong>Martin Marin</strong><br><span>+56 9 4410 0640</span></p>
+        <p>Escríbenos o llámanos para coordinar una limpieza, resolver dudas o pedir un servicio urgente.</p>
+        <p class="contacto-zona">Atendemos en La Serena y Coquimbo.</p>
+      </div>
+      <div class="contacto-botones">
+        <a class="cta" href="https://wa.me/56944100640" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        <a class="cta cta-sec" href="tel:+56944100640">Llamar</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-cotizar" hidden>
+  <div class="layout">
+    <main>
+      <section class="card" aria-labelledby="h-depto">
+        <div class="step-head"><span class="step-n" aria-hidden="true">1</span><h2 id="h-depto">Tu departamento</h2></div>
+        <p class="hint">Con estos datos fijamos tu precio base y armamos las casillas de cada espacio.</p>
+        <div class="fields">
+          <div class="field">
+            <span class="lbl" id="l-dorm">Dormitorios</span>
+            <div class="stepper" role="group" aria-labelledby="l-dorm">
+              <button type="button" class="sb" data-act="dec" data-id="dorm" aria-label="Un dormitorio menos">−</button>
+              <output id="o-dorm" aria-live="polite">2</output>
+              <button type="button" class="sb" data-act="inc" data-id="dorm" aria-label="Un dormitorio más">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="lbl" id="l-banos">Baños</span>
+            <div class="stepper" role="group" aria-labelledby="l-banos">
+              <button type="button" class="sb" data-act="dec" data-id="banos" aria-label="Un baño menos">−</button>
+              <output id="o-banos" aria-live="polite">2</output>
+              <button type="button" class="sb" data-act="inc" data-id="banos" aria-label="Un baño más">+</button>
+            </div>
+          </div>
+          <div class="field wide">
+            <span class="lbl" id="l-terraza">¿Tiene terraza o balcón?</span>
+            <div class="seg" role="group" aria-labelledby="l-terraza">
+              <button type="button" class="seg-b" data-act="terraza" data-val="0">No</button>
+              <button type="button" class="seg-b" data-act="terraza" data-val="1" id="terraza-si">Sí, limpiarlo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-base">
+        <div class="card" style="margin-bottom:14px">
+          <div class="step-head"><span class="step-n" aria-hidden="true">2</span><h2 id="h-base">Precio base y espacios</h2></div>
+          <div class="base-card" id="base-card"></div>
+          <ul class="inc" aria-label="Qué incluye el precio base">
+            <li>Aspirar y trapear los pisos de todo el departamento.</li>
+            <li>Cambiar las sábanas por el juego de repuesto y tender las camas, sacar el polvo y limpiar los clósets por fuera y por dentro en los dormitorios.</li>
+            <li>Limpiar las superficies de la cocina: mesón, cocina, lavaplatos, superficie de la campana, electrodomésticos por fuera, y microondas, refrigerador y horno por dentro.</li>
+            <li>Sacar el polvo y limpiar las superficies y muebles del living y comedor, aspirar y limpiar manchas del tapiz del marco del sillón (sin los cojines), y ordenar cojines y objetos.</li>
+            <li>Limpiar y desinfectar cada baño: inodoro, lavamanos, espejo, ducha o tina y piso, y cambiar las toallas por el juego de repuesto.</li>
+            <li>Limpiar rincones, zócalos y detalles, y los vidrios y ventanales.</li>
+            <li>Sacar la basura.</li>
+            <li>Revisión rápida al terminar, para dejar todo en orden, con informe de daños o faltantes y fotos enviadas al dueño.</li>
+          </ul>
+          <p class="hint" id="nota-ropa">Sábanas y toallas. El propietario provee, una sola vez, 2 juegos de sábanas limpias por cama y 2 juegos de toallas limpias por persona, uno puesto y otro de repuesto. En cada recambio se retira el juego usado y se pone el de repuesto, y eso ya está incluido. Lavar lo usado es un extra, y si no se contrata, lo lava el propietario.</p>
+          <div class="group-note">
+            <p class="hint" style="margin:0">Las tareas de cada espacio no están incluidas, las marcas aquí. Cada casilla suma su precio.</p>
+            <span class="sq-row"><button type="button" class="sqbtn" id="all-on" aria-pressed="false">Marcar todo</button><button type="button" class="sqbtn" id="none-all" aria-pressed="false">Desmarcar todo</button></span>
+          </div>
+        </div>
+        <div id="espacios"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-cal">
+        <div class="step-head"><span class="step-n" aria-hidden="true">3</span><h2 id="h-cal">Fecha y hora</h2></div>
+        <p class="hint">Los horarios se ajustan al tiempo que toma tu limpieza.</p>
+        <p class="aviso-min" id="aviso-min"></p>
+        <p class="aviso-min" id="aviso-cancel">Cancelación gratis hasta 24 horas antes del servicio. Las reservas hechas con menos de 24 horas de anticipación no admiten cancelación gratis, y cancelar con menos aviso bloquea tu departamento del sistema de reservas. <a href="#condiciones" style="color:var(--accent-text);text-decoration:underline">Ver condiciones</a></p>
+        <div class="cal-info" id="cal-info"></div>
+        <div class="cal-nav">
+          <button type="button" class="sb" id="cal-prev" aria-label="Mes anterior">‹</button>
+          <h3 id="cal-mes"></h3>
+          <button type="button" class="sb" id="cal-next" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid" role="group" aria-label="Días disponibles"></div>
+        <div class="cal-legend"><span><i></i>Con horarios</span><span><i class="na"></i>No disponible</span></div>
+        <div id="cal-horas-wrap" hidden>
+          <div class="subhead" id="cal-horas-titulo"></div>
+          <div class="hours" id="cal-horas"></div>
+        </div>
+        <p class="hint" id="disp-hint" style="margin:12px 0 0" role="status"></p>
+      </section>
+
+      <section class="card" id="sec-contacto" aria-labelledby="h-contacto" hidden>
+        <div class="step-head"><span class="step-n" aria-hidden="true">4</span><h2 id="h-contacto">Teléfono y dirección</h2></div>
+        <p class="hint">Los necesitamos para confirmar la reserva y llegar al departamento. Sin ellos no se puede crear la cotización.</p>
+        <div class="fields">
+          <div class="field wide">
+            <label for="in-tel">Teléfono de contacto</label>
+            <input class="input" id="in-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+56 9 1234 5678" maxlength="16">
+            <span class="err" id="err-tel" role="alert"></span>
+          </div>
+          <div class="field wide">
+            <label for="in-dir">Dirección del departamento</label>
+            <input class="input" id="in-dir" type="text" autocomplete="street-address" placeholder="Calle, número y comuna">
+            <span class="err" id="err-dir" role="alert"></span>
+          </div>
+          <div class="field">
+            <label class="una" for="in-torre">Torre <span class="sub">(si tiene)</span></label>
+            <input class="input" id="in-torre" type="text" autocomplete="off" placeholder="Ej. B">
+          </div>
+          <div class="field">
+            <label class="una" for="in-depto">N° de depto.</label>
+            <input class="input" id="in-depto" type="text" inputmode="text" autocomplete="off" placeholder="Ej. 504">
+            <span class="err" id="err-depto" role="alert"></span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <aside class="summary" id="resumen" aria-labelledby="h-res">
+      <div class="card">
+        <h2 id="h-res">Tu cotización</h2>
+        <ul class="lines" id="lines"></ul>
+        <p class="cita pend" id="cita" role="status"></p>
+        <p class="tope" id="tope" role="alert" hidden></p>
+        <div class="time-row"><span>Tiempo de limpieza</span><span><span class="time" id="time">0 min</span><span class="delta" id="time-delta" aria-hidden="true"></span></span></div>
+        <div class="total-row"><span>Total</span><span><span class="total" id="total">$0</span><span class="delta" id="delta" aria-hidden="true"></span></span></div>
+
+        <div class="meter" id="meter">
+          <div class="meter-track" role="img" aria-label="Tu total frente al promedio de mercado">
+            <div class="meter-band" id="meter-band" hidden></div>
+            <div class="meter-bracket" id="meter-bracket" hidden></div>
+            <div class="meter-fill" id="meter-fill" style="width:0%"></div>
+            <div class="meter-tick" id="meter-tick"></div>
+          </div>
+          <div class="meter-scale">
+            <span style="left:0">$0</span>
+            <span id="scale-avg">Referencia $45.000</span>
+            <span style="right:0" id="scale-max">$64.000</span>
+          </div>
+          <p class="meter-msg" id="meter-msg"></p>
+
+        </div>
+
+        <details class="mas">
+          <summary>Ver cómo calculamos</summary>
+          <p class="time-hint" id="time-hint"></p>
+          <p class="ref-just" id="ref-just"></p>
+          <p class="hint" style="margin:8px 0 0;font-size:12px">Referencia de mercado estimada para un departamento de este tamaño, como un rango y no como un dato publicado. Se apoya en 2x3.cl y Cronoshare, que dan entre $30.000 y $60.000 para departamentos pequeños y medianos. Es un precio provisorio de temporada baja y podría subir en enero y febrero.</p>
+        </details>
+
+        <button type="button" class="btn" id="copy">Reservar limpieza</button>
+        <p class="copied" id="copied" role="status"></p>
+        <p class="copied" id="reserva-res" role="status" hidden></p>
+        <button type="button" class="btn btn-sec" id="cal-add" disabled>Agregar al calendario del celular</button>
+        <p class="hint" id="cal-add-hint" style="margin:6px 0 0;font-size:12px">Crea un evento con la fecha y hora elegidas y una alarma un día antes y una hora antes.</p>
+        <textarea class="sample" id="sample" readonly hidden aria-label="Resumen de la cotización"></textarea>
+        <p class="sub" style="font-size:12px;color:var(--muted);margin-top:6px">Al reservar, bloqueamos tu horario y te contactamos al teléfono que dejes para coordinar el acceso y las llaves.</p>
+      </div>
+    </aside>
+  </div>
+  </div>
+
+  <p class="foot" id="foot-nota" hidden>
+    La referencia de mercado es un rango propio, apoyado en datos de 2x3.cl y Cronoshare. No es una cifra específica de arriendos de temporada. Los precios son provisorios, de temporada baja, y podrían subir en enero y febrero.
+  </p>
+  <p class="foot" style="margin:24px auto 0;padding-top:12px;max-width:none;text-align:center;font-size:14px;font-weight:700;color:var(--ink)">Creado por <a href="https://generalsbp01-cpu.github.io/sbp-sitio/" target="_blank" rel="noopener" style="color:var(--accent-text);text-decoration:underline;text-underline-offset:3px">Smart Business Performance</a></p>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div>
+    <div class="bar-total"><span id="bar-total">$0</span><span class="delta" id="bar-delta" aria-hidden="true"></span></div>
+    <div class="bar-time" id="bar-time"></div>
+    <div class="bar-msg" id="bar-msg"></div>
+  </div>
+  <button type="button" id="ver-detalle">Ver detalle</button>
+</div>
+
+<script>
+/* Precios editables. Todo en pesos chilenos. */
+var CONFIG = {
+  /* Referencia de mercado propia, por tamaño. Se fija en $45.000 para un 2D2B (unos 65 m²) y se escala por los m² estimados. Ver el estudio de respaldo. Precio provisorio de temporada baja. */
+  promedio2D2B: 45000,
+  /* Cobertura. Sectores donde se atiende (atiende: true) y donde no. Decisión de Martín según su conocimiento de cada sector, no una cifra; algunos sectores no tienen datos de seguridad. Ver el estudio de respaldo. */
+  cobertura: { sectores: [
+    { comuna: 'La Serena', nombre: 'San Joaquín', atiende: true },
+    { comuna: 'La Serena', nombre: 'Las Rojas', atiende: true },
+    { comuna: 'La Serena', nombre: 'Playa (Av. del Mar)', atiende: true },
+    { comuna: 'La Serena', nombre: 'La Pampa', atiende: true },
+    { comuna: 'La Serena', nombre: 'Pampa Baja', atiende: true },
+    { comuna: 'La Serena', nombre: 'Cuatro Esquinas', atiende: true },
+    { comuna: 'La Serena', nombre: 'El Milagro', atiende: true },
+    { comuna: 'La Serena', nombre: 'Puerta del Mar', atiende: true },
+    { comuna: 'La Serena', nombre: 'La Serena Golf', atiende: true },
+    { comuna: 'La Serena', nombre: 'Norte de Las Compañías', atiende: false },
+    { comuna: 'La Serena', nombre: 'Sur de Las Compañías', atiende: false },
+    { comuna: 'La Serena', nombre: 'Alfalfares', atiende: false },
+    { comuna: 'La Serena', nombre: 'La Florida', atiende: false },
+    { comuna: 'La Serena', nombre: 'Centro', atiende: false },
+    { comuna: 'La Serena', nombre: 'Oriente', atiende: false },
+    { comuna: 'La Serena', nombre: 'La Antena', atiende: false },
+    { comuna: 'La Serena', nombre: 'Monardes', atiende: false },
+    { comuna: 'La Serena', nombre: 'Juan XXIII', atiende: false },
+    { comuna: 'Coquimbo', nombre: 'Peñuelas (Av. Costanera)', atiende: true },
+    { comuna: 'Coquimbo', nombre: 'Las Torres', atiende: true },
+    { comuna: 'Coquimbo', nombre: 'La Herradura (playa y Ruta 5)', atiende: true },
+    { comuna: 'Coquimbo', nombre: 'Baquedano', atiende: true },
+    { comuna: 'Coquimbo', nombre: 'Tierras Blancas', atiende: false },
+    { comuna: 'Coquimbo', nombre: 'Las Onas', atiende: false },
+    { comuna: 'Coquimbo', nombre: 'El Sauce', atiende: false },
+    { comuna: 'Coquimbo', nombre: 'Sindempart', atiende: false },
+    { comuna: 'Coquimbo', nombre: 'El Guayacán', atiende: false },
+    { comuna: 'Coquimbo', nombre: 'Barrio Inglés (centro)', atiende: false },
+    { comuna: 'Coquimbo', nombre: 'Parte Alta', atiende: false }
+  ] },
+  /* Calendario. Horas en minutos desde las 00:00. */
+  horario: { abre: 480, cierra: 1200, paso: 30, buffer: 0, avisoHoras: 12, avisoUrgenteHoras: 2, meses: 3 },
+  /* Paso 1: se estima el tamaño del departamento a partir de dormitorios y baños (ajuste sobre avisos de arriendo de La Serena, ver el estudio de respaldo).
+     Paso 2: con ese tamaño se calcula el precio base y el tiempo. El precio base incluye pisos de todo el departamento, cambio de sábanas y toallas, camas, polvo y clósets de los dormitorios,
+     superficies, refrigerador y horno de la cocina y del living y comedor, limpieza y desinfección de los baños, basura y una revisión rápida. */
+  tamano: { base: 18, porDorm: 8.4, porBano: 15, extra4: 35 }, /* m² = base + porDorm × dormitorios + porBano × baños, y +extra4 con 4 dormitorios */
+  precio: { fijo: 8200, porM2: 220 }, /* precio base = fijo + porM2 × m² estimados */
+  tiempo: { fijo: 60, porM2: 1.2, max2D2B: 180, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras no suman tiempo porque no hay datos que los respalden. */
+  /* std: tarea típica de un recambio. rep: el espacio se repite por baño o por dormitorio. q: se cobra por cantidad. */
+  espacios: [
+    { key: 'sarro', titulo: 'Baños', items: [
+      { id: 'sarro', min: 9, nombre: 'Sacar sarro en todos los baños', det: 'Ducha, tina y grifería de cada baño, con producto especial. Se cobra por baño', precio: 2000, q: { unidad: 'baños', def: 'banos', fija: true } }
+    ] },
+    { key: 'sabanas', titulo: 'Dormitorios', items: [
+      { id: 'sabanas', min: 6, nombre: 'Lavar las sábanas usadas de todas las camas', det: 'Lavado y secado del juego usado de cada cama. Se cobra por cama', precio: 1000, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', fija: true } }
+    ] },
+    { key: 'living', titulo: 'Living y comedor', items: [
+      { id: 'tapiz', min: 6, nombre: 'Aspirar y limpiar manchas de los cojines del sillón', det: 'Por si prefieres limpiarlos en vez de cambiarlos. La limpieza del marco del sillón ya está en el precio base', precio: 3000 }
+    ] },
+    { key: 'terraza', titulo: 'Terraza o balcón', oculto: true, items: [
+      { id: 'terraza', min: 9, nombre: 'Barrer y limpiar muebles y baranda de la terraza o balcón', det: 'Piso y mobiliario exterior. El precio sube con el tamaño del departamento', precio: 2500, escala: 'm2' }
+    ] },
+    { key: 'ropa', titulo: 'Ropa blanca y cierre', items: [
+      { id: 'toallas', min: 1, nombre: 'Lavar las toallas usadas', det: 'Por persona. Lavado y secado de las toallas usadas', precio: 1000, std: true, corto: 'toallas', q: { unidad: 'personas', def: 4 } },
+      { id: 'repo', min: 6, nombre: 'Reponer artículos de aseo', det: function () { return textoRepo(); }, precio: 2000 },
+    ] }
+  ],
+  recargos: [],
+};
+
+var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', dir: '', torre: '', depto: '', sector: '' };
+
+function clp(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
+function m2Est(d, b) { var t = CONFIG.tamano; return Math.round(t.base + t.porDorm * d + t.porBano * b + (d >= 4 ? t.extra4 : 0)); }
+var JUSTIF = {
+  "1-1": "Los m² estimados son 41, y los avisos de arriendo nuevos en La Serena rondan los 36, entre 34 y 43. Cronoshare da $30.000 a $40.000 para 1 o 2 habitaciones y un proveedor de 2x3 publica $38.000 para un 1D1B. La referencia es un rango de $30.000 a $38.000, que sale directo de esos dos datos. Se compara contra el extremo superior.",
+  "2-1": "Son 50 m² estimados y los avisos dan unos 51. El rango es el que da Cronoshare para limpieza estándar de 1 a 2 habitaciones, de $30.000 a $40.000. El único otro dato es un aviso de arriendo diario con $25.000 de aseo final, que es un servicio más básico y está por debajo.",
+  "2-2": "Son 65 m² estimados y los avisos con ese formato dan unos 60, aunque son solo 4. El rango va del techo de Cronoshare para departamentos chicos ($40.000) al punto medio de 2x3 para departamento estándar ($50.000). Es el tipo mejor respaldado y es el ancla de los demás.",
+  "3-1": "Son 58 m² estimados, apoyados en un solo aviso de 55 m², así que el tamaño es débil. El rango va del piso de 2x3 para departamento estándar y techo de Cronoshare para departamentos chicos ($40.000) al promedio de 2x3 ($50.000).",
+  "3-2": "Son 73 m² estimados y los avisos dan entre 73 y 78, por lo que el tamaño está bien respaldado. El rango va de $45.000, que es el nivel de un 2D2B, a $60.000, el techo de 2x3 para departamento estándar, y queda por debajo de los $65.000 que Cronoshare da para departamentos turísticos en La Serena.",
+  "4-2": "Son 117 m² estimados y salen de pocos avisos, casi todos dúplex. El rango es el que Cronoshare da para limpieza profunda de departamentos grandes, de $60.000 a $100.000, pero no tengo un dato más preciso, así que es el menos confiable."
+};
+var JUSTIF_CIERRE = "En ningún tipo hay un dato de mercado exacto. Lo que cambia es qué tan cerca está el precio de un rango publicado y qué tan sólido es el tamaño estimado.";
+function tipoTxt(d, b) { return d + (d === 1 ? ' dormitorio' : ' dormitorios') + ', ' + b + (b === 1 ? ' baño' : ' baños'); }
+/* Referencia de mercado por tipo, como rango en pesos, apoyada en Cronoshare y 2x3 (ver el estudio de respaldo). Se compara contra el extremo superior. */
+var RANGO_REF = { '1-1': [30000, 38000], '2-1': [30000, 40000], '2-2': [40000, 50000], '3-1': [40000, 50000], '3-2': [45000, 60000], '4-2': [60000, 100000] };
+/* Si el tipo tiene un rango fijado, se compara contra su extremo superior. */
+function rangoDe(d, b) { return RANGO_REF[d + '-' + b] || null; }
+function promedioDe(d, b) { var r = rangoDe(d, b); if (r) return r[1]; return Math.round(CONFIG.promedio2D2B * m2Est(d, b) / m2Est(2, 2) / 500) * 500; }
+function baseTotal(d, b) { return Math.round((CONFIG.precio.fijo + CONFIG.precio.porM2 * m2Est(d, b)) / 100) * 100; }
+/* Los tiempos totales se aproximan al intervalo de 15 minutos más cercano. */
+function red15(m) { return Math.round(m / 15) * 15; }
+function baseMin(d, b) {
+  var T = CONFIG.tiempo;
+  if (d >= 3) return red15(T.base2B[Math.min(d, 4)] + T.porBano * (b - 2));
+  return red15(T.fijo + T.porM2 * m2Est(d, b));
+}
+
+/* Espacios reales del departamento, con un grupo por baño y por dormitorio. */
+function grupos() {
+  var out = [];
+  CONFIG.espacios.forEach(function (e) {
+    var n = e.rep ? S[e.rep] : 1;
+    for (var i = 1; i <= n; i++) {
+      var gid = e.key + (e.rep ? i : '');
+      out.push({
+        gid: gid,
+        key: e.key,
+        aviso: e.aviso || '',
+        oculto: !!e.oculto,
+        titulo: e.rep && n > 1 ? e.titulo + ' ' + i : e.titulo,
+        items: e.items.map(function (it) {
+          var c = {}; for (var k in it) c[k] = it[k];
+          /* Precio que escala con el tamaño: lo fijado vale para un 2D2B y se ajusta por los m² estimados. */
+          if (c.escala === 'm2') c.precio = Math.round(it.precio * m2Est(S.dorm, S.banos) / m2Est(2, 2) / 100) * 100;
+          c.uid = gid + '_' + it.id; c.gid = gid;
+          return c;
+        })
+      });
+    }
+  });
+  return out;
+}
+function itemPorUid(uid) {
+  var g = grupos(), r = null;
+  g.forEach(function (x) { x.items.forEach(function (it) { if (it.uid === uid) r = it; }); });
+  return r;
+}
+function qtyDe(it) {
+  if (it.q.fija) return it.q.def === 'banos' ? S.banos : S.dorm;
+  if (S.qty[it.uid] != null) return S.qty[it.uid];
+  return it.q.def === 'dorm' ? S.dorm : it.q.def;
+}
+function modoDe(it) { if (!it.modos) return null; var id = S.modo[it.uid] || it.modos[0].id; return it.modos.filter(function (m) { return m.id === id; })[0]; }
+function precioUnit(it) { var m = modoDe(it); return m ? m.precio : it.precio; }
+function minUnit(it) { var m = modoDe(it); return m ? m.min : it.min; }
+function montoItem(it) { return it.q ? qtyDe(it) * precioUnit(it) : precioUnit(it); }
+
+
+var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-ink)"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+
+function modosHtml(uid, modos) {
+  if (!modos) return '';
+  return '<div class="modo" data-modo-for="' + uid + '" hidden><p class="modo-q">¿Quién pone las sábanas nuevas?</p><div class="modo-btns">' + modos.map(function (m) {
+    return '<label><input type="radio" name="modo-' + uid + '" data-modo="' + uid + '" value="' + m.id + '"><span class="modo-btn"><b>' + m.nombre + '</b><span class="mp">' + clp(m.precio) + ' por cama' + (m.id === 'compra' ? ' (estimado)' : '') + '</span><span class="opt-det">' + m.det + '</span></span></label>';
+  }).join('') + '</div></div>';
+}
+
+function filaOpcion(uid, nombre, det, group, q, modos) {
+  var cant = q
+    ? '<span class="stepper" data-qty-for="' + uid + '" hidden>' +
+        '<button type="button" class="sb" data-act="qdec" data-id="' + uid + '" aria-label="Menos ' + q.unidad + '">−</button>' +
+        '<output data-qout="' + uid + '" aria-live="polite">1</output>' +
+        '<button type="button" class="sb" data-act="qinc" data-id="' + uid + '" aria-label="Más ' + q.unidad + '">+</button>' +
+      '</span>'
+    : '';
+  return '<li class="opt" data-row="' + uid + '">' +
+    '<label class="opt-main"><input type="checkbox" data-group="' + group + '" data-id="' + uid + '">' +
+    '<span class="box" aria-hidden="true">' + CHECK + '</span>' +
+    '<span class="opt-text"><span class="opt-name">' + nombre + '</span><span class="opt-det">' + det + '</span></span></label>' +
+    '<span class="opt-right">' + cant + '<span class="opt-amt"><span class="opt-price" data-price="' + uid + '"></span></span></span>' + modosHtml(uid, modos) + '</li>';
+}
+
+function construirEspacios() {
+  document.getElementById('espacios').innerHTML = grupos().filter(function (g) { return !g.oculto; }).map(function (g) {
+    return '<section class="space" aria-label="' + g.titulo + '">' +
+      '<div class="space-head"><h3>' + g.titulo + '</h3><span class="space-meta">' +
+      '<span class="space-sub" data-sub="' + g.gid + '">$0</span></span></div>' +
+      (g.aviso ? '<p class="aviso" role="note"><b>Ojo</b> ' + g.aviso + '</p>' : '') +
+      '<ul class="opts">' + g.items.map(function (it) { return filaOpcion(it.uid, it.nombre, typeof it.det === 'function' ? it.det() : it.det, 'item', it.q, it.modos); }).join('') + '</ul></section>';
+  }).join('');
+}
+function construirRecargos() {
+  document.getElementById('list-rec').innerHTML = CONFIG.recargos.map(function (it) { return filaOpcion(it.id, it.nombre, it.det, 'rec', null); }).join('');
+}
+
+var topeTimer = null;
+function avisarTope(txt) {
+  var el = document.getElementById('tope'); if (!el) return;
+  el.textContent = txt; el.hidden = false;
+  clearTimeout(topeTimer);
+  topeTimer = setTimeout(function () { el.hidden = true; }, 5000);
+}
+/* Aplica un cambio; si el tiempo total pasa del máximo, lo deshace y avisa. */
+function conTope(cambiar, deshacer, rehaz) {
+  cambiar();
+  if (calcular().min > topeMin(S.dorm, S.banos)) {
+    deshacer();
+    avisarTope('Para este tipo de departamento una visita dura como máximo ' + durTxt(topeMin(S.dorm, S.banos)) + '. Para agregar eso, quita otra tarea o resérvalo en otra visita.');
+    if (rehaz) rehaz(); else actualizar();
+    return false;
+  }
+  if (rehaz) rehaz(); else actualizar();
+  return true;
+}
+
+/* Máximo de una visita: 3 h para un 2D2B y, en los demás tipos, su tiempo base más el mismo margen (45 min). */
+function topeMin(d, b) { return baseMin(d, b) + (CONFIG.tiempo.max2D2B - baseMin(2, 2)); }
+function rangoTxt(d, b) { return durTxt(baseMin(d, b)) + ' y ' + durTxt(topeMin(d, b)); }
+
+function calcular() {
+  var m2 = m2Est(S.dorm, S.banos), pb = baseTotal(S.dorm, S.banos), lineas = [], sub = 0, mins = baseMin(S.dorm, S.banos);
+  var dd = S.dorm + (S.dorm === 1 ? ' dormitorio' : ' dormitorios') + ', ' + S.banos + (S.banos === 1 ? ' baño' : ' baños') + ', unos ' + m2 + ' m²';
+  lineas.push({ t: mins, n: 'Precio base', d: dd + '. Incluye pisos, cambio de sábanas y toallas, camas, polvo y clósets de dormitorios, superficies, refrigerador y horno de la cocina, living y comedor, rincones, zócalos y vidrios, basura, revisión rápida e informe de daños o faltantes con fotos', m: pb, base: true });
+  sub += pb;
+  var subs = {};
+  grupos().forEach(function (g) {
+    g.items.forEach(function (it) {
+      if (!S.on[it.uid]) return;
+      var m = montoItem(it); sub += m;
+      subs[g.gid] = (subs[g.gid] || 0) + m;
+      lineas.push({ n: it.nombre, d: g.titulo + (it.modos ? ' · ' + modoDe(it).nombre.toLowerCase() + (modoDe(it).id === 'compra' ? ' (valor estimado)' : '') : '') + (it.q ? ' · ' + unidadQ(it) + ' × ' + clp(precioUnit(it)) : ''), m: m });
+    });
+  });
+  var recs = [], recTotal = 0;
+  CONFIG.recargos.forEach(function (it) {
+    if (S.rec[it.id]) { var m = Math.round(sub * it.pct / 100 / 100) * 100; recTotal += m; recs.push({ n: it.nombre, d: '+' + it.pct + '% sobre ' + clp(sub), m: m }); }
+  });
+  return { lineas: lineas, recs: recs, sub: sub, subs: subs, total: sub + recTotal, min: red15(mins), max: topeMin(S.dorm, S.banos) };
+}
+
+var prevMin = null, deltaMinTimer = null;
+function mostrarDeltaMin(dif) {
+  var el = document.getElementById('time-delta');
+  el.textContent = (dif > 0 ? '+' : '−') + durTxt(Math.abs(dif));
+  el.classList.toggle('neg', dif < 0);
+  el.classList.add('show');
+  clearTimeout(deltaMinTimer);
+  deltaMinTimer = setTimeout(function () { el.classList.remove('show'); }, 1600);
+}
+var prevTotal = null, deltaTimer = null;
+function mostrarDelta(dif) {
+  ['delta', 'bar-delta'].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.textContent = (dif > 0 ? '+' : '−') + clp(Math.abs(dif));
+    el.classList.toggle('neg', dif < 0);
+    el.classList.add('show');
+  });
+  clearTimeout(deltaTimer);
+  deltaTimer = setTimeout(function () {
+    ['delta', 'bar-delta'].forEach(function (id) { document.getElementById(id).classList.remove('show'); });
+  }, 1600);
+}
+
+function actualizar() {
+  var m2 = m2Est(S.dorm, S.banos);
+  document.getElementById('o-dorm').textContent = S.dorm;
+  document.getElementById('o-banos').textContent = S.banos;
+  document.getElementById('terraza-si').textContent = 'Sí, limpiarlo (+' + clp(itemPorUid('terraza_terraza').precio) + ')';
+  document.querySelectorAll('.seg-b[data-act="terraza"]').forEach(function (bt) { bt.setAttribute('aria-pressed', String(!!S.on.terraza_terraza === (bt.dataset.val === '1'))); });
+  document.querySelector('[data-id="dorm"][data-act="dec"]').disabled = S.dorm <= 1;
+  document.querySelector('[data-id="dorm"][data-act="inc"]').disabled = S.dorm >= 4;
+  document.querySelector('[data-id="banos"][data-act="dec"]').disabled = S.banos <= 1;
+  document.querySelector('[data-id="banos"][data-act="inc"]').disabled = S.banos >= 4;
+  document.getElementById('base-card').innerHTML =
+    '<span>Precio base<span class="sub">' + S.dorm + (S.dorm === 1 ? ' dormitorio' : ' dormitorios') + ', ' + S.banos + (S.banos === 1 ? ' baño' : ' baños') + ', unos ' + m2 + ' m².</span><span class="sub">Tiempo base: ' + durTxt(baseMin(S.dorm, S.banos)) + '</span></span><b>' + clp(baseTotal(S.dorm, S.banos)) + '</b>';
+
+  document.querySelectorAll('input[type=checkbox][data-id]').forEach(function (cb) {
+    var on = cb.dataset.group === 'rec' ? !!S.rec[cb.dataset.id] : !!S.on[cb.dataset.id];
+    cb.checked = on;
+    cb.closest('.opt').classList.toggle('on', on);
+  });
+
+  var c = calcular();
+  grupos().forEach(function (g) {
+    if (g.oculto) return;
+    var s = c.subs[g.gid] || 0;
+    var el = document.querySelector('[data-sub="' + g.gid + '"]');
+    el.textContent = s > 0 ? '+' + clp(s) : '$0';
+    el.classList.toggle('has', s > 0);
+    g.items.forEach(function (it) {
+      var on = !!S.on[it.uid], q = it.q ? qtyDe(it) : 1;
+      var p = document.querySelector('[data-price="' + it.uid + '"]');
+      if (it.q) {
+        document.querySelector('[data-qout="' + it.uid + '"]').textContent = q;
+        document.querySelector('[data-qty-for="' + it.uid + '"]').hidden = !on || !!it.q.fija;
+        if (it.modos) {
+          var mw = document.querySelector('[data-modo-for="' + it.uid + '"]');
+          mw.hidden = !on;
+          document.querySelector('[data-row="' + it.uid + '"]').classList.add('has-modo');
+          var sel = modoDe(it).id;
+          mw.querySelectorAll('input[type=radio]').forEach(function (r) { r.checked = r.value === sel; });
+        }
+        p.innerHTML = on ? '<span class="up">+' + clp(q * precioUnit(it)) + '</span>' : '+' + (it.q.fija ? clp(q * it.precio) : clp(it.precio) + ' c/u');
+      } else {
+        p.innerHTML = on ? '<span class="up">+' + clp(it.precio) + '</span>' : '+' + clp(it.precio);
+      }
+    });
+  });
+  CONFIG.recargos.forEach(function (it) { document.querySelector('[data-price="' + it.id + '"]').textContent = '+' + it.pct + '%'; });
+
+  var ul = document.getElementById('lines');
+  ul.innerHTML = c.lineas.concat(c.recs.map(function (r) { r.rec = true; return r; })).map(function (l) {
+    return '<li' + (l.rec ? ' class="rec"' : '') + '><span>' + l.n + (l.d ? '<span class="l-det">' + l.d + '</span>' : '') + '</span><span class="l-amt">' + (l.rec ? '+' : '') + clp(l.m) + (l.t ? '<span class="l-min">' + (l.n === 'Precio base' ? '' : '+') + durTxt(l.t) + '</span>' : '') + '</span></li>';
+  }).join('');
+  document.getElementById('total').textContent = clp(c.total);
+  document.getElementById('bar-total').textContent = clp(c.total);
+  document.getElementById('time').textContent = durTxt(c.min) + ' a ' + durTxt(c.max);
+  document.getElementById('time-hint').textContent = 'Estimado. Va del tiempo base al máximo por visita para este tipo de departamento, según los extras y el estado en que esté.';
+  document.getElementById('bar-time').textContent = 'Tiempo: ' + durTxt(c.min) + ' a ' + durTxt(c.max);
+  if (prevMin !== null && c.min !== prevMin) mostrarDeltaMin(c.min - prevMin);
+  prevMin = c.min;
+  if (prevTotal !== null && c.total !== prevTotal) mostrarDelta(c.total - prevTotal);
+  prevTotal = c.total;
+
+  var avg = promedioDe(S.dorm, S.banos), max = Math.round(avg * 1.6 / 1000) * 1000;
+  document.getElementById('scale-max').textContent = clp(max);
+  document.getElementById('meter-fill').style.width = Math.min(c.total / max, 1) * 100 + '%';
+  var rg = rangoDe(S.dorm, S.banos), tickPct = avg / max * 100;
+  document.getElementById('meter-tick').style.left = 'calc(' + tickPct + '% - 1px)';
+  var band = document.getElementById('meter-band');
+  var brk = document.getElementById('meter-bracket');
+  band.hidden = !rg; brk.hidden = !rg;
+  document.getElementById('meter').classList.toggle('has-range', !!rg);
+  if (rg) { [band, brk].forEach(function (el) { el.style.left = rg[0] / max * 100 + '%'; el.style.width = (rg[1] - rg[0]) / max * 100 + '%'; }); }
+  var scaleAvg = document.getElementById('scale-avg');
+  scaleAvg.textContent = rg ? 'Referencia ' + clp(rg[0]) + ' a ' + clp(rg[1]) : 'Referencia ' + clp(avg);
+  scaleAvg.style.left = (rg ? (rg[0] + rg[1]) / 2 / max * 100 : tickPct) + '%';
+  scaleAvg.style.transform = 'translateX(-50%)';
+
+  var jt = JUSTIF[S.dorm + '-' + S.banos];
+  document.getElementById('ref-just').innerHTML = jt
+    ? '<b>' + tipoTxt(S.dorm, S.banos) + ', ' + (rg ? clp(rg[0]) + ' a ' + clp(rg[1]) : clp(avg)) + '.</b> ' + jt
+    : 'No hay datos propios para este tipo de departamento. La referencia se calcula desde los ' + clp(CONFIG.promedio2D2B) + ' de un 2D2B, escalada por los metros cuadrados estimados.';
+  var msg, over = c.total > avg;
+  if (rg && c.total >= rg[0] && c.total <= rg[1]) msg = '✓ Dentro de la referencia de mercado (' + clp(rg[1] - c.total) + (c.total === rg[1] ? ', justo en el máximo)' : ' bajo el máximo)');
+  else if (c.total === avg) msg = 'Igual a la referencia de mercado';
+  else if (over) msg = clp(c.total - avg) + ' sobre la referencia de mercado';
+  else msg = clp(avg - c.total) + ' bajo la referencia de mercado';
+  document.getElementById('meter').classList.toggle('dentro', msg.indexOf('Dentro') >= 0);
+  document.getElementById('meter-msg').textContent = msg;
+  document.getElementById('bar-msg').textContent = msg;
+  document.getElementById('meter').classList.toggle('over', over);
+  document.getElementById('bar').classList.toggle('over', over);
+  renderCal(c);
+  estadoMarcar();
+  return c;
+}
+
+/* Tareas que ya incluye el precio base, por espacio. Sirven de pauta para quien limpia. */
+var BASE_TAREAS = {
+  cocina: ['Mesón, cocina y lavaplatos', 'Superficie de la campana', 'Electrodomésticos por fuera', 'Microondas por dentro', 'Refrigerador por dentro (repisas, cajones y gomas)', 'Horno por dentro (desengrasado interior)'],
+  banos: ['Limpiar y desinfectar inodoro, lavamanos y espejo', 'Limpiar y desinfectar ducha o tina', 'Limpiar el piso', 'Cambiar las toallas por el juego de repuesto que provee el propietario'],
+  dorm: ['Cambiar las sábanas por el juego de repuesto que provee el propietario', 'Tender la cama', 'Sacar el polvo', 'Clóset por fuera y por dentro'],
+  living: ['Sacar el polvo y limpiar superficies y muebles', 'Aspirar y limpiar manchas del tapiz del marco del sillón (sin los cojines)', 'Ordenar cojines y objetos']
+};
+function unidadQ(it) { var n = qtyDe(it); return n + ' ' + (n === 1 ? it.q.unidad.replace(/s$/, '') : it.q.unidad); }
+function textoRepo() {
+  var b = S.banos;
+  return (b === 1 ? 'En el baño' : 'En cada uno de los ' + b + ' baños') + ' queda 1 jabón repuesto, 1 bolsa de basura repuesta y 2 rollos de papel higiénico, uno puesto y uno de repuesto. Es la mano de obra, los artículos los provee el propietario';
+}
+function detalleExtra(it) {
+  var p = [];
+  if (it.q) p.push(unidadQ(it));
+  if (it.id === 'repo') p.push(textoRepo());
+  return it.nombre + (p.length ? ' (' + p.join('; ') + ')' : '');
+}
+function textoResumen() {
+  var c = calcular(), m2 = m2Est(S.dorm, S.banos), L = [];
+  var dd = S.dorm + (S.dorm === 1 ? ' dormitorio' : ' dormitorios') + ' y ' + S.banos + (S.banos === 1 ? ' baño' : ' baños');
+  var ct = citaTexto(c.max);
+  L.push('COTIZACIÓN Y PAUTA DE TRABAJO · LimpIA', 'Limpieza de recambio de departamento', '');
+  L.push('DATOS DE LA RESERVA');
+  L.push('Departamento: ' + dd + ', unos ' + m2 + ' m² (aprox.)');
+  L.push('Fecha y hora: ' + (ct || 'por definir'));
+  L.push('Duración estimada: entre ' + durTxt(c.min) + ' y ' + durTxt(c.max) + ', desde que llega hasta que se va');
+  L.push('Dirección: ' + (S.dir.trim() || 'por confirmar'), 'Torre: ' + (S.torre.trim() || 'sin torre'), 'N° de departamento: ' + (S.depto.trim() || 'por confirmar'), 'Teléfono de contacto: ' + (S.tel.trim() || 'por confirmar'), 'Acceso y llaves: por confirmar', '');
+  L.push('TRABAJO A REALIZAR', 'Cada tarea es una casilla para marcar al terminar.', '');
+  L.push('Todo el departamento');
+  L.push('  ☐ Aspirar y trapear todos los pisos', '  ☐ Limpiar rincones, zócalos y detalles', '  ☐ Limpiar vidrios y ventanales', '  ☐ Sacar la basura', '  ☐ Revisión rápida final para dejar todo en orden', '  ☐ Informe de daños o faltantes, con fotos enviadas al dueño', '');
+  L.push('Cocina');
+  BASE_TAREAS.cocina.forEach(function (t) { L.push('  ☐ ' + t); });
+  L.push('');
+  for (var di = 1; di <= S.dorm; di++) {
+    L.push(S.dorm > 1 ? 'Dormitorio ' + di : 'Dormitorio');
+    BASE_TAREAS.dorm.forEach(function (t) { L.push('  ☐ ' + t); });
+    L.push('');
+  }
+  for (var bi = 1; bi <= S.banos; bi++) {
+    L.push(S.banos > 1 ? 'Baño ' + bi : 'Baño');
+    BASE_TAREAS.banos.forEach(function (t) { L.push('  ☐ ' + t); });
+    L.push('');
+  }
+  grupos().forEach(function (g) {
+    var base = BASE_TAREAS[g.key] || [];
+    var ex = g.items.filter(function (it) { return S.on[it.uid]; });
+    if (!base.length && !ex.length) return;
+    L.push(g.titulo);
+    base.forEach(function (t) { L.push('  ☐ ' + t); });
+    ex.forEach(function (it) { L.push('  ☐ Extra: ' + detalleExtra(it)); });
+    L.push('');
+  });
+  L.push('VALOR');
+  L.push('Precio base, ' + dd + ', unos ' + m2 + ' m²: ' + clp(baseTotal(S.dorm, S.banos)));
+  c.lineas.forEach(function (l) { if (l.base) return; L.push(l.n + (l.d ? ' (' + l.d + ')' : '') + ': ' + clp(l.m)); });
+  L.push('TOTAL: ' + clp(c.total), '');
+  L.push('NOTAS');
+  L.push('- Las tareas sin extra ya están incluidas en el precio base.');
+  L.push('- Lo que no aparece en esta pauta no se hace, y se puede agregar antes de la fecha.');
+  L.push('- El propietario provee, una sola vez, 2 juegos de sábanas limpias por cama y 2 juegos de toallas limpias por persona (uno puesto y otro de repuesto). En cada recambio se cambia cada juego usado por el de repuesto, y eso está incluido en el precio base. Lavar las sábanas y toallas usadas es un extra; si no se contrata, las lava el propietario.');
+  return L.join('\n');
+}
+
+/* ---------- Calendario ---------- */
+var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+S.mes = 0; S.dia = null; S.hora = null;
+
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function clave(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function deClave(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function hhmm(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+function durTxt(m) { var h = Math.floor(m / 60), r = m % 60; return ((h ? h + ' h ' : '') + (r ? r + ' min' : '')).trim(); }
+/* Horas disponibles de un día: tiempo que cubren los bloques posibles, en horas (con medias horas). */
+function horasLibresTxt(starts, blq) {
+  var tot = 0, fin = -1;
+  starts.forEach(function (t) { var a = Math.max(t, fin), b = t + blq; if (b > a) tot += b - a; fin = Math.max(fin, b); });
+  var h = Math.floor(tot / 60), m = tot % 60;
+  return h + (m ? ',5' : '') + ' h disp.';
+}
+function hoy0() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+
+/* Disponibilidad real: viene del calendario de LimpIA (servicio web). */
+var API_URL = 'https://script.google.com/macros/s/AKfycbzygnuvy6mNtv2gOvdq6-xVDxXArPTLZvlOGu13tJE-iqZYWr9_iKCh3jNg0_QDwiXQxg/exec';
+var OCUPADO = null, DISP_ESTADO = 'cargando', DISP_TS = 0, DISP_CARGANDO = false;
+function reservasDe(k) { return (OCUPADO && OCUPADO[k]) || []; }
+function pintarDisp() {
+  var el = document.getElementById('disp-hint');
+  if (!el) return;
+  if (DISP_ESTADO === 'cargando') el.textContent = 'Cargando la disponibilidad real…';
+  else if (DISP_ESTADO === 'error') el.innerHTML = 'No pudimos cargar la disponibilidad. <button type="button" class="linkbtn" id="disp-retry">Reintentar</button>';
+  else el.textContent = 'Disponibilidad al día. Un horario queda bloqueado apenas alguien reserva.';
+}
+function cargarDisp(silencioso) {
+  if (DISP_CARGANDO) return;
+  DISP_CARGANDO = true;
+  if (!silencioso && !OCUPADO) { DISP_ESTADO = 'cargando'; pintarDisp(); }
+  fetch(API_URL, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.ok) throw new Error('disp');
+    OCUPADO = j.ocupado || {}; DISP_ESTADO = 'ok'; DISP_TS = Date.now();
+  }).catch(function () { if (!OCUPADO) DISP_ESTADO = 'error'; }).then(function () { DISP_CARGANDO = false; pintarDisp(); actualizar(); });
+}
+document.addEventListener('click', function (e) { if (e.target.id === 'disp-retry') cargarDisp(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - DISP_TS > 60000) cargarDisp(true); });
+setInterval(function () { cargarDisp(true); }, 120000);
+function bloque(min) { var p = CONFIG.horario.paso; return Math.ceil(min / p) * p; }
+
+function horariosDia(k, min) {
+  var H = CONFIG.horario, blq = bloque(min), res = [];
+  if (!OCUPADO) return res;
+  var lead = new Date(Date.now() + (S.rec.urgente ? H.avisoUrgenteHoras : H.avisoHoras) * 3600000);
+  var ocup = reservasDe(k).map(function (r) { return [r[0] - H.buffer, r[1] + H.buffer]; });
+  var base = deClave(k);
+  for (var t = H.abre; t + blq <= H.cierra; t += H.paso) {
+    if (new Date(base.getFullYear(), base.getMonth(), base.getDate(), 0, t) < lead) continue;
+    var choca = ocup.some(function (o) { return t < o[1] && t + blq > o[0]; });
+    if (!choca) res.push(t);
+  }
+  return res;
+}
+
+function renderCal(c) {
+  var H = CONFIG.horario, blq = bloque(c.max);
+  document.getElementById('cal-info').innerHTML = 'Tu limpieza toma entre <b>' + durTxt(c.min) + ' y ' + durTxt(c.max) + '</b><span>Reservamos un bloque de ' + durTxt(blq) + ', desde que llegamos hasta que nos vamos.</span>';
+
+  var hoy = hoy0(), ref = new Date(hoy.getFullYear(), hoy.getMonth() + S.mes, 1);
+  document.getElementById('cal-mes').textContent = MESES[ref.getMonth()] + ' ' + ref.getFullYear();
+  document.getElementById('cal-prev').disabled = S.mes <= 0;
+  document.getElementById('cal-next').disabled = S.mes >= H.meses - 1;
+  var dias = new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate();
+  var primero = (ref.getDay() + 6) % 7;
+  var h = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (x) { return '<div class="cal-dow" aria-hidden="true">' + x + '</div>'; }).join('');
+  for (var i = 0; i < primero; i++) h += '<div class="day blank"></div>';
+  for (var d = 1; d <= dias; d++) {
+    var f = new Date(ref.getFullYear(), ref.getMonth(), d), k = clave(f);
+    var n = f < hoy ? [] : horariosDia(k, c.max);
+    var libre = n.length > 0, sel = S.dia === k;
+    h += '<button type="button" class="day' + (libre ? ' free' : '') + '" data-dia="' + k + '"' + (libre ? '' : ' disabled') + ' aria-pressed="' + sel + '" aria-label="' + DIAS[f.getDay()] + ' ' + d + ' de ' + MESES[f.getMonth()] + (libre ? ', ' + horasLibresTxt(n, bloque(c.max)) : ', no disponible') + '">' + d + (libre ? '<small>' + horasLibresTxt(n, bloque(c.max)) + '</small>' : '') + '</button>';
+  }
+  document.getElementById('cal-grid').innerHTML = h;
+
+  var wrap = document.getElementById('cal-horas-wrap');
+  if (S.dia) {
+    var hs = horariosDia(S.dia, c.max);
+    if (S.hora !== null && hs.indexOf(S.hora) < 0) S.hora = null;
+    var fd = deClave(S.dia);
+    wrap.hidden = false;
+    document.getElementById('cal-horas-titulo').textContent = hs.length ? 'Horas de llegada, ' + DIAS[fd.getDay()] + ' ' + fd.getDate() + ' de ' + MESES[fd.getMonth()] : 'Ya no quedan horarios este día con tu limpieza';
+    document.getElementById('cal-horas').innerHTML = hs.map(function (t) { return '<button type="button" class="hour" data-hora="' + t + '" aria-pressed="' + (S.hora === t) + '">' + hhmm(t) + '</button>'; }).join('');
+  } else { wrap.hidden = true; }
+  var cita = document.getElementById('cita');
+  var tc = citaTexto(c.max);
+  cita.textContent = tc || 'Elige fecha y hora en el calendario.';
+  cita.classList.toggle('pend', !tc);
+  estadoCopia();
+}
+function sectorAtiende(x) { return !!x && x.atiende === true; }
+function construirCobertura() {
+  document.getElementById('cob-hint').textContent = 'Atendemos en La Serena y Coquimbo, verificando la dirección antes de confirmar la reserva.';
+  function tarjeta(c) {
+    var xs = CONFIG.cobertura.sectores.filter(function (x) { return x.comuna === c && sectorAtiende(x); });
+    return '<div class="card"><h3>' + c + '</h3><ul class="cob-list">' + xs.map(function (x) { return '<li>' + x.nombre + '</li>'; }).join('') + '</ul></div>';
+  }
+  document.getElementById('cob-grid').innerHTML = tarjeta('La Serena') + tarjeta('Coquimbo');
+}
+function telValido(t) { var d = String(t).replace(/\D/g, ''); if (d.indexOf('56') === 0 && d.length === 11) d = d.slice(2); return d.length === 9; }
+function dirValida(t) { var v = String(t).trim(); return v.length >= 8 && /\d/.test(v) && /[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(v); }
+function deptoValido(t) { return String(t).trim().length >= 1; }
+function pasosListos() { return !!S.dia && S.hora !== null; }
+function estadoMarcar() {
+  var tot = 0, on = 0;
+  grupos().forEach(function (g) { if (g.oculto) return; g.items.forEach(function (it) { tot++; if (S.on[it.uid]) on++; }); });
+  document.getElementById('all-on').setAttribute('aria-pressed', String(tot > 0 && on === tot));
+  document.getElementById('none-all').setAttribute('aria-pressed', String(on === 0));
+}
+function estadoCopia() {
+  var sec = document.getElementById('sec-contacto');
+  if (!sec) return;
+  var ok3 = pasosListos();
+  sec.hidden = !ok3;
+  var tv = telValido(S.tel), dv = dirValida(S.dir);
+  var et = document.getElementById('err-tel'), ed = document.getElementById('err-dir');
+  var it = document.getElementById('in-tel'), id = document.getElementById('in-dir');
+  et.textContent = S.tel && !tv ? 'Escribe los 8 números que siguen al +56 9, por ejemplo 1234 5678.' : '';
+  ed.textContent = S.dir && !dv ? 'Incluye calle, número y comuna.' : '';
+  var pv = deptoValido(S.depto);
+  document.getElementById('err-depto').textContent = '';
+  document.getElementById('in-depto').setAttribute('aria-invalid', 'false');
+  it.setAttribute('aria-invalid', String(!!S.tel && !tv));
+  id.setAttribute('aria-invalid', String(!!S.dir && !dv));
+  var btn = document.getElementById('copy'), out = document.getElementById('copied');
+  var listo = ok3 && tv && dv && pv;
+  btn.disabled = !listo || !!S.enviando;
+  document.getElementById('cal-add').disabled = !pasosListos();
+  if (!listo) {
+    var f = [];
+    if (!ok3) f.push('fecha y hora');
+    else { if (!tv) f.push('teléfono'); if (!dv) f.push('dirección'); if (!pv) f.push('número de departamento'); }
+    out.classList.remove('ok'); out.classList.add('bloq');
+    out.textContent = 'No se puede reservar todavía porque falta ' + (f.length > 2 ? f.slice(0, -1).join(', ') + ' y ' + f[f.length - 1] : f.join(' y ')) + '.';
+    document.getElementById('sample').hidden = true;
+  } else if (/^(Para copiar|No se puede copiar|No se puede crear|No se puede reservar|✓ Cotización copiada|✓ Cotización creada|✓ Evento listo)/.test(out.textContent)) { out.textContent = ''; out.classList.remove('ok'); out.classList.remove('bloq'); }
+}
+function citaTexto(min) {
+  if (!S.dia || S.hora === null) return '';
+  var fd = deClave(S.dia);
+  return DIAS[fd.getDay()] + ' ' + fd.getDate() + ' de ' + MESES[fd.getMonth()] + ', de ' + hhmm(S.hora) + ' a ' + hhmm(S.hora + min) + ' aprox.';
+}
+
+document.addEventListener('click', function (e) {
+  var d = e.target.closest('button[data-dia]');
+  if (d && !d.disabled) { S.dia = d.dataset.dia; S.hora = null; actualizar(); var w = document.getElementById('cal-horas-wrap'); if (w.scrollIntoView) w.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+  var hr = e.target.closest('button[data-hora]');
+  if (hr) { S.hora = +hr.dataset.hora; actualizar(); }
+});
+document.getElementById('cal-prev').addEventListener('click', function () { S.mes = Math.max(0, S.mes - 1); actualizar(); });
+document.getElementById('cal-next').addEventListener('click', function () { S.mes = Math.min(CONFIG.horario.meses - 1, S.mes + 1); actualizar(); });
+
+function rehacer() { construirEspacios(); actualizar(); }
+
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-act]');
+  if (!b) return;
+  if (b.dataset.act === 'terraza') { var tv = b.dataset.val === '1', ta = !!S.on.terraza_terraza; conTope(function () { S.on.terraza_terraza = tv; }, function () { S.on.terraza_terraza = ta; }); return; }
+  var id = b.dataset.id, act = b.dataset.act;
+  if (id === 'dorm' || id === 'banos') {
+    var lim = [1, 4], ant = S[id];
+    var nv = Math.min(lim[1], Math.max(lim[0], ant + (act === 'inc' ? 1 : -1)));
+    if (nv === ant) return;
+    conTope(function () { S[id] = nv; }, function () { S[id] = ant; }, rehacer);
+  } else {
+    var it = itemPorUid(id), q0 = qtyDe(it);
+    var q1 = Math.min(12, Math.max(1, q0 + (act === 'qinc' ? 1 : -1)));
+    conTope(function () { S.qty[id] = q1; }, function () { S.qty[id] = q0; });
+  }
+});
+
+document.addEventListener('change', function (e) {
+  var cb = e.target;
+  if (cb.matches('input[type=radio][data-modo]')) { var mid = cb.dataset.modo, antes = S.modo[mid], val = cb.value; conTope(function () { S.modo[mid] = val; }, function () { S.modo[mid] = antes; }); return; }
+  if (cb.matches('input[type=checkbox][data-id]')) {
+    if (cb.dataset.group === 'rec') { S.rec[cb.dataset.id] = cb.checked; actualizar(); return; }
+    var uid = cb.dataset.id, nuevo = cb.checked;
+    conTope(function () { S.on[uid] = nuevo; }, function () { S.on[uid] = !nuevo; });
+  }
+});
+
+document.getElementById('all-on').addEventListener('click', function () {
+  var cortado = false;
+  grupos().forEach(function (g) { if (g.oculto) return; g.items.forEach(function (it) {
+    if (S.on[it.uid]) return;
+    S.on[it.uid] = true;
+    if (calcular().min > topeMin(S.dorm, S.banos)) { S.on[it.uid] = false; cortado = true; }
+  }); });
+  if (cortado) avisarTope('Marcamos lo que cabe en el máximo de ' + durTxt(topeMin(S.dorm, S.banos)) + ' por visita para este tipo de departamento. El resto queda sin marcar.');
+  actualizar();
+});
+document.getElementById('none-all').addEventListener('click', function () { S.on = {}; actualizar(); });
+
+/* Teléfono: siempre empieza con +56 9 y la persona escribe solo los 8 números que siguen. */
+function restoTel(v) {
+  var t = String(v).trim(), d = t.replace(/\D/g, '');
+  if (t.charAt(0) === '+' || (d.length >= 11 && d.indexOf('569') === 0)) d = d.replace(/^569/, '');
+  else if (d.length === 9 && d.charAt(0) === '9') d = d.slice(1);
+  return d.slice(0, 8);
+}
+function formatoTel(r) { return '+56 9 ' + r.slice(0, 4) + (r.length > 4 ? ' ' + r.slice(4) : ''); }
+(function () {
+  var el = document.getElementById('in-tel');
+  el.value = '+56 9 ';
+  el.addEventListener('input', function () {
+    var r = restoTel(el.value);
+    el.value = formatoTel(r);
+    S.tel = r ? el.value : '';
+    estadoCopia();
+  });
+  el.addEventListener('focus', function () { setTimeout(function () { var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} }, 0); });
+  el.addEventListener('keydown', function (e) {
+    if (e.key === 'Backspace' && el.value.length <= 6 && el.selectionStart <= 6) e.preventDefault();
+  });
+})();
+
+[['in-dir', 'dir'], ['in-torre', 'torre'], ['in-depto', 'depto']].forEach(function (p) {
+  document.getElementById(p[0]).addEventListener('input', function (e) { S[p[1]] = e.target.value; estadoCopia(); });
+});
+
+function icsEscape(t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function icsFold(line) { var o = [], l = line; while (l.length > 73) { o.push(l.slice(0, 73)); l = ' ' + l.slice(73); } o.push(l); return o.join('\r\n'); }
+function icsFecha(d, min) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, min); return x.getFullYear() + pad(x.getMonth() + 1) + pad(x.getDate()) + 'T' + pad(x.getHours()) + pad(x.getMinutes()) + '00'; }
+function crearIcs() {
+  var c = calcular(), d = deClave(S.dia), ahora = new Date();
+  var dstamp = ahora.getUTCFullYear() + pad(ahora.getUTCMonth() + 1) + pad(ahora.getUTCDate()) + 'T' + pad(ahora.getUTCHours()) + pad(ahora.getUTCMinutes()) + pad(ahora.getUTCSeconds()) + 'Z';
+  var lugar = [S.dir, S.torre ? 'Torre ' + S.torre : '', S.depto ? 'Depto ' + S.depto : ''].filter(Boolean).join(', ');
+  var desc = 'Limpieza de recambio con LimpIA. Duración estimada: entre ' + durTxt(c.min) + ' y ' + durTxt(c.max) + '. Total: ' + clp(c.total) + '.';
+  var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LimpIA//Cotizador//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    'UID:' + dstamp + '-' + Math.floor(Math.random() * 1e6) + '@limpia', 'DTSTAMP:' + dstamp,
+    'DTSTART:' + icsFecha(d, S.hora), 'DTEND:' + icsFecha(d, S.hora + c.max),
+    'SUMMARY:' + icsEscape('Limpieza de recambio (LimpIA)'), 'DESCRIPTION:' + icsEscape(desc)];
+  if (lugar) L.push('LOCATION:' + icsEscape(lugar));
+  L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Mañana es la limpieza de tu departamento', 'TRIGGER:-P1D', 'END:VALARM',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:La limpieza de tu departamento es en una hora', 'TRIGGER:-PT1H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR');
+  return L.map(icsFold).join('\r\n') + '\r\n';
+}
+var DL = null;
+try { if (window.claude && claude.use) claude.use('downloads').then(function (d) { DL = d || null; }, function () {}); } catch (e) {}
+document.getElementById('cal-add').addEventListener('click', function () {
+  if (!pasosListos()) return;
+  var out = document.getElementById('copied'), ics = crearIcs(), nombre = 'limpieza-limpia.ics';
+  function listo() { out.textContent = '✓ Evento listo. Ábrelo para agregarlo al calendario de tu celular.'; out.classList.remove('bloq'); out.classList.add('ok'); }
+  function fallo() { out.classList.remove('ok'); out.classList.remove('bloq'); out.textContent = 'No se pudo crear el evento. Anota la fecha y hora en tu calendario.'; }
+  if (DL) {
+    DL.save({ filename: nombre, data: ics, mimeType: 'text/calendar' }).then(listo, function (e) {
+      if (e && /cancel|declin|denied/i.test(String(e.code || e.message || e))) return;
+      fallo();
+    });
+    return;
+  }
+  try {
+    var url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })), a = document.createElement('a');
+    a.href = url; a.download = nombre;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    listo();
+  } catch (err) { fallo(); }
+});
+
+function mostrarRes(txt, ok) {
+  var r = document.getElementById('reserva-res');
+  r.hidden = false; r.textContent = txt;
+  r.classList.remove('ok'); r.classList.remove('bloq');
+  r.classList.add(ok ? 'ok' : 'bloq');
+  if (r.scrollIntoView) r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+document.getElementById('copy').addEventListener('click', function () {
+  estadoCopia();
+  if (S.enviando || !(pasosListos() && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto))) return;
+  var c = calcular(), btn = this, ct = citaTexto(c.max);
+  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), tel: S.tel.trim(), total: c.total,
+    extras: c.lineas.filter(function (l) { return !l.base; }).map(function (l) { return l.n; }), texto: textoResumen(), web: '' };
+  S.enviando = true; btn.disabled = true; btn.textContent = 'Reservando…';
+  document.getElementById('reserva-res').hidden = true;
+  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j && j.ok) {
+        mostrarRes('✓ Reserva enviada para el ' + ct + ' Bloqueamos tu horario y te contactaremos al teléfono que indicaste para coordinar el acceso y las llaves.', true);
+        S.dia = null; S.hora = null;
+      } else if (j && j.error === 'ocupado') {
+        mostrarRes('Ese horario se acaba de ocupar. Elige otro, por favor.', false);
+      } else if (j && j.error === 'limite') {
+        mostrarRes('Hiciste varias solicitudes seguidas. Espera un rato o escríbenos por WhatsApp.', false);
+      } else {
+        mostrarRes('No pudimos enviar tu reserva. Inténtalo de nuevo o escríbenos por WhatsApp.', false);
+      }
+    })
+    .catch(function () { mostrarRes('No pudimos enviar tu reserva. Revisa tu conexión e inténtalo de nuevo.', false); })
+    .then(function () { S.enviando = false; btn.textContent = 'Reservar limpieza'; cargarDisp(true); actualizar(); });
+});
+
+/* Total con las tareas típicas de un recambio marcadas, para los ejemplos de la portada. */
+function minTipico(d, b) {
+  var t = baseMin(d, b);
+  CONFIG.espacios.forEach(function (e) {
+    var n = e.rep === 'banos' ? b : e.rep === 'dorm' ? d : 1;
+    e.items.forEach(function (it) {
+      if (!it.std) return;
+      var q = it.q ? (it.q.def === 'dorm' ? d : it.q.def) : 1;
+    });
+  });
+  return red15(t);
+}
+function totalTipico(d, b) {
+  var t = baseTotal(d, b);
+  CONFIG.espacios.forEach(function (e) {
+    var n = e.rep === 'banos' ? b : e.rep === 'dorm' ? d : 1;
+    e.items.forEach(function (it) {
+      if (!it.std) return;
+      var q = it.q ? (it.q.def === 'dorm' ? d : it.q.def) : 1;
+      t += it.precio * q * n;
+    });
+  });
+  return t;
+}
+
+/* Nombre corto de las tareas típicas, para explicar de dónde sale el precio de los ejemplos. */
+function tareasTipicas(d, b) {
+  var r = [];
+  CONFIG.espacios.forEach(function (e) {
+    var n = e.rep === 'banos' ? b : e.rep === 'dorm' ? d : 1;
+    e.items.forEach(function (it) {
+      if (!it.std) return;
+      r.push(it.corto || it.nombre);
+    });
+  });
+  return r;
+}
+
+function construirInicio() {
+  var ej = [[1, 1], [2, 2], [3, 2]].map(function (p) {
+    return { d: p[0], b: p[1], m2: m2Est(p[0], p[1]), base: baseTotal(p[0], p[1]), tip: totalTipico(p[0], p[1]), min: minTipico(p[0], p[1]), tareas: tareasTipicas(p[0], p[1]) };
+  });
+  document.getElementById('ej-grid').innerHTML = ej.map(function (e) {
+    return '<div class="card"><div class="ej-meta">' + e.d + (e.d === 1 ? ' dormitorio' : ' dormitorios') + ', ' + e.b + (e.b === 1 ? ' baño' : ' baños') + ', unos ' + e.m2 + ' m²</div>' +
+      '<div class="ej-price">' + clp(e.base) + '</div><div class="ej-meta">precio base</div>' +
+      '<div class="ej-meta" style="margin-top:8px">Con un recambio típico (' + e.tareas.join(' y ') + '), <b style="color:var(--ink)">' + clp(e.tip) + '</b></div><div class="ej-meta">Demora entre ' + rangoTxt(e.d, e.b) + '</div></div>';
+  }).join('');
+  document.getElementById('ej-note').textContent = 'Los extras suman aparte, y el servicio completo queda cerca o por debajo de la referencia de mercado de cada tamaño.';
+
+}
+
+function ruta() {
+  var r = location.hash === '#cotizar' ? 'cotizar' : location.hash === '#nosotros' ? 'nosotros' : location.hash === '#condiciones' ? 'condiciones' : location.hash === '#contacto' ? 'contacto' : 'inicio';
+  var orden = ['inicio', 'cotizar', 'nosotros', 'condiciones', 'contacto'];
+  document.body.setAttribute('data-dir', window._rutaPrev && orden.indexOf(r) < orden.indexOf(window._rutaPrev) ? 'izq' : 'der');
+  window._rutaPrev = r;
+  document.getElementById('view-inicio').hidden = r !== 'inicio';
+  document.getElementById('view-nosotros').hidden = r !== 'nosotros';
+  document.getElementById('view-condiciones').hidden = r !== 'condiciones';
+  document.getElementById('view-contacto').hidden = r !== 'contacto';
+  document.getElementById('view-cotizar').hidden = r !== 'cotizar';
+  document.getElementById('bar').hidden = r !== 'cotizar';
+  document.getElementById('foot-nota').hidden = r !== 'cotizar';
+  ['inicio', 'cotizar', 'nosotros', 'condiciones', 'contacto'].forEach(function (n) {
+    var a = document.getElementById('tab-' + n);
+    if (n === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('ver-detalle').addEventListener('click', function () {
+  document.getElementById('resumen').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+window.addEventListener('hashchange', ruta);
+
+document.getElementById('aviso-min').textContent = 'Las reservas se reciben con un mínimo de ' + CONFIG.horario.avisoHoras + ' horas de anticipación.';
+construirCobertura();
+construirEspacios();
+construirInicio();
+actualizar();
+ruta();
+pintarDisp();
+cargarDisp();
+</script>
+</body>
+</html>
