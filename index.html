@@ -1210,7 +1210,11 @@ function estadoCopia() {
   var listo = ok3 && tv && dv && pv;
   btn.disabled = !listo || !!S.enviando;
   document.getElementById('cal-add').disabled = !pasosListos();
-  if (!listo) {
+  if (ok3) S.reservado = false;
+  if (!listo && S.reservado) {
+    out.textContent = ''; out.classList.remove('ok'); out.classList.remove('bloq');
+    document.getElementById('sample').hidden = true;
+  } else if (!listo) {
     var f = [];
     if (!ok3) f.push('fecha y hora');
     else { if (!tv) f.push('teléfono'); if (!dv) f.push('dirección'); if (!pv) f.push('número de departamento'); }
@@ -1373,7 +1377,7 @@ document.getElementById('copy').addEventListener('click', function () {
     .then(function (j) {
       if (j && j.ok) {
         mostrarRes('✓ Reserva enviada para el ' + ct + ' Bloqueamos tu horario y te contactaremos al teléfono que indicaste para coordinar el acceso y las llaves.' + (copiado ? ' Copiamos el resumen de tu cotización para que lo puedas pegar.' : ''), true);
-        S.dia = null; S.hora = null;
+        S.dia = null; S.hora = null; S.reservado = true;
       } else if (j && j.error === 'ocupado') {
         mostrarRes('Ese horario se acaba de ocupar. Elige otro, por favor.', false);
       } else if (j && j.error === 'limite') {
