@@ -319,6 +319,10 @@ select.input { appearance: auto; }
 .day.blank { visibility: hidden; }
 .hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 10px; }
 .hour { min-height: 44px; border: 1px solid var(--accent); border-radius: 10px; background: var(--surface); color: var(--accent-text); font-weight: 600; cursor: pointer; }
+.hour { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.hour small { font-size: 10px; font-weight: 600; opacity: .85; }
+.hour.pref { border-width: 2px; }
+.pref-nota { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin: 2px 0 0; }
 .hour[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .cal-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 10px; }
 .cal-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 5px; border: 1px solid var(--accent); background: var(--accent-soft); }
@@ -604,7 +608,7 @@ body { overflow-x: hidden; }
           <button type="button" class="sb" id="cal-next" aria-label="Mes siguiente">›</button>
         </div>
         <div class="cal-grid" id="cal-grid" role="group" aria-label="Días disponibles"></div>
-        <div class="cal-legend"><span><i></i>Con horarios</span><span><i class="na"></i>No disponible</span></div>
+        <div class="cal-legend"><span><i></i>Con horarios</span><span><i class="na"></i>No disponible</span><span><i style="border-width:2px"></i>Preferente: más personal disponible</span></div>
         <div id="cal-horas-wrap" hidden>
           <div class="subhead" id="cal-horas-titulo"></div>
           <div class="hours" id="cal-horas"></div>
@@ -1120,7 +1124,7 @@ function hoy0() { var n = new Date(); return new Date(n.getFullYear(), n.getMont
 
 /* Disponibilidad real: viene del calendario de LimpIA (servicio web). */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzygnuvy6mNtv2gOvdq6-xVDxXArPTLZvlOGu13tJE-iqZYWr9_iKCh3jNg0_QDwiXQxg/exec';
-var OCUPADO = null, DISP_ESTADO = 'cargando', DISP_TS = 0, DISP_CARGANDO = false;
+var OCUPADO = null, LUBRICAR = {}, DISP_ESTADO = 'cargando', DISP_TS = 0, DISP_CARGANDO = false;
 function reservasDe(k) { return (OCUPADO && OCUPADO[k]) || []; }
 function pintarDisp() {
   var el = document.getElementById('disp-hint');
@@ -1135,12 +1139,17 @@ function cargarDisp(silencioso) {
   if (!silencioso && !OCUPADO) { DISP_ESTADO = 'cargando'; pintarDisp(); }
   fetch(API_URL, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.ok) throw new Error('disp');
-    OCUPADO = j.ocupado || {}; DISP_ESTADO = 'ok'; DISP_TS = Date.now();
+    OCUPADO = j.ocupado || {}; LUBRICAR = j.lubricar || {}; DISP_ESTADO = 'ok'; DISP_TS = Date.now();
   }).catch(function () { if (!OCUPADO) DISP_ESTADO = 'error'; }).then(function () { DISP_CARGANDO = false; pintarDisp(); actualizar(); });
 }
 document.addEventListener('click', function (e) { if (e.target.id === 'disp-retry') cargarDisp(); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - DISP_TS > 60000) cargarDisp(true); });
 setInterval(function () { cargarDisp(true); }, 120000);
+/* "Preferente": horario en que el fundador no tiene otra actividad, así que hay más personal de LimpIA disponible. */
+function esPreferente(k, t, blq) {
+  var b = CONFIG.horario.buffer;
+  return !(LUBRICAR[k] || []).some(function (o) { return t < o[1] + b && t + blq > o[0] - b; });
+}
 function bloque(min) { var p = CONFIG.horario.paso; return Math.ceil(min / p) * p; }
 
 function horariosDia(k, min) {
@@ -1184,7 +1193,7 @@ function renderCal(c) {
     var fd = deClave(S.dia);
     wrap.hidden = false;
     document.getElementById('cal-horas-titulo').textContent = hs.length ? 'Horas de llegada, ' + DIAS[fd.getDay()] + ' ' + fd.getDate() + ' de ' + MESES[fd.getMonth()] : 'Ya no quedan horarios este día con tu limpieza';
-    document.getElementById('cal-horas').innerHTML = hs.map(function (t) { return '<button type="button" class="hour" data-hora="' + t + '" aria-pressed="' + (S.hora === t) + '">' + hhmm(t) + '</button>'; }).join('');
+    document.getElementById('cal-horas').innerHTML = hs.map(function (t) { var pf = esPreferente(S.dia, t, blq); return '<button type="button" class="hour' + (pf ? ' pref' : '') + '" data-hora="' + t + '" aria-pressed="' + (S.hora === t) + '">' + hhmm(t) + (pf ? '<small>Preferente</small>' : '') + '</button>'; }).join('') + (hs.some(function (t) { return esPreferente(S.dia, t, blq); }) ? '<p class="pref-nota">Preferente: en ese horario hay más personal de LimpIA disponible.</p>' : '');
   } else { wrap.hidden = true; }
   var cita = document.getElementById('cita');
   var tc = citaTexto(c.max);
