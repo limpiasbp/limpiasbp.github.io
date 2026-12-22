@@ -584,6 +584,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
   </div>
 
   <div id="view-login" hidden>
+    <div id="dev-bar" hidden><div class="lg-tabs" style="justify-content:center;max-width:520px;margin:12px auto 0"><button type="button" class="seg-b" data-dev="adm">⚡ Admin</button><button type="button" class="seg-b" data-dev="lim">⚡ Limpiador</button><button type="button" class="seg-b" data-dev="pro">⚡ Propietario</button></div></div>
     <div class="card lg-card" id="pr-card" hidden>
       <h2>Propietarios</h2>
       <p class="hint">Opcional. Crea tu cuenta con el mismo teléfono con que reservas y verás el historial de tus servicios con LimpIA: fecha, monto, qué incluyó y quién lo hizo.</p>
@@ -1899,9 +1900,23 @@ function admServ(nombres) {
     });
   });
 }
+/* Accesos rápidos de prueba: solo aparecen si este navegador tiene 'limpia_dev' guardado. Quitar al terminar las pruebas. */
+function devInit() {
+  var c = null; try { c = JSON.parse(localStorage.getItem('limpia_dev') || 'null'); } catch (e) {}
+  if (!c) return;
+  document.getElementById('dev-bar').hidden = false;
+  [].forEach.call(document.querySelectorAll('[data-dev]'), function (b) { b.addEventListener('click', function () { devEntrar(b.getAttribute('data-dev'), c); }); });
+}
+function devEntrar(k, c) {
+  lgAdminToken(null); lgGuardarToken(null); LG.nombre = ''; LG.disp = {}; prGuardarToken(null); PR.nombre = ''; PR.serv = [];
+  if (k === 'adm') lgPost({ accion: 'adminLogin', correo: c.adm[0], clave: c.adm[1] }).then(function (j) { LG.rol = 'l'; if (j && j.ok) lgAdminToken(j.token); lgVista(); });
+  else if (k === 'lim') lgPost({ accion: 'login', usuario: c.lim[0], clave: c.lim[1] }).then(function (j) { LG.rol = 'l'; if (j && j.ok) { lgGuardarToken(j.token); LG.nombre = j.nombre; LG.disp = j.disp || {}; LG.sucio = false; LG.sem = 0; } lgVista(); });
+  else lgPost({ accion: 'propLogin', correo: c.pro[0], clave: c.pro[1] }).then(function (j) { LG.rol = 'p'; if (j && j.ok) prGuardarToken(j.token); lgVista(); });
+}
 function lgInit() {
   lgAdminInit();
   prInit();
+  devInit();
   document.getElementById('lg-t-entrar').addEventListener('click', function () { lgModo('entrar'); });
   document.getElementById('lg-t-crear').addEventListener('click', function () { lgModo('crear'); });
   document.getElementById('lg-form').addEventListener('submit', lgEntrar);
