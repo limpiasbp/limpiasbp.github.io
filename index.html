@@ -1955,7 +1955,7 @@ function lgConfirmar(e) {
     else lgMsg('lg-msg', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo confirmar. Reintenta.');
   });
 }
-function lgAdminToken(t) { if ((t || null) !== LG.admin) { cacheBorrar('a'); LG.admCu = LG.admSv = null; } LG.admin = t || null; LG.admCargado = false; try { if (t) localStorage.setItem('limpia_adm', t); else localStorage.removeItem('limpia_adm'); } catch (e) {} }
+function lgAdminToken(t) { if ((t || null) !== LG.admin) { cacheBorrar('a'); LG.admCu = LG.admSv = LG.admNum = null; } LG.admin = t || null; LG.admCargado = false; try { if (t) localStorage.setItem('limpia_adm', t); else localStorage.removeItem('limpia_adm'); } catch (e) {} }
 function admEl(tag, txt, cls) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
 function admPesos(n) { return '$' + Number(n || 0).toLocaleString('es-CL'); }
 function admPost(obj) { var tok = obj.token = LG.admin; return lgPost(obj).then(function (j) { if (LG.admin !== tok) return null; if (j && j.error === 'sesion') { lgAdminToken(null); lgMsg('lg-msg', 'La sesión de administrador venció. Vuelve a entrar.'); lgVista(); return null; } return j; }); }
@@ -1993,14 +1993,14 @@ function lgAdminCargar(parcial) {
   }
   admPost({ accion: 'adminStats' }).then(function (j) {
     if (!j) return; if (!j.ok) { if (!parcial) lgMsg('adm-msg', 'No se pudieron cargar las estadísticas.'); return; }
-    admStatsPintar(j); cacheGuardar('a', LG.admin, { reservas: j.reservas, cuentas: j.cuentas, meses: j.meses, tipos: j.tipos });
+    admStatsPintar(j); cacheGuardar('a', LG.admin, { reservas: j.reservas, cuentas: j.cuentas, meses: j.meses, tipos: j.tipos, num: LG.admNum });
     if (!parcial) lgMsg('adm-msg', '');
   });
   admPost({ accion: 'adminListar' }).then(function (j) { if (!j) return; LG.admCu = j; admCuentas(); admServ(); });
 }
 function admStatsPintar(j) {
-  var r = j.reservas, c = j.cuentas, g = document.getElementById('adm-stats'); g.textContent = '';
-  [['Reservas totales', r.total], ['Realizadas', r.pasadas], ['Próximas', r.proximas], ['Próx. 7 días', r.prox7], ['Próx. 30 días', r.prox30], ['Horas de limpieza', r.horas], ['Ingresos totales', admPesos(r.ingresos)], ['Tu comisión total', admPesos(r.comision)], ['Ingresos próximos', admPesos(r.ingresosProx)], ['Tu comisión próxima', admPesos(r.comisionProx)], ['Cuentas', c.total], ['Con disponibilidad', c.conDisp], ['Horas de equipo (14 días)', c.horasProx14]].forEach(function (x) { var s = admEl('div', null, 'adm-s'); s.appendChild(admEl('b', String(x[1]))); s.appendChild(admEl('span', x[0])); g.appendChild(s); });
+  var r = j.reservas, c = j.cuentas, nu = LG.admNum || j.num || { l: '–', p: '–' }, g = document.getElementById('adm-stats'); g.textContent = '';
+  [['Reservas totales', r.total], ['Realizadas', r.pasadas], ['Próximas', r.proximas], ['Próx. 30 días', r.prox30], ['Horas de limpieza', r.horas], ['Ingresos totales', admPesos(r.ingresos)], ['Tu comisión total', admPesos(r.comision)], ['Ingresos próximos', admPesos(r.ingresosProx)], ['Tu comisión próxima', admPesos(r.comisionProx)], ['Limpiadores', nu.l, 'adm-st-l'], ['Propietarios', nu.p, 'adm-st-p'], ['Cuentas', c.total], ['Con disponibilidad', c.conDisp], ['Horas de equipo (14 días)', c.horasProx14]].forEach(function (x) { var s = admEl('div', null, 'adm-s'), b = admEl('b', String(x[1])); if (x[2]) b.id = x[2]; s.appendChild(b); s.appendChild(admEl('span', x[0])); g.appendChild(s); });
   var M = document.getElementById('adm-meses'); M.textContent = '';
   if (!j.meses.length) M.appendChild(admEl('p', 'Aún no hay reservas.', 'hint'));
   j.meses.forEach(function (m) { var row = admEl('div', null, 'adm-row'); row.appendChild(admEl('span', m.m)); row.appendChild(admEl('span', m.n + (m.n === 1 ? ' reserva · ' : ' reservas · ') + admPesos(m.monto) + ' · tu comisión ' + admPesos(m.comision))); M.appendChild(row); });
@@ -2015,6 +2015,9 @@ function admCuentas() {
   var pend = j.cuentas.filter(function (a) { return a.estado === 'pendiente'; }), apr = j.cuentas.filter(function (a) { return a.tipo !== 'propietario' && a.estado !== 'pendiente'; }), pro = j.cuentas.filter(function (a) { return a.tipo === 'propietario' && a.estado !== 'pendiente'; });
   document.getElementById('adm-npend').textContent = pend.length; document.getElementById('adm-gpen').classList.toggle('cero', !pend.length);
   document.getElementById('adm-nlim').textContent = apr.length; document.getElementById('adm-npro').textContent = pro.length;
+  LG.admNum = { l: apr.length, p: pro.length };
+  ['l', 'p'].forEach(function (k) { var e = document.getElementById('adm-st-' + k); if (e) e.textContent = LG.admNum[k]; });
+  var cg = cacheLeer('a', LG.admin); if (cg) { cg.num = LG.admNum; cacheGuardar('a', LG.admin, cg); }
   admFilas(P, pend, 'No hay perfiles pendientes.', true); admFilas(L, apr, 'No hay limpiadores aprobados.', false); admFilas(O, pro, 'No hay propietarios aprobados.', false);
 }
 function lgAdminInit() {
