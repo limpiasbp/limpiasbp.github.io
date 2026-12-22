@@ -483,6 +483,8 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-acc { display: flex; gap: 12px; align-items: center; }
 .adm-g { --g: var(--accent-text); --gs: var(--accent-soft); margin-top: 20px; border: 1px solid var(--line); border-left: 6px solid var(--g); border-radius: 14px; overflow: hidden; }
 .adm-g.pro { --g: var(--warn); --gs: var(--warn-soft); }
+.adm-g.pen { --g: #A8430F; --gs: #FDE6D6; }
+.adm-g.pen.cero { --g: #66736E; --gs: #EFEFEA; }
 .adm-g .adm-h { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 14px; background: var(--gs); color: var(--g); }
 .adm-g .adm-h svg { width: 22px; height: 22px; flex: none; }
 .adm-n { margin-left: auto; min-width: 26px; padding: 2px 8px; border-radius: 99px; background: var(--g); color: #fff; font: 600 13px/1.5 var(--font-body); text-align: center; }
@@ -727,7 +729,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
         <div class="field"><label for="adm-c-pass">Clave (mínimo 6 caracteres)</label><input class="input" id="adm-c-pass" type="text" maxlength="64" required></div>
         <button type="submit" class="btn" id="adm-c-go">Crear cuenta</button>
       </form>
-      <h3 class="adm-h">Perfiles pendientes <span id="adm-npend"></span></h3><div id="adm-pend"></div>
+      <section class="adm-g pen cero" id="adm-gpen"><h3 class="adm-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Pendientes de aprobar<span class="adm-n" id="adm-npend"></span></h3><div id="adm-pend"></div></section>
       <section class="adm-g"><h3 class="adm-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 3l-7 8"/><path d="M9.5 9.5l5 4.5"/><path d="M9.5 9.5C7 11 5 14 4 19l7 2c2-2 3.3-4.5 3.5-7"/><path d="M8 20l1.5-3.5"/></svg>Limpiadores aprobados<span class="adm-n" id="adm-nlim"></span></h3><div id="adm-cuentas"></div></section>
       <section class="adm-g pro"><h3 class="adm-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Propietarios aprobados<span class="adm-n" id="adm-npro"></span></h3><div id="adm-props"></div></section>
       </div>
@@ -2011,7 +2013,7 @@ function admCuentas() {
   var L = document.getElementById('adm-cuentas'), P = document.getElementById('adm-pend'), O = document.getElementById('adm-props'); L.textContent = ''; P.textContent = ''; O.textContent = '';
   if (!j.ok) { L.appendChild(admEl('p', 'No se pudieron cargar las cuentas.', 'hint')); return; }
   var pend = j.cuentas.filter(function (a) { return a.estado === 'pendiente'; }), apr = j.cuentas.filter(function (a) { return a.tipo !== 'propietario' && a.estado !== 'pendiente'; }), pro = j.cuentas.filter(function (a) { return a.tipo === 'propietario' && a.estado !== 'pendiente'; });
-  document.getElementById('adm-npend').textContent = pend.length ? '(' + pend.length + ')' : '';
+  document.getElementById('adm-npend').textContent = pend.length; document.getElementById('adm-gpen').classList.toggle('cero', !pend.length);
   document.getElementById('adm-nlim').textContent = apr.length; document.getElementById('adm-npro').textContent = pro.length;
   admFilas(P, pend, 'No hay perfiles pendientes.', true); admFilas(L, apr, 'No hay limpiadores aprobados.', false); admFilas(O, pro, 'No hay propietarios aprobados.', false);
 }
