@@ -688,9 +688,13 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
     </div>
     <div class="card lg-card" id="lg-admin" hidden style="max-width:760px">
       <div class="lg-top"><h2>Hola, Martín Marín</h2><span class="adm-acc"><button type="button" class="linkbtn" id="adm-ref">Actualizar</button><button type="button" class="linkbtn" id="adm-salir">Cerrar sesión</button></span></div>
+      <div class="lg-tabs tabs-sec" id="adm-tabs-sec" role="group" aria-label="Sección"><button type="button" class="seg-b" id="adm-s-est" aria-pressed="true">Estadísticas</button><button type="button" class="seg-b" id="adm-s-per" aria-pressed="false">Perfiles</button><button type="button" class="seg-b" id="adm-s-his" aria-pressed="false">Historial</button></div>
+      <div id="adm-sec-est">
       <div class="adm-grid" id="adm-stats"></div>
       <h3 class="adm-h">Reservas por mes</h3><div id="adm-meses"></div>
       <h3 class="adm-h">Tipos de servicio más pedidos</h3><div id="adm-tipos"></div>
+      </div>
+      <div id="adm-sec-per" hidden>
       <h3 class="adm-h">Crear cuenta</h3>
       <form class="lg-form" id="adm-crear" autocomplete="off">
         <div class="field"><label for="adm-c-tipo">Tipo de cuenta</label><select class="input" id="adm-c-tipo"><option value="limpiador">Limpiador</option><option value="propietario">Propietario</option></select></div>
@@ -704,7 +708,10 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <h3 class="adm-h">Perfiles pendientes <span id="adm-npend"></span></h3><div id="adm-pend"></div>
       <h3 class="adm-h">Limpiadores aprobados</h3><div id="adm-cuentas"></div>
       <h3 class="adm-h">Propietarios</h3><div id="adm-props"></div>
+      </div>
+      <div id="adm-sec-his" hidden>
       <h3 class="adm-h">Servicios y quién los hizo</h3><div id="adm-serv"></div>
+      </div>
       <p class="lg-msg" id="adm-msg" role="status"></p>
     </div>
     <div class="card lg-card" id="lg-entrada">
@@ -2054,6 +2061,21 @@ document.getElementById('pr-lista').addEventListener('click', function (e) {
   });
 });
 (function () { var base = prPintar; prPintar = function () { base.apply(this, arguments); prHistorial(); prCalPintar(); }; })();
+var ADM_SECS = ['est', 'per', 'his'];
+function admSeccion(s) {
+  var ant = ADM_SECS.indexOf(ADM.sec || 'est'), nue = ADM_SECS.indexOf(s);
+  ADM.sec = s;
+  document.getElementById('lg-admin').style.setProperty('--lg-dx', nue < ant ? '-22px' : '22px');
+  ADM_SECS.forEach(function (n) {
+    var ver = n === s, el = document.getElementById('adm-sec-' + n);
+    document.getElementById('adm-s-' + n).setAttribute('aria-pressed', String(ver));
+    el.hidden = !ver;
+    if (ver) { el.classList.remove('lg-in'); void el.offsetWidth; el.classList.add('lg-in'); }
+  });
+  lgInd();
+}
+var ADM = window.ADM || {};
+ADM_SECS.forEach(function (n) { document.getElementById('adm-s-' + n).addEventListener('click', function () { admSeccion(n); }); });
 function cotAutorrellenar() {
   if (typeof PR === 'undefined' || !PR.nombre) return;
   var n = document.getElementById('in-nom'), t = document.getElementById('in-tel'), m = document.getElementById('in-mail');
