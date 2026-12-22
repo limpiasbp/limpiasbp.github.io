@@ -1442,7 +1442,8 @@ function hoy0() { var n = new Date(); return new Date(n.getFullYear(), n.getMont
 
 /* Disponibilidad real: viene del calendario de LimpIA (servicio web). */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzygnuvy6mNtv2gOvdq6-xVDxXArPTLZvlOGu13tJE-iqZYWr9_iKCh3jNg0_QDwiXQxg/exec';
-var DISP_ACTIVA = false, DISP_EQ = {};
+/* CUPO: días con limpiadores disponibles. Para cada hora de llegada, hasta qué hora queda al menos un limpiador libre. */
+var DISP_ACTIVA = false, DISP_EQ = {}, CUPO = {};
 var OCUPADO = null, LUBRICAR = {}, DISP_ESTADO = 'cargando', DISP_TS = 0, DISP_CARGANDO = false;
 function reservasDe(k) { return (OCUPADO && OCUPADO[k]) || []; }
 function pintarDisp() {
@@ -1450,7 +1451,7 @@ function pintarDisp() {
   if (!el) return;
   if (DISP_ESTADO === 'cargando') el.textContent = 'Cargando la disponibilidad real…';
   else if (DISP_ESTADO === 'error') el.innerHTML = 'No pudimos cargar la disponibilidad. <button type="button" class="linkbtn" id="disp-retry">Reintentar</button>';
-  else el.textContent = 'Disponibilidad al día. Un horario queda bloqueado apenas alguien reserva.';
+  else el.textContent = 'Disponibilidad al día. Un horario se cierra cuando ya no queda personal libre.';
 }
 function cargarDisp(silencioso) {
   if (DISP_CARGANDO) return;
@@ -1458,7 +1459,7 @@ function cargarDisp(silencioso) {
   if (!silencioso && !OCUPADO) { DISP_ESTADO = 'cargando'; pintarDisp(); }
   fetch(API_URL, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.ok) throw new Error('disp');
-    OCUPADO = j.ocupado || {}; LUBRICAR = j.lubricar || {}; DISP_ACTIVA = !!j.dispActiva; DISP_EQ = j.disp || {}; DISP_ESTADO = 'ok'; DISP_TS = Date.now();
+    OCUPADO = j.ocupado || {}; LUBRICAR = j.lubricar || {}; DISP_ACTIVA = !!j.dispActiva; DISP_EQ = j.disp || {}; CUPO = j.cupo || {}; DISP_ESTADO = 'ok'; DISP_TS = Date.now();
   }).catch(function () { if (!OCUPADO) DISP_ESTADO = 'error'; }).then(function () { DISP_CARGANDO = false; pintarDisp(); actualizar(); });
 }
 document.addEventListener('click', function (e) { if (e.target.id === 'disp-retry') cargarDisp(); });
@@ -1481,6 +1482,7 @@ function horariosDia(k, min) {
   var base = deClave(k);
   for (var t = H.abre; t + blq <= H.cierra; t += H.paso) {
     if (new Date(base.getFullYear(), base.getMonth(), base.getDate(), 0, t) < lead) continue;
+    if (CUPO[k]) { if ((CUPO[k][t] || 0) >= t + blq) res.push(t); continue; }
     var choca = ocup.some(function (o) { return t < o[1] && t + blq > o[0]; });
     if (!choca && DISP_ACTIVA && !esPreferente(k, t, blq) && !equipoCubre(k, t, blq)) continue;
     if (!choca) res.push(t);
