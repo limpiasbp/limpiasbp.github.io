@@ -748,6 +748,8 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <div class="lg-top"><h2 id="lg-hola">Hola</h2><button type="button" class="linkbtn" id="lg-salir">Cerrar sesión</button></div>
       <div class="lg-tabs tabs-sec" id="lg-tabs-sec" role="group" aria-label="Sección"><button type="button" class="seg-b" id="lg-s-stats" aria-pressed="true">Panel</button><button type="button" class="seg-b" id="lg-s-disp" aria-pressed="false">Calendario</button></div>
       <div id="lg-stats-box">
+  <div id="lg-push" style="margin:0 0 14px"><button type="button" class="btn" id="lg-push-btn" hidden>Activar notificaciones</button><p class="hint" id="lg-push-nota" style="margin-top:6px"></p></div>
+  
         <div class="adm-grid" id="lg-st-res"></div>
         <h3 class="adm-h">Historial</h3><div id="lg-st-ser"></div>
         <p class="hint" id="lg-st-nota" style="margin-top:14px"></p>
@@ -2129,6 +2131,43 @@ function lgMapaUrl(depto) {
   var dir = String(depto || '').split(/,\s*(?:torre|depto|dpto|departamento|casa|block|piso)\b/i)[0];
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(dir + ', Región de Coquimbo, Chile');
 }
+/* Notificaciones push (OneSignal) para limpiadores */
+var PUSH_F = null;
+try { var _qs = new URLSearchParams(location.search); if (/^\d{4}-\d{2}-\d{2}$/.test(_qs.get('f') || '') && _qs.get('limp')) PUSH_F = _qs.get('f'); } catch (e) {}
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+(function () { var s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s); })();
+OneSignalDeferred.push(function (OS) { OS.init({ appId: 'c5260e46-9101-499a-a117-b26bdf46777f', serviceWorkerPath: 'OneSignalSDKWorker.js', notifyButton: { enable: false } }); });
+function pushId(nombre) { return 'u_' + String(nombre || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 30); }
+function pushVincular() { if (!LG.nombre) return; OneSignalDeferred.push(function (OS) { OS.login(pushId(LG.nombre)); }); }
+function pushActivar() { OneSignalDeferred.push(async function (OS) { try { await OS.Notifications.requestPermission(); try { OS.User.PushSubscription.optIn(); } catch (e) {} pushVincular(); } catch (e) {} pushEstado(); }); }
+function pushEstado() {
+  var b = document.getElementById('lg-push-btn'), n = document.getElementById('lg-push-nota');
+  if (!b || !n) return;
+  if (!('Notification' in window)) { b.hidden = true; n.textContent = 'Este navegador no permite notificaciones. En iPhone, agrega LimpIA a la pantalla de inicio y ábrela desde ahí.'; }
+  else if (Notification.permission === 'granted') { b.hidden = true; n.textContent = 'Notificaciones activadas. Te avisaremos cuando te asignen una limpieza.'; }
+  else if (Notification.permission === 'denied') { b.hidden = true; n.textContent = 'Bloqueaste las notificaciones. Actívalas en los ajustes del navegador para recibir avisos.'; }
+  else { b.hidden = false; n.textContent = 'Activa las notificaciones para enterarte al tiro cuando te asignen una limpieza.'; }
+}
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (t && t.id === 'lg-push-btn') pushActivar();
+  if (t && t.id === 'lg-salir') OneSignalDeferred.push(function (OS) { try { OS.logout(); } catch (er) {} });
+});
+var _lgPintarPush = lgPintar;
+lgPintar = function () {
+  var abrirCal = false;
+  try {
+    if (PUSH_F && LG.token) {
+      var d = deClave(PUSH_F); PUSH_F = null;
+      var dif = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)) - lgLunes(0)) / 604800000);
+      if (dif >= 0 && dif <= 7) { LG.sem = dif; LG.dsel = clave(d); }
+      abrirCal = true;
+    }
+  } catch (e) {}
+  var r = _lgPintarPush.apply(this, arguments);
+  try { pushVincular(); pushEstado(); if (abrirCal) lgSeccion('disp'); } catch (e) {}
+  return r;
+};
 function cotAutorrellenar() {
   if (typeof PR === 'undefined' || !PR.nombre) return;
   var n = document.getElementById('in-nom'), t = document.getElementById('in-tel'), m = document.getElementById('in-mail');
