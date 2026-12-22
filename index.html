@@ -71,6 +71,20 @@ button, input, select { font: inherit; color: inherit; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); color: var(--muted); text-decoration: none; margin-left: auto; transition: color .15s ease, background-color .15s ease, border-color .15s ease, transform .15s ease; }
 .menu-btn:hover { color: var(--ink); border-color: var(--accent); transform: translateY(-1px); }
+.lg-semana strong { text-transform: capitalize; }
+.cal-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 12px 0 6px; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.cal-c { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 8px; min-height: 64px; border: 2px solid transparent; border-radius: 12px; background: none; color: var(--ink); font: inherit; cursor: pointer; transition: background-color .2s ease, border-color .2s ease, transform .2s ease; }
+.cal-c small { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.cal-c b { font-size: 18px; line-height: 1.2; }
+.cal-c i { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.cal-c.tiene i { background: var(--accent); }
+.cal-c.hoy { border-color: var(--line); }
+.cal-c.pasado { opacity: .45; }
+.cal-c:hover { background: var(--accent-soft); transform: translateY(-2px); }
+.cal-c.sel { background: var(--accent-soft); border-color: var(--accent); }
+#lg-dias .lg-dia { display: none; margin-top: 8px; }
+#lg-dias .lg-dia.sel { display: block; animation: lgIn .3s cubic-bezier(.4,0,.2,1); }
+@media (max-width: 420px) { .cal-strip { gap: 3px; padding: 8px 6px; } .cal-c b { font-size: 16px; } }
 #lg-tabs-sec { position: relative; display: flex; gap: 4px; margin: 4px 0 18px; border-bottom: 1px solid var(--line); overflow-x: auto; }
 #lg-tabs-sec .seg-b { background: none; border: 0; border-radius: 0; box-shadow: none; transform: none; padding: 12px 18px; color: var(--muted); font-weight: 600; transition: color .2s ease; }
 #lg-tabs-sec .seg-b:hover { background: none; box-shadow: none; transform: none; color: var(--ink); }
@@ -1748,18 +1762,21 @@ function lgPintar() {
   document.getElementById('lg-sem-tit').textContent = lun.getDate() + ' ' + MESES[lun.getMonth()] + ' al ' + fin.getDate() + ' ' + MESES[fin.getMonth()];
   document.getElementById('lg-prev').disabled = LG.sem <= 0;
   document.getElementById('lg-next').disabled = LG.sem >= 7;
-  var h = '';
+  var h = '', st = '', selK = LG.dsel, wk = [];
+  for (var q = 0; q < 7; q++) wk.push(clave(new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + q)));
+  if (wk.indexOf(selK) < 0) { selK = wk.indexOf(clave(hoy)) >= 0 ? clave(hoy) : wk[0]; LG.dsel = selK; }
   for (var i = 0; i < 7; i++) {
     var f = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i), k = clave(f), pas = f < hoy;
     var rs = LG.disp[k] || [];
-    h += '<div class="lg-dia' + (pas ? ' pasado' : '') + '" data-k="' + k + '"><div class="lg-dia-top"><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + '</b>' + (pas ? '' : '<button type="button" class="linkbtn" data-add="' + k + '">+ Agregar horario</button>') + '</div>';
+    st += '<button type="button" class="cal-c' + (pas ? ' pasado' : '') + (k === clave(hoy) ? ' hoy' : '') + (k === selK ? ' sel' : '') + (rs.length ? ' tiene' : '') + '" data-sel="' + k + '" aria-pressed="' + (k === selK) + '" aria-label="' + DIAS[f.getDay()] + ' ' + f.getDate() + '"><small>' + DIAS[f.getDay()].slice(0, 3) + '</small><b>' + f.getDate() + '</b><i></i></button>';
+    h += '<div class="lg-dia' + (pas ? ' pasado' : '') + (k === selK ? ' sel' : '') + '" data-k="' + k + '"><div class="lg-dia-top"><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + '</b>' + (pas ? '' : '<button type="button" class="linkbtn" data-add="' + k + '">+ Agregar horario</button>') + '</div>';
     if (!rs.length) h += '<p class="lg-vacio">' + (pas ? 'Día pasado.' : 'Sin disponibilidad este día.') + '</p>';
     rs.forEach(function (r, j) {
       h += '<div class="lg-rango"><select data-k="' + k + '" data-j="' + j + '" data-p="0" aria-label="Desde">' + lgOpc(r[0]) + '</select><span>a</span><select data-k="' + k + '" data-j="' + j + '" data-p="1" aria-label="Hasta">' + lgOpc(r[1]) + '</select><button type="button" class="x" data-del="' + k + '" data-j="' + j + '" aria-label="Quitar horario">✕</button></div>';
     });
     h += '</div>';
   }
-  document.getElementById('lg-dias').innerHTML = h;
+  document.getElementById('lg-dias').innerHTML = '<div class="cal-strip">' + st + '</div>' + h;
 }
 function lgEntrar(e) {
   e.preventDefault();
@@ -2005,6 +2022,7 @@ function lgInd() {
   var b = t.querySelector('[aria-pressed="true"]'); if (!b || !b.offsetWidth) return;
   t.style.setProperty('--ix', b.offsetLeft + 'px'); t.style.setProperty('--iw', b.offsetWidth + 'px');
 }
+document.getElementById('lg-dias').addEventListener('click', function (e) { var b = e.target.closest('[data-sel]'); if (!b) return; LG.dsel = b.getAttribute('data-sel'); lgPintar(); });
 (function () { var t = document.getElementById('lg-tabs-sec'); if (t && window.ResizeObserver) { new ResizeObserver(lgInd).observe(t); } window.addEventListener('resize', lgInd); })();
 function lgFilasSt(C, arr, vacio, fn) {
   C.textContent = '';
