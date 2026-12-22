@@ -2213,8 +2213,12 @@ window.OneSignalDeferred = window.OneSignalDeferred || [];
 (function () { var s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s); })();
 OneSignalDeferred.push(function (OS) { OS.init({ appId: 'c5260e46-9101-499a-a117-b26bdf46777f', serviceWorkerPath: 'OneSignalSDKWorker.js', notifyButton: { enable: false } }); });
 function pushId(nombre) { return 'u_' + String(nombre || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 30); }
-function pushVincular() { if (!LG.nombre) return; OneSignalDeferred.push(function (OS) { OS.login(pushId(LG.nombre)); }); }
-function pushActivar() { OneSignalDeferred.push(async function (OS) { try { await OS.Notifications.requestPermission(); try { OS.User.PushSubscription.optIn(); } catch (e) {} pushVincular(); } catch (e) {} pushEstado(); }); }
+var PUSH_DE = '';
+function pushVincular() {
+  if (!LG.nombre || PUSH_DE === LG.nombre) return; PUSH_DE = LG.nombre;
+  OneSignalDeferred.push(async function (OS) { try { await OS.login(pushId(LG.nombre)); if (OS.Notifications.permission && !OS.User.PushSubscription.optedIn) await OS.User.PushSubscription.optIn(); } catch (e) { PUSH_DE = ''; } });
+}
+function pushActivar() { OneSignalDeferred.push(async function (OS) { try { await OS.Notifications.requestPermission(); try { await OS.User.PushSubscription.optIn(); } catch (e) {} PUSH_DE = ''; pushVincular(); } catch (e) {} pushEstado(); }); }
 function pushEstado() {
   var b = document.getElementById('lg-push-btn'), n = document.getElementById('lg-push-nota');
   if (!b || !n) return;
@@ -2226,6 +2230,7 @@ function pushEstado() {
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (t && t.id === 'lg-push-btn') pushActivar();
+  if (t && t.id === 'lg-salir') PUSH_DE = '';
   if (t && t.id === 'lg-salir') OneSignalDeferred.push(function (OS) { try { OS.logout(); } catch (er) {} });
 });
 var _lgPintarPush = lgPintar;
@@ -2340,6 +2345,15 @@ function prInit() {
   document.getElementById('pr-conf-atras').addEventListener('click', function () { document.getElementById('pr-conf').hidden = true; document.getElementById('pr-form').hidden = false; lgMsg('pr-msg', ''); });
   document.getElementById('pr-salir').addEventListener('click', function () { prGuardarToken(null); PR.nombre = ''; PR.serv = []; lgVista(); });
 }
+/* Dice si el limpiador recibió el aviso, para saber cuándo hay que avisarle a mano. */
+function admAviso(nm, a) {
+  if (!nm || !a) return 'Asignado.';
+  var push = a.push === 'ok';
+  if (push && a.correo) return 'Asignado. Le avisamos a ' + nm + ' con una notificación y un correo.';
+  if (push) return 'Asignado. Le avisamos a ' + nm + ' con una notificación.';
+  if (a.correo) return 'Asignado. Le avisamos a ' + nm + ' por correo. ' + (a.push === 'sin_activar' ? 'Todavía no activa las notificaciones.' : 'La notificación no salió.');
+  return 'Asignado, pero ' + nm + ' no recibió aviso: no tiene correo ni notificaciones activadas. Avísale tú.';
+}
 /* Los servicios y las cuentas se piden a la vez: se dibuja cuando están los dos. */
 function admServ() {
   var j = LG.admSv; if (!j || !LG.admCu) return;
@@ -2353,7 +2367,7 @@ function admServ() {
     var lista = [''].concat(ops); if (s.limpiador && lista.indexOf(s.limpiador) < 0) lista.push(s.limpiador);
     lista.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n || 'Sin asignar'; sel.appendChild(o); });
     sel.value = s.limpiador || '';
-    sel.addEventListener('change', function () { sel.disabled = true; admPost({ accion: 'adminAsignar', id: s.id, limpiador: sel.value }).then(function (r) { sel.disabled = false; if (r && r.ok) s.limpiador = sel.value; lgMsg('adm-msg', r && r.ok ? 'Asignado.' : 'No se pudo asignar.', !!(r && r.ok)); }); });
+    sel.addEventListener('change', function () { sel.disabled = true; admPost({ accion: 'adminAsignar', id: s.id, limpiador: sel.value }).then(function (r) { sel.disabled = false; if (r && r.ok) s.limpiador = sel.value; lgMsg('adm-msg', r && r.ok ? admAviso(sel.value, r.aviso) : 'No se pudo asignar.', !!(r && r.ok)); }); });
     row.appendChild(izq); row.appendChild(sel); S.appendChild(row);
   });
 }
