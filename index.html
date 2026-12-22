@@ -477,7 +477,8 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-s { border: 1px solid rgba(0,0,0,.14); border-radius: 12px; padding: 10px 12px; }
 .adm-s b { display: block; font-size: 22px; }
 .adm-s span { font-size: 12px; opacity: .75; }
-.adm-torta { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px 28px; border: 1px solid rgba(0,0,0,.14); border-radius: 12px; padding: 16px; }
+.adm-tortas { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.adm-torta { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px 28px; border: 1px solid rgba(0,0,0,.14); border-radius: 12px; padding: 16px; }
 .adm-torta svg { width: 148px; height: 148px; flex: none; }
 .adm-torta path, .adm-torta circle { stroke: var(--surface); stroke-width: 2; }
 .adm-torta-t { flex: 0 1 270px; min-width: 200px; }
@@ -2008,14 +2009,14 @@ function lgAdminCargar(parcial) {
   admPost({ accion: 'adminListar' }).then(function (j) { if (!j) return; LG.admCu = j; admCuentas(); admServ(); });
 }
 /* Torta de ingresos: el total repartido entre la comisión de LimpIA y el pago a limpiadores. */
-function admTorta(total, com) {
+function admTorta(total, com, titulo) {
   total = Number(total) || 0; com = Number(com) || 0;
   var C = admEl('div', null, 'adm-torta'), T = admEl('div', null, 'adm-torta-t'), NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), ang = -Math.PI / 2;
   var partes = [['Tu comisión', com, '#11806F'], ['Pago a limpiadores', total - com, '#E0A13A']];
   svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Ingresos totales ' + admPesos(total) + '. ' + partes.map(function (x) { return x[0] + ' ' + admPesos(x[1]); }).join('. '));
+  svg.setAttribute('aria-label', titulo + ' ' + admPesos(total) + '. ' + partes.map(function (x) { return x[0] + ' ' + admPesos(x[1]); }).join('. '));
   function pieza(tag, at, color, txt) { var e = document.createElementNS(NS, tag), t = document.createElementNS(NS, 'title'); for (var k in at) e.setAttribute(k, at[k]); e.setAttribute('fill', color); t.textContent = txt; e.appendChild(t); svg.appendChild(e); }
-  T.appendChild(admEl('b', admPesos(total))); T.appendChild(admEl('span', 'Ingresos totales'));
+  T.appendChild(admEl('b', admPesos(total))); T.appendChild(admEl('span', titulo));
   if (!total) pieza('circle', { cx: 50, cy: 50, r: 48 }, 'var(--track)', 'Aún no hay ingresos');
   partes.forEach(function (x) {
     var f = total ? x[1] / total : 0, pct = Math.round(f * 100) + '%', fin = ang + f * 2 * Math.PI, txt = x[0] + ': ' + admPesos(x[1]) + ' (' + pct + ')';
@@ -2028,8 +2029,8 @@ function admTorta(total, com) {
   C.appendChild(svg); C.appendChild(T); return C;
 }
 function admStatsPintar(j) {
-  var r = j.reservas, c = j.cuentas, nu = LG.admNum || j.num || { l: '–', p: '–' }, g = document.getElementById('adm-stats'); g.textContent = ''; g.appendChild(admTorta(r.ingresos, r.comision));
-  [['Reservas totales', r.total], ['Realizadas', r.pasadas], ['Próximas', r.proximas], ['Próx. 30 días', r.prox30], ['Horas de limpieza', r.horas], ['Ingresos próximos', admPesos(r.ingresosProx)], ['Tu comisión próxima', admPesos(r.comisionProx)], ['Limpiadores', nu.l, 'adm-st-l'], ['Propietarios', nu.p, 'adm-st-p'], ['Cuentas', c.total], ['Con disponibilidad', c.conDisp], ['Horas de equipo (14 días)', c.horasProx14]].forEach(function (x) { var s = admEl('div', null, 'adm-s'), b = admEl('b', String(x[1])); if (x[2]) b.id = x[2]; s.appendChild(b); s.appendChild(admEl('span', x[0])); g.appendChild(s); });
+  var r = j.reservas, c = j.cuentas, nu = LG.admNum || j.num || { l: '–', p: '–' }, g = document.getElementById('adm-stats'); g.textContent = ''; var tt = admEl('div', null, 'adm-tortas'); tt.appendChild(admTorta(r.ingresos, r.comision, 'Ingresos totales')); tt.appendChild(admTorta(r.ingresosProx, r.comisionProx, 'Ingresos próximos')); g.appendChild(tt);
+  [['Reservas totales', r.total], ['Realizadas', r.pasadas], ['Próximas', r.proximas], ['Próx. 30 días', r.prox30], ['Horas de limpieza', r.horas], ['Limpiadores', nu.l, 'adm-st-l'], ['Propietarios', nu.p, 'adm-st-p'], ['Cuentas', c.total], ['Con disponibilidad', c.conDisp], ['Horas de equipo (14 días)', c.horasProx14]].forEach(function (x) { var s = admEl('div', null, 'adm-s'), b = admEl('b', String(x[1])); if (x[2]) b.id = x[2]; s.appendChild(b); s.appendChild(admEl('span', x[0])); g.appendChild(s); });
   var M = document.getElementById('adm-meses'); M.textContent = '';
   if (!j.meses.length) M.appendChild(admEl('p', 'Aún no hay reservas.', 'hint'));
   j.meses.forEach(function (m) { var row = admEl('div', null, 'adm-row'); row.appendChild(admEl('span', m.m)); row.appendChild(admEl('span', m.n + (m.n === 1 ? ' reserva · ' : ' reservas · ') + admPesos(m.monto) + ' · tu comisión ' + admPesos(m.comision))); M.appendChild(row); });
