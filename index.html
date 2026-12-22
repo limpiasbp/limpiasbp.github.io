@@ -90,6 +90,10 @@ button, input, select { font: inherit; color: inherit; }
 .lg-limp small { color: var(--muted); }
 .hist-mes { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-bottom: 4px; font-size: 14px; border-bottom: 1px solid var(--line); }
 .hist-mes span { color: var(--muted); }
+.pr-dia { display: none; }
+.pr-dia.sel { display: block; }
+.pr-dia-top { margin-top: 8px; }
+.pr-dia .lg-vacio { color: var(--muted); margin: 12px 4px; }
 .cal-c.hoy { border-color: var(--line); }
 .cal-c.pasado { opacity: .45; }
 .cal-c:hover { background: var(--accent-soft); transform: translateY(-2px); }
@@ -655,7 +659,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
     </div>
     <div class="card lg-card" id="pr-panel" hidden style="max-width:640px">
       <div class="lg-top"><h2 id="pr-hola">Hola</h2><button type="button" class="linkbtn" id="pr-salir">Cerrar sesión</button></div>
-      <div class="lg-tabs tabs-sec" id="pr-tabs-sec" role="group" aria-label="Sección"><button type="button" class="seg-b" id="pr-s-serv" aria-pressed="true">Estadísticas</button><button type="button" class="seg-b" id="pr-s-props" aria-pressed="false">Mis propiedades</button></div>
+      <div class="lg-tabs tabs-sec" id="pr-tabs-sec" role="group" aria-label="Sección"><button type="button" class="seg-b" id="pr-s-serv" aria-pressed="true">Estadísticas</button><button type="button" class="seg-b" id="pr-s-props" aria-pressed="false">Mis propiedades</button><button type="button" class="seg-b" id="pr-s-cal" aria-pressed="false">Calendario</button></div>
       <div id="pr-sec-props" hidden>
       <div id="pr-props"></div>
       <form id="pr-prop-form" class="lg-form pr-prop-form">
@@ -670,6 +674,11 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <div class="adm-grid" id="pr-resumen"></div>
       <div id="pr-lista"></div>
       <p class="lg-msg" id="pr-msg2" role="status"></p>
+      </div>
+      <div id="pr-sec-cal" hidden>
+      <p class="hint">Tus próximas limpiezas agendadas.</p>
+      <div class="lg-semana"><button type="button" class="lg-nav" id="pr-prev" aria-label="Semana anterior">‹</button><strong id="pr-sem-tit"></strong><button type="button" class="lg-nav" id="pr-next" aria-label="Semana siguiente">›</button></div>
+      <div id="pr-cal-dias"></div>
       </div>
     </div>
     <div class="card lg-card" id="lg-admin" hidden style="max-width:760px">
@@ -1965,19 +1974,52 @@ function prCargar() {
     prVista();
   });
 }
+var PR_SECS = ['serv', 'props', 'cal'];
 function prSeccion(s) {
+  var ant = PR_SECS.indexOf(PR.sec || 'serv'), nue = PR_SECS.indexOf(s);
   PR.sec = s;
-  document.getElementById('pr-panel').style.setProperty('--lg-dx', s === 'serv' ? '-22px' : '22px');
-  document.getElementById('pr-s-props').setAttribute('aria-pressed', String(s === 'props'));
-  document.getElementById('pr-s-serv').setAttribute('aria-pressed', String(s === 'serv'));
-  [['pr-sec-props', 'props'], ['pr-sec-serv', 'serv']].forEach(function (p) {
-    var el = document.getElementById(p[0]), ver = p[1] === s; el.hidden = !ver;
+  document.getElementById('pr-panel').style.setProperty('--lg-dx', nue < ant ? '-22px' : '22px');
+  PR_SECS.forEach(function (n) {
+    var ver = n === s, el = document.getElementById('pr-sec-' + n);
+    document.getElementById('pr-s-' + n).setAttribute('aria-pressed', String(ver));
+    el.hidden = !ver;
     if (ver) { el.classList.remove('lg-in'); void el.offsetWidth; el.classList.add('lg-in'); }
   });
+  if (s === 'cal') prCalPintar();
   lgInd();
 }
-document.getElementById('pr-s-props').addEventListener('click', function () { prSeccion('props'); });
-document.getElementById('pr-s-serv').addEventListener('click', function () { prSeccion('serv'); });
+PR_SECS.forEach(function (n) { document.getElementById('pr-s-' + n).addEventListener('click', function () { prSeccion(n); }); });
+PR.sem = 0;
+function prCalPintar() {
+  var lun = lgLunes(PR.sem), hoy = hoy0(), prox = (PR.serv || []).filter(function (x) { return !x.pasado; });
+  var fin = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + 6);
+  document.getElementById('pr-sem-tit').textContent = lun.getDate() + ' ' + MESES[lun.getMonth()] + ' al ' + fin.getDate() + ' ' + MESES[fin.getMonth()];
+  document.getElementById('pr-prev').disabled = PR.sem <= 0;
+  document.getElementById('pr-next').disabled = PR.sem >= 15;
+  var wk = [], st = '', h = '', q, i;
+  for (q = 0; q < 7; q++) wk.push(clave(new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + q)));
+  if (wk.indexOf(PR.dsel) < 0) PR.dsel = wk.indexOf(clave(hoy)) >= 0 ? clave(hoy) : wk[0];
+  for (i = 0; i < 7; i++) {
+    var f = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i), k = clave(f), pas = f < hoy;
+    var sv = prox.filter(function (x) { return x.fecha === k; });
+    st += '<button type="button" class="cal-c' + (pas ? ' pasado' : '') + (k === clave(hoy) ? ' hoy' : '') + (k === PR.dsel ? ' sel' : '') + (sv.length ? ' limp' : '') + '" data-sel="' + k + '" aria-pressed="' + (k === PR.dsel) + '" aria-label="' + DIAS[f.getDay()] + ' ' + f.getDate() + '"><small>' + DIAS[f.getDay()].slice(0, 3) + '</small><b>' + f.getDate() + '</b><span class="cal-d"><i class="d-limp"></i></span></button>';
+    h += '<div class="pr-dia' + (k === PR.dsel ? ' sel' : '') + '"><div class="pr-dia-top"><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + '</b></div>';
+    sv.forEach(function (s) {
+      h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong><small>Incluye: ' + lgEsc(s.tipo || 'limpieza') + (s.extras ? ' + ' + lgEsc(s.extras) : '') + '</small><small>Limpiador: ' + lgEsc(s.limpiador || 'por asignar') + '</small></div><b>' + admPesos(s.monto) + '</b></div>';
+    });
+    if (!sv.length) h += '<p class="lg-vacio">' + (pas ? 'Día pasado.' : 'Sin limpiezas agendadas este día.') + '</p>';
+    h += '</div>';
+  }
+  var vacio = prox.length ? '' : '<p class="hint">Todavía no tienes limpiezas agendadas. Cuando reserves con el correo de tu cuenta, aparecerán aquí.</p>';
+  document.getElementById('pr-cal-dias').innerHTML = '<div class="cal-strip">' + st + '</div><div class="cal-leg"><span><i class="d-limp"></i>Limpieza agendada</span></div>' + h + vacio;
+}
+document.getElementById('pr-prev').addEventListener('click', function () { if (PR.sem > 0) { PR.sem--; prCalPintar(); } });
+document.getElementById('pr-next').addEventListener('click', function () { if (PR.sem < 15) { PR.sem++; prCalPintar(); } });
+document.getElementById('pr-cal-dias').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-sel]') : null; if (!b) return;
+  PR.dsel = b.getAttribute('data-sel'); prCalPintar();
+});
+(function () { var base = prPintar; prPintar = function () { base.apply(this, arguments); prCalPintar(); }; })();
 function cotAutorrellenar() {
   if (typeof PR === 'undefined' || !PR.nombre) return;
   var n = document.getElementById('in-nom'), t = document.getElementById('in-tel'), m = document.getElementById('in-mail');
@@ -2029,7 +2071,7 @@ function prPintar() {
   var g = document.getElementById('pr-resumen'); g.textContent = '';
   [['Servicios realizados', hechos.length], ['Total pagado', admPesos(total)], ['Próximos', s.length - hechos.length]].forEach(function (x) { var c = admEl('div', null, 'adm-s'); c.appendChild(admEl('b', String(x[1]))); c.appendChild(admEl('span', x[0])); g.appendChild(c); });
   var L = document.getElementById('pr-lista'); L.textContent = '';
-  if (!s.length) { L.appendChild(admEl('p', 'Todavía no hay servicios asociados a tu teléfono. Cuando reserves con ese número, aparecerán aquí.', 'hint')); return; }
+  if (!s.length) { L.appendChild(admEl('p', 'Todavía no hay servicios asociados a tu cuenta. Cuando reserves con el correo de tu cuenta, aparecerán aquí.', 'hint')); return; }
   s.forEach(function (x) {
     var row = admEl('div', null, 'adm-row'), izq = admEl('div');
     izq.appendChild(admEl('strong', prFecha(x.fecha) + ' · ' + x.hora + (x.pasado ? '' : ' (próximo)')));
