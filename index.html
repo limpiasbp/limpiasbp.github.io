@@ -142,6 +142,7 @@ button, input, select { font: inherit; color: inherit; }
 .contacto-info h2 { margin: 0 0 8px; }
 .contacto-info p { margin: 0 0 8px; }
 .contacto-info .contacto-nombre { font-size: 1.1rem; line-height: 1.4; }
+.contacto-info .contacto-cargo { display: inline-block; margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--line); font-size: .72rem; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); vertical-align: middle; }
 .contacto-info .contacto-zona { color: var(--muted); margin-bottom: 0; }
 .contacto-botones { grid-column: 1 / -1; display: flex; gap: 12px; flex-wrap: wrap; }
 .contacto-botones .cta { margin-top: 0; flex: 1 1 200px; text-align: center; }
@@ -538,7 +539,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <img class="contacto-foto" src="martin.jpg" alt="Martin Marin" width="160" height="160">
       <div class="contacto-info">
         <h2>Contacto</h2>
-        <p class="contacto-nombre"><strong>Martin Marin</strong> · Fundador de SBP</p>
+        <p class="contacto-nombre"><strong>Martin Marin</strong><span class="contacto-cargo">Fundador de SBP</span></p>
         <p>Escríbenos o llámanos para coordinar una limpieza, resolver dudas o pedir un servicio urgente.</p>
         <p class="contacto-zona">Atendemos en La Serena y Coquimbo.</p>
       </div>
