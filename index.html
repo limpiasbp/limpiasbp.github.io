@@ -460,7 +460,6 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
     <a href="#cotizar" id="tab-cotizar">Cotizar</a>
     <a href="#nosotros" id="tab-nosotros">Quiénes somos</a>
     <a href="#condiciones" id="tab-condiciones">Condiciones</a>
-    <a href="#contacto" id="tab-contacto">Contacto</a>
     <a href="#login" id="tab-login">Iniciar sesión</a>
   </nav>
 
@@ -535,6 +534,20 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       </ul>
       <p class="about-sign"><strong>Equipo LimpIA</strong></p>
     </article>
+    <div class="card contacto-card" id="contacto" style="max-width:640px;margin:28px 4px 0">
+      <img class="contacto-foto" src="martin.jpg" alt="Martin Marin" width="160" height="160">
+      <div class="contacto-info">
+        <h2>Contacto</h2>
+        <p class="contacto-nombre"><strong>Martin Marin</strong></p>
+        <p>Escríbenos o llámanos para coordinar una limpieza, resolver dudas o pedir un servicio urgente.</p>
+        <p class="contacto-zona">Atendemos en La Serena y Coquimbo.</p>
+      </div>
+      <div class="contacto-botones">
+        <a class="cta" href="https://wa.me/56944100640" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        <a class="cta cta-sec" href="tel:+56944100640">Llamar</a>
+        <a class="cta cta-sec" href="mailto:limpia.sbp@gmail.com">Escribir por correo</a>
+      </div>
+    </div>
   </div>
 
   <div id="view-condiciones" hidden>
@@ -574,22 +587,6 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
           <p>Aceptamos reclamos en todo momento. Deben enviarse por correo a <a href="mailto:limpia.sbp@gmail.com" style="color:var(--accent-text);font-weight:600">limpia.sbp@gmail.com</a>.</p>
         </div>
       </article>
-    </div>
-  </div>
-
-  <div id="view-contacto" hidden>
-    <div class="card contacto-card">
-      <img class="contacto-foto" src="martin.jpg" alt="Martin Marin" width="160" height="160">
-      <div class="contacto-info">
-        <h2>Contacto</h2>
-        <p class="contacto-nombre"><strong>Martin Marin</strong></p>
-        <p>Escríbenos o llámanos para coordinar una limpieza, resolver dudas o pedir un servicio urgente.</p>
-        <p class="contacto-zona">Atendemos en La Serena y Coquimbo.</p>
-      </div>
-      <div class="contacto-botones">
-        <a class="cta" href="https://wa.me/56944100640" target="_blank" rel="noopener">Escribir por WhatsApp</a>
-        <a class="cta cta-sec" href="tel:+56944100640">Llamar</a>
-      </div>
     </div>
   </div>
 
@@ -1635,20 +1632,19 @@ function construirInicio() {
 }
 
 function ruta() {
-  var r = location.hash === '#cotizar' ? 'cotizar' : location.hash === '#nosotros' ? 'nosotros' : location.hash === '#condiciones' ? 'condiciones' : location.hash === '#contacto' ? 'contacto' : location.hash === '#login' ? 'login' : 'inicio';
-  var orden = ['inicio', 'cotizar', 'nosotros', 'condiciones', 'contacto', 'login'];
+  var r = location.hash === '#cotizar' ? 'cotizar' : location.hash === '#nosotros' ? 'nosotros' : location.hash === '#condiciones' ? 'condiciones' : location.hash === '#contacto' ? 'nosotros' : location.hash === '#login' ? 'login' : 'inicio';
+  var orden = ['inicio', 'cotizar', 'nosotros', 'condiciones', 'login'];
   document.body.setAttribute('data-dir', window._rutaPrev && orden.indexOf(r) < orden.indexOf(window._rutaPrev) ? 'izq' : 'der');
   window._rutaPrev = r;
   document.getElementById('view-inicio').hidden = r !== 'inicio';
   document.getElementById('view-nosotros').hidden = r !== 'nosotros';
   document.getElementById('view-condiciones').hidden = r !== 'condiciones';
-  document.getElementById('view-contacto').hidden = r !== 'contacto';
   document.getElementById('view-login').hidden = r !== 'login';
   if (r === 'login') loginMostrar();
   document.getElementById('view-cotizar').hidden = r !== 'cotizar';
   document.getElementById('bar').hidden = r !== 'cotizar';
   document.getElementById('foot-nota').hidden = r !== 'cotizar';
-  ['inicio', 'cotizar', 'nosotros', 'condiciones', 'contacto', 'login'].forEach(function (n) {
+  ['inicio', 'cotizar', 'nosotros', 'condiciones', 'login'].forEach(function (n) {
     var a = document.getElementById('tab-' + n);
     if (n === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
