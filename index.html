@@ -105,6 +105,7 @@ button, input, select { font: inherit; color: inherit; }
 @keyframes lgIn { from { opacity: 0; transform: translateX(var(--lg-dx, 18px)); } to { opacity: 1; transform: none; } }
 #lg-panel .lg-in { animation: lgIn .35s cubic-bezier(.4,0,.2,1); }
 @media (prefers-reduced-motion: reduce) { #lg-tabs-sec::after { transition: none; } #lg-panel .lg-in { animation: none; } }
+.opc { color: var(--muted); font-weight: 400; }
 .menu-btn .ic-x { display: none; }
 .en-login .menu-btn .ic-x { display: block; }
 .en-login .menu-btn .ic-bars { display: none; }
@@ -663,7 +664,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       </form>
       <p class="lg-msg" id="pr-prop-msg" role="status"></p>
       <h3 class="adm-h">Servicios</h3>
-      <p class="hint">Estos son los servicios de LimpIA asociados a tu teléfono.</p>
+      <p class="hint">Estos son los servicios de LimpIA asociados al correo de tu cuenta.</p>
       <div class="adm-grid" id="pr-resumen"></div>
       <div id="pr-lista"></div>
       <p class="lg-msg" id="pr-msg2" role="status"></p>
@@ -820,6 +821,10 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
             <label for="in-tel">Teléfono de contacto</label>
             <input class="input" id="in-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+56 9 1234 5678" maxlength="16">
             <span class="err" id="err-tel" role="alert"></span>
+          </div>
+          <div class="field wide">
+            <label for="in-mail">Correo de tu cuenta <span class="opc">(opcional)</span></label>
+            <input class="input" id="in-mail" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="Para ver tus servicios en tu perfil">
           </div>
           <div class="field wide">
             <label for="in-dir">Dirección del departamento</label>
@@ -1621,7 +1626,7 @@ document.getElementById('copy').addEventListener('click', function () {
   estadoCopia();
   if (S.enviando || !(pasosListos() && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto))) return;
   var c = calcular(), btn = this, ct = citaTexto(c.max);
-  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), tel: S.tel.trim(), total: c.total, comision: reparto(c.total).comision, pagoLimpiador: reparto(c.total).pago,
+  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), tel: S.tel.trim(), correo: ((document.getElementById('in-mail') || {}).value || '').trim() || (typeof PR !== 'undefined' && PR.correo) || '', total: c.total, comision: reparto(c.total).comision, pagoLimpiador: reparto(c.total).pago,
     extras: c.lineas.filter(function (l) { return !l.base; }).map(function (l) { return l.n; }), texto: textoResumen(), web: '' };
   var copiado = copiarTexto(payload.texto);
   S.enviando = true; btn.disabled = true; btn.textContent = 'Reservando…';
