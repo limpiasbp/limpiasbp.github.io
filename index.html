@@ -71,6 +71,10 @@ button, input, select { font: inherit; color: inherit; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); color: var(--muted); text-decoration: none; margin-left: auto; transition: color .15s ease, background-color .15s ease, border-color .15s ease, transform .15s ease; }
 .menu-btn:hover { color: var(--ink); border-color: var(--accent); transform: translateY(-1px); }
+.menu-btn .ic-x { display: none; }
+.en-login .menu-btn .ic-x { display: block; }
+.en-login .menu-btn .ic-bars { display: none; }
+.en-login .nav { display: none; }
 .menu-btn:active { transform: scale(.95); }
 .menu-btn[aria-current="page"] { color: var(--ink); background: var(--accent-soft); border-color: var(--accent); }
 .menu-btn:focus-visible { outline: 2px solid var(--accent-text, #1f6f5c); outline-offset: 2px; }
@@ -460,7 +464,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 <div class="wrap">
   <header class="top">
     <div class="brand"><img src="logo-limpia.png" alt="LimpIA" class="brand-logo"></div>
-    <a href="#login" id="tab-login" class="menu-btn" aria-label="Iniciar sesión" title="Iniciar sesión"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>
+    <a href="#login" id="tab-login" class="menu-btn" aria-label="Iniciar sesión" title="Iniciar sesión"><svg class="ic-bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ic-x" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
   </header>
   <nav class="nav" aria-label="Secciones">
     <a href="#inicio" id="tab-inicio">Inicio</a>
@@ -1659,6 +1663,11 @@ function ruta() {
   document.getElementById('view-condiciones').hidden = r !== 'condiciones';
   document.getElementById('view-login').hidden = r !== 'login';
   if (r === 'login') loginMostrar();
+  document.body.classList.toggle('en-login', r === 'login');
+  var tl = document.getElementById('tab-login');
+  tl.setAttribute('href', r === 'login' ? '#inicio' : '#login');
+  tl.setAttribute('aria-label', r === 'login' ? 'Cerrar' : 'Iniciar sesión');
+  tl.setAttribute('title', r === 'login' ? 'Cerrar' : 'Iniciar sesión');
   document.getElementById('view-cotizar').hidden = r !== 'cotizar';
   document.getElementById('bar').hidden = r !== 'cotizar';
   document.getElementById('foot-nota').hidden = r !== 'cotizar';
