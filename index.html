@@ -406,6 +406,14 @@ body { overflow-x: hidden; }
 #view-login { animation: vista-der .4s cubic-bezier(.22, .8, .3, 1) both; }
 body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 @media (prefers-reduced-motion: reduce) { #view-login { animation: none; } }
+.adm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
+.adm-s { border: 1px solid rgba(0,0,0,.14); border-radius: 12px; padding: 10px 12px; }
+.adm-s b { display: block; font-size: 22px; }
+.adm-s span { font-size: 12px; opacity: .75; }
+.adm-h { margin: 18px 0 4px; font-size: 17px; }
+.adm-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid rgba(0,0,0,.1); }
+.adm-row small { display: block; opacity: .75; }
+.adm-acc { display: flex; gap: 12px; align-items: center; }
 .lg-card { max-width: 520px; margin: 22px auto 0; }
 .lg-card h2 { font-size: 24px; }
 .lg-tabs { display: flex; gap: 8px; margin: 14px 0 4px; }
@@ -576,6 +584,14 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
   </div>
 
   <div id="view-login" hidden>
+    <div class="card lg-card" id="lg-admin" hidden style="max-width:760px">
+      <div class="lg-top"><h2>Panel de administración</h2><span class="adm-acc"><button type="button" class="linkbtn" id="adm-ref">Actualizar</button><button type="button" class="linkbtn" id="adm-salir">Cerrar sesión</button></span></div>
+      <div class="adm-grid" id="adm-stats"></div>
+      <h3 class="adm-h">Reservas por mes</h3><div id="adm-meses"></div>
+      <h3 class="adm-h">Tipos de servicio más pedidos</h3><div id="adm-tipos"></div>
+      <h3 class="adm-h">Cuentas de limpiadores</h3><div id="adm-cuentas"></div>
+      <p class="lg-msg" id="adm-msg" role="status"></p>
+    </div>
     <div class="card lg-card" id="lg-entrada">
       <h2>Iniciar sesión</h2>
       <p class="hint">Para el equipo de limpieza de LimpIA. Aquí marcas en qué horarios puedes limpiar, y esos horarios se le muestran a los clientes en el cotizador.</p>
@@ -1599,6 +1615,7 @@ function ruta() {
 /* ===== Iniciar sesión: disponibilidad de limpiadores ===== */
 var LG = { modo: 'entrar', token: null, nombre: '', disp: {}, sem: 0, sucio: false };
 try { LG.token = localStorage.getItem('limpia_tok') || null; } catch (e) {}
+try { LG.admin = sessionStorage.getItem('limpia_adm') || null; } catch (e) {}
 var LG_ERR = { credenciales: 'Nombre o clave incorrectos.', intentos: 'Demasiados intentos. Espera unos minutos y vuelve a probar.', codigo: 'El código de equipo no es correcto.', existe: 'Ese nombre ya tiene cuenta. Entra con tu clave.', clave_corta: 'La clave debe tener al menos 6 caracteres.', datos: 'Revisa los datos.', limite: 'Hay muchas cuentas nuevas ahora. Avísale a Martín.', sesion: 'Tu sesión venció. Entra de nuevo.', red: 'No pudimos conectar. Revisa tu internet y reintenta.', correo: 'Escribe un correo válido.', correo_usado: 'Ese correo ya tiene una cuenta.', correo_fallo: 'No pudimos enviar el correo. Revisa que esté bien escrito y reintenta.', vencido: 'El código venció. Vuelve a crear la cuenta para recibir uno nuevo.', codigo_mail: 'El código no es correcto. Revísalo en tu correo.' };
 function lgPost(obj) {
   return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'red' }; });
@@ -1621,6 +1638,8 @@ function lgModo(m) {
 }
 function lgVista() {
   var dentro = !!LG.token && !!LG.nombre;
+  document.getElementById('lg-admin').hidden = !LG.admin;
+  if (LG.admin) { document.getElementById('lg-entrada').hidden = true; document.getElementById('lg-panel').hidden = true; lgAdminCargar(); return; }
   document.getElementById('lg-entrada').hidden = dentro;
   document.getElementById('lg-panel').hidden = !dentro;
   if (dentro) { document.getElementById('lg-hola').textContent = 'Hola, ' + LG.nombre; lgPintar(); }
@@ -1664,6 +1683,14 @@ function lgEntrar(e) {
   var btn = document.getElementById('lg-go');
   btn.disabled = true; lgMsg('lg-msg', 'Un momento…', true);
   var o = { accion: LG.modo === 'crear' ? 'registro' : 'login', usuario: u, clave: c };
+  if (LG.modo !== 'crear' && u.indexOf('@') > 0) {
+    lgPost({ accion: 'adminLogin', correo: u, clave: c }).then(function (j) {
+      btn.disabled = false;
+      if (j && j.ok && j.admin) { lgAdminToken(j.token); document.getElementById('lg-pass').value = ''; lgMsg('lg-msg', ''); lgVista(); }
+      else lgMsg('lg-msg', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo completar. Reintenta.');
+    });
+    return;
+  }
   if (LG.modo === 'crear') { o.codigo = document.getElementById('lg-cod').value; o.correo = document.getElementById('lg-mail').value.trim(); }
   lgPost(o).then(function (j) {
     btn.disabled = false;
@@ -1713,7 +1740,49 @@ function lgConfirmar(e) {
     else lgMsg('lg-msg', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo confirmar. Reintenta.');
   });
 }
+function lgAdminToken(t) { LG.admin = t || null; LG.admCargado = false; try { if (t) sessionStorage.setItem('limpia_adm', t); else sessionStorage.removeItem('limpia_adm'); } catch (e) {} }
+function admEl(tag, txt, cls) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
+function admPesos(n) { return '$' + Number(n || 0).toLocaleString('es-CL'); }
+function admPost(obj) { obj.token = LG.admin; return lgPost(obj).then(function (j) { if (j && j.error === 'sesion') { lgAdminToken(null); lgMsg('lg-msg', 'La sesión de administrador venció. Vuelve a entrar.'); lgVista(); return null; } return j; }); }
+function lgAdminCargar() {
+  if (LG.admCargado) return; LG.admCargado = true; lgMsg('adm-msg', 'Cargando…', true);
+  admPost({ accion: 'adminStats' }).then(function (j) {
+    if (!j) return; if (!j.ok) { lgMsg('adm-msg', 'No se pudieron cargar las estadísticas.'); return; }
+    var r = j.reservas, c = j.cuentas, g = document.getElementById('adm-stats'); g.textContent = '';
+    [['Reservas totales', r.total], ['Realizadas', r.pasadas], ['Próximas', r.proximas], ['Próx. 7 días', r.prox7], ['Próx. 30 días', r.prox30], ['Horas de limpieza', r.horas], ['Ingresos totales', admPesos(r.ingresos)], ['Ingresos próximos', admPesos(r.ingresosProx)], ['Cuentas', c.total], ['Con disponibilidad', c.conDisp], ['Horas de equipo (14 días)', c.horasProx14]].forEach(function (x) { var s = admEl('div', null, 'adm-s'); s.appendChild(admEl('b', String(x[1]))); s.appendChild(admEl('span', x[0])); g.appendChild(s); });
+    var M = document.getElementById('adm-meses'); M.textContent = '';
+    if (!j.meses.length) M.appendChild(admEl('p', 'Aún no hay reservas.', 'hint'));
+    j.meses.forEach(function (m) { var row = admEl('div', null, 'adm-row'); row.appendChild(admEl('span', m.m)); row.appendChild(admEl('span', m.n + ' reservas · ' + admPesos(m.monto))); M.appendChild(row); });
+    var T = document.getElementById('adm-tipos'); T.textContent = '';
+    if (!j.tipos.length) T.appendChild(admEl('p', 'Sin datos todavía.', 'hint'));
+    j.tipos.forEach(function (t) { var row = admEl('div', null, 'adm-row'); row.appendChild(admEl('span', t.t)); row.appendChild(admEl('span', String(t.n))); T.appendChild(row); });
+    lgMsg('adm-msg', '');
+  });
+  admPost({ accion: 'adminListar' }).then(function (j) {
+    if (!j) return; var L = document.getElementById('adm-cuentas'); L.textContent = '';
+    if (!j.ok) { L.appendChild(admEl('p', 'No se pudieron cargar las cuentas.', 'hint')); return; }
+    if (!j.cuentas.length) L.appendChild(admEl('p', 'No hay cuentas creadas.', 'hint'));
+    j.cuentas.forEach(function (a) {
+      var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', a.nombre));
+      izq.appendChild(admEl('small', (a.correo || 'sin correo') + ' · ' + (a.creada ? 'creada ' + a.creada + ' · ' : '') + a.dias + ' días y ' + a.horas + ' h de disponibilidad'));
+      var acc = admEl('span', null, 'adm-acc'), b = admEl('button', 'Eliminar', 'linkbtn'); b.type = 'button';
+      b.addEventListener('click', function () {
+        acc.textContent = ''; acc.appendChild(admEl('small', '¿Eliminar esta cuenta?'));
+        var si = admEl('button', 'Sí, eliminar', 'linkbtn'), no = admEl('button', 'Cancelar', 'linkbtn'); si.type = no.type = 'button';
+        no.addEventListener('click', function () { LG.admCargado = false; lgAdminCargar(); });
+        si.addEventListener('click', function () { si.disabled = true; admPost({ accion: 'adminEliminar', id: a.id }).then(function (r) { if (!r) return; if (r.ok) { lgMsg('adm-msg', 'Cuenta eliminada.', true); LG.admCargado = false; lgAdminCargar(); } else lgMsg('adm-msg', 'No se pudo eliminar la cuenta.'); }); });
+        acc.appendChild(si); acc.appendChild(no);
+      });
+      acc.appendChild(b); row.appendChild(izq); row.appendChild(acc); L.appendChild(row);
+    });
+  });
+}
+function lgAdminInit() {
+  document.getElementById('adm-salir').addEventListener('click', function () { lgAdminToken(null); lgVista(); });
+  document.getElementById('adm-ref').addEventListener('click', function () { LG.admCargado = false; lgAdminCargar(); });
+}
 function lgInit() {
+  lgAdminInit();
   document.getElementById('lg-t-entrar').addEventListener('click', function () { lgModo('entrar'); });
   document.getElementById('lg-t-crear').addEventListener('click', function () { lgModo('crear'); });
   document.getElementById('lg-form').addEventListener('submit', lgEntrar);
