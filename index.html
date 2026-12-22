@@ -496,6 +496,24 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .bco-av { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: #FDE6D6; color: #A8430F; font-size: 14px; font-weight: 600; }
 .bco-av[hidden] { display: none; }
 .adm-row .bco { flex: 1 0 100%; margin: 4px 0; }
+.ac-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 12px 0 6px; padding: 10px; border: 1px solid var(--line); border-radius: 16px; }
+.ac-grid > span { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 2px; }
+.ac-d { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 44px; padding: 4px 0; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--ink); font: 500 15px/1 var(--font-body); }
+.ac-d.con { background: var(--accent-soft); font-weight: 700; cursor: pointer; }
+.ac-d.hoy { border-color: var(--line); }
+.ac-d.sel { border-color: var(--accent-text); }
+.ac-d span { display: flex; gap: 3px; height: 6px; }
+.ac-d i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-text); }
+.ac-d i.sin { background: #e8833a; }
+#adm-sec-cal .cal-leg .d-disp { background: var(--accent-text); }
+.ac-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ac-l { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-left: 5px solid var(--accent-text); border-radius: 12px; }
+.ac-l.sin { border-left-color: #e8833a; }
+.ac-l.pasado { opacity: .7; }
+.ac-l > small { color: var(--muted); font-size: 13px; }
+.ac-l > strong { display: block; margin: 2px 0; }
+.ac-l .bco { margin: 8px 0 0; padding: 0; border: 0; gap: 4px 14px; align-items: center; }
+@media (max-width: 420px) { #adm-tabs-sec .seg-b { padding: 12px 5px; font-size: 14px; } }
 .adm-h { margin: 18px 0 4px; font-size: 17px; }
 .adm-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid rgba(0,0,0,.1); }
 .adm-row small { display: block; opacity: .75; }
@@ -731,7 +749,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
     </div>
     <div class="card lg-card" id="lg-admin" hidden style="max-width:760px">
       <div class="lg-top"><h2>Hola, Martín Marín</h2><span class="adm-acc"><button type="button" class="linkbtn" id="adm-ref">Actualizar</button><button type="button" class="linkbtn" id="adm-salir">Cerrar sesión</button></span></div>
-      <div class="lg-tabs tabs-sec" id="adm-tabs-sec" role="group" aria-label="Sección"><button type="button" class="seg-b" id="adm-s-est" aria-pressed="true">Estadísticas</button><button type="button" class="seg-b" id="adm-s-per" aria-pressed="false">Perfiles</button><button type="button" class="seg-b" id="adm-s-his" aria-pressed="false">Historial</button></div>
+      <div class="lg-tabs tabs-sec" id="adm-tabs-sec" role="group" aria-label="Sección"><button type="button" class="seg-b" id="adm-s-est" aria-pressed="true">Estadísticas</button><button type="button" class="seg-b" id="adm-s-per" aria-pressed="false">Perfiles</button><button type="button" class="seg-b" id="adm-s-cal" aria-pressed="false">Calendario</button><button type="button" class="seg-b" id="adm-s-his" aria-pressed="false">Historial</button></div>
       <div id="adm-sec-est">
       <div class="adm-grid" id="adm-stats"></div>
       <h3 class="adm-h">Reservas por mes</h3><div id="adm-meses"></div>
@@ -751,6 +769,12 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <section class="adm-g pen cero" id="adm-gpen"><h3 class="adm-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Pendientes de aprobar<span class="adm-n" id="adm-npend"></span></h3><div id="adm-pend"></div></section>
       <section class="adm-g"><h3 class="adm-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 3l-7 8"/><path d="M9.5 9.5l5 4.5"/><path d="M9.5 9.5C7 11 5 14 4 19l7 2c2-2 3.3-4.5 3.5-7"/><path d="M8 20l1.5-3.5"/></svg>Limpiadores aprobados<span class="adm-n" id="adm-nlim"></span></h3><div id="adm-cuentas"></div></section>
       <section class="adm-g pro"><h3 class="adm-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Propietarios aprobados<span class="adm-n" id="adm-npro"></span></h3><div id="adm-props"></div></section>
+      </div>
+      <div id="adm-sec-cal" hidden>
+        <div class="lg-semana"><button type="button" class="lg-nav" id="ac-prev" aria-label="Mes anterior">‹</button><strong id="ac-mes"></strong><button type="button" class="lg-nav" id="ac-next" aria-label="Mes siguiente">›</button></div>
+        <div class="ac-grid" id="ac-grid"></div>
+        <div class="cal-leg"><span><i class="d-disp"></i>Con limpiador</span><span><i class="d-limp"></i>Sin asignar</span></div>
+        <div id="ac-lista"></div>
       </div>
       <div id="adm-sec-his" hidden>
       <h3 class="adm-h">Servicios y quién los hizo</h3><div id="adm-serv"></div>
@@ -1994,7 +2018,7 @@ function lgConfirmar(e) {
     else lgMsg('lg-msg', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo confirmar. Reintenta.');
   });
 }
-function lgAdminToken(t) { if ((t || null) !== LG.admin) { cacheBorrar('a'); LG.admCu = LG.admSv = LG.admNum = null; } LG.admin = t || null; LG.admCargado = false; try { if (t) localStorage.setItem('limpia_adm', t); else localStorage.removeItem('limpia_adm'); } catch (e) {} }
+function lgAdminToken(t) { if ((t || null) !== LG.admin) { cacheBorrar('a'); LG.admCu = LG.admSv = LG.admNum = null; AC.dia = null; admCalPintar(); } LG.admin = t || null; LG.admCargado = false; try { if (t) localStorage.setItem('limpia_adm', t); else localStorage.removeItem('limpia_adm'); } catch (e) {} }
 function admEl(tag, txt, cls) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
 function admPesos(n) { return '$' + Number(n || 0).toLocaleString('es-CL'); }
 function admPost(obj) { var tok = obj.token = LG.admin; return lgPost(obj).then(function (j) { if (LG.admin !== tok) return null; if (j && j.error === 'sesion') { lgAdminToken(null); lgMsg('lg-msg', 'La sesión de administrador venció. Vuelve a entrar.'); lgVista(); return null; } return j; }); }
@@ -2232,7 +2256,7 @@ document.getElementById('pr-lista').addEventListener('click', function (e) {
   });
 });
 (function () { var base = prPintar; prPintar = function () { base.apply(this, arguments); prHistorial(); prCalPintar(); }; })();
-var ADM_SECS = ['est', 'per', 'his'];
+var ADM_SECS = ['est', 'per', 'cal', 'his'];
 function admSeccion(s) {
   var ant = ADM_SECS.indexOf(ADM.sec || 'est'), nue = ADM_SECS.indexOf(s);
   ADM.sec = s;
@@ -2439,20 +2463,60 @@ function admAviso(nm, a) {
   return 'Asignado, pero ' + nm + ' no recibió aviso: no tiene correo ni notificaciones activadas. Avísale tú.';
 }
 /* Los servicios y las cuentas se piden a la vez: se dibuja cuando están los dos. */
+/* Selector para asignar una limpieza. Lo usan Calendario e Historial. */
+function admSelLimp(s) {
+  var lista = ['', 'Martín']; ((LG.admCu && LG.admCu.cuentas) || []).forEach(function (a) { if (a.tipo !== 'propietario' && a.estado !== 'pendiente' && lista.indexOf(a.nombre) < 0) lista.push(a.nombre); });
+  if (s.limpiador && lista.indexOf(s.limpiador) < 0) lista.push(s.limpiador);
+  var sel = document.createElement('select'); sel.setAttribute('aria-label', 'Limpiador asignado');
+  lista.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n || 'Sin asignar'; sel.appendChild(o); });
+  sel.value = s.limpiador || '';
+  sel.addEventListener('change', function () { var v = sel.value; sel.disabled = true; admPost({ accion: 'adminAsignar', id: s.id, limpiador: v }).then(function (r) { if (!r) return; if (r.ok) s.limpiador = v; admServ(); lgMsg('adm-msg', r.ok ? admAviso(v, r.aviso) : 'No se pudo asignar.', !!r.ok); }); });
+  return sel;
+}
+/* Calendario del admin: todas las limpiezas del mes, o las del día elegido. */
+var AC = { mes: 0, dia: null };
+function admCalPintar() {
+  var j = LG.admSv, G = document.getElementById('ac-grid'), L = document.getElementById('ac-lista'), h0 = hoy0(), hoy = clave(h0), ref = new Date(h0.getFullYear(), h0.getMonth() + AC.mes, 1), pre = clave(ref).slice(0, 7);
+  document.getElementById('ac-mes').textContent = MESES[ref.getMonth()] + ' ' + ref.getFullYear();
+  document.getElementById('ac-prev').disabled = AC.mes <= -3; document.getElementById('ac-next').disabled = AC.mes >= 4;
+  G.textContent = ''; L.textContent = '';
+  if (!j || !j.ok) { L.appendChild(admEl('p', j ? 'No se pudieron cargar las limpiezas.' : 'Cargando las limpiezas…', 'hint')); return; }
+  var mes = j.servicios.filter(function (s) { return s.fecha.slice(0, 7) === pre; }).sort(function (a, b) { return a.t - b.t; }), n = new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate(), i;
+  ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function (x) { G.appendChild(admEl('span', x)); });
+  for (i = (ref.getDay() + 6) % 7; i > 0; i--) G.appendChild(admEl('div'));
+  for (i = 1; i <= n; i++) (function (k, d) {
+    var sv = mes.filter(function (s) { return s.fecha.slice(0, 10) === k; }), b = admEl('button', String(d), 'ac-d' + (sv.length ? ' con' : '') + (k === hoy ? ' hoy' : '') + (k === AC.dia ? ' sel' : '')), p = admEl('span');
+    b.type = 'button'; b.disabled = !sv.length; b.setAttribute('aria-pressed', String(k === AC.dia)); b.setAttribute('aria-label', d + ' de ' + MESES[ref.getMonth()] + ': ' + (sv.length ? sv.length + (sv.length === 1 ? ' limpieza' : ' limpiezas') : 'sin limpiezas'));
+    sv.slice(0, 4).forEach(function (s) { p.appendChild(admEl('i', null, s.limpiador ? '' : 'sin')); }); b.appendChild(p);
+    b.addEventListener('click', function () { AC.dia = AC.dia === k ? null : k; admCalPintar(); }); G.appendChild(b);
+  })(pre + '-' + pad(i), i);
+  var ver = AC.dia ? mes.filter(function (s) { return s.fecha.slice(0, 10) === AC.dia; }) : mes, T = admEl('div', null, 'ac-top');
+  T.appendChild(admEl('h3', (AC.dia ? DIAS[deClave(AC.dia).getDay()] + ' ' + Number(AC.dia.slice(8)) + ' de ' : 'Limpiezas de ') + MESES[ref.getMonth()] + ' (' + ver.length + ')', 'adm-h'));
+  if (AC.dia) { var t = admEl('button', 'Ver todo el mes', 'linkbtn'); t.type = 'button'; t.addEventListener('click', function () { AC.dia = null; admCalPintar(); }); T.appendChild(t); }
+  L.appendChild(T);
+  if (!ver.length) L.appendChild(admEl('p', 'No hay limpiezas agendadas este mes.', 'hint'));
+  ver.forEach(function (s) {
+    var f = deClave(s.fecha.slice(0, 10)), c = admEl('div', null, 'ac-l' + (s.limpiador ? '' : ' sin') + (s.t < Date.now() ? ' pasado' : '')), D = admEl('dl', null, 'bco');
+    var dato = function (et, v) { if (!v) return; var dd = admEl('dd'); if (v.nodeType) dd.appendChild(v); else dd.textContent = v; D.appendChild(admEl('dt', et)); D.appendChild(dd); };
+    var link = function (txt, url) { if (!txt) return ''; var a = admEl('a', txt, 'lg-mapa'); a.href = url; return a; };
+    c.appendChild(admEl('small', DIAS[f.getDay()].slice(0, 3) + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + ' · ' + s.fecha.slice(11) + (s.fin ? ' a ' + s.fin : ''))); c.appendChild(admEl('strong', s.titulo));
+    dato('Limpiador', admSelLimp(s)); dato('Cliente', s.nombre); dato('Teléfono', link(s.tel, 'tel:' + String(s.tel).replace(/[^\d+]/g, ''))); dato('Correo', link(s.correo, 'mailto:' + s.correo)); dato('Extras', s.extras);
+    dato('Total', admPesos(s.monto)); dato('Tu comisión', admPesos(s.comision)); dato('Pago limpiador', admPesos(s.monto - s.comision));
+    var m = link('Ver en Google Maps', lgMapaUrl(s.titulo.replace(/\s*\([^()]*\)\s*$/, ''))); m.target = '_blank'; m.rel = 'noopener'; dato('Mapa', m);
+    c.appendChild(D); L.appendChild(c);
+  });
+}
+document.getElementById('ac-prev').addEventListener('click', function () { AC.mes--; AC.dia = null; admCalPintar(); });
+document.getElementById('ac-next').addEventListener('click', function () { AC.mes++; AC.dia = null; admCalPintar(); });
+admCalPintar();
 function admServ() {
   var j = LG.admSv; if (!j || !LG.admCu) return;
-  var nombres = (LG.admCu.cuentas || []).filter(function (a) { return a.tipo !== 'propietario' && a.estado !== 'pendiente'; }).map(function (a) { return a.nombre; });
+  admCalPintar();
   var S = document.getElementById('adm-serv'); S.textContent = '';
   if (!j.ok || !j.servicios.length) { S.appendChild(admEl('p', j.ok ? 'No hay servicios recientes.' : 'No se pudieron cargar los servicios.', 'hint')); return; }
-  var ops = ['Martín']; nombres.forEach(function (n) { if (ops.indexOf(n) < 0) ops.push(n); });
   j.servicios.forEach(function (s) {
     var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision)));
-    var sel = document.createElement('select'); sel.setAttribute('aria-label', 'Quién hizo el servicio');
-    var lista = [''].concat(ops); if (s.limpiador && lista.indexOf(s.limpiador) < 0) lista.push(s.limpiador);
-    lista.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n || 'Sin asignar'; sel.appendChild(o); });
-    sel.value = s.limpiador || '';
-    sel.addEventListener('change', function () { sel.disabled = true; admPost({ accion: 'adminAsignar', id: s.id, limpiador: sel.value }).then(function (r) { sel.disabled = false; if (r && r.ok) s.limpiador = sel.value; lgMsg('adm-msg', r && r.ok ? admAviso(sel.value, r.aviso) : 'No se pudo asignar.', !!(r && r.ok)); }); });
-    row.appendChild(izq); row.appendChild(sel); S.appendChild(row);
+    row.appendChild(izq); row.appendChild(admSelLimp(s)); S.appendChild(row);
   });
 }
 /* Accesos rápidos de prueba: solo aparecen si este navegador tiene 'limpia_dev' guardado. Quitar al terminar las pruebas. */
