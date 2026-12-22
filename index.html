@@ -603,7 +603,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <form class="lg-form" id="pr-form" autocomplete="on">
         <div class="field" id="pr-nom-wrap" hidden><label for="pr-nom">Nombre</label><input class="input" id="pr-nom" type="text" autocomplete="name" maxlength="60"></div>
         <div class="field" id="pr-tel-wrap" hidden><label for="pr-tel">Teléfono con el que reservas</label><input class="input" id="pr-tel" type="tel" autocomplete="tel" maxlength="20"></div>
-        <div class="field"><label for="pr-mail">Correo</label><input class="input" id="pr-mail" type="email" autocomplete="email" maxlength="80" required></div>
+        <div class="field"><label for="pr-mail" id="pr-mail-lab">Usuario (correo)</label><input class="input" id="pr-mail" type="email" autocomplete="email" maxlength="80" required></div>
         <div class="field"><label for="pr-pass">Clave</label><input class="input" id="pr-pass" type="password" autocomplete="current-password" maxlength="64" required><span class="sub" id="pr-pass-sub" hidden>Mínimo 6 caracteres.</span></div>
         <button type="submit" class="btn" id="pr-go" style="margin-top:4px">Entrar</button>
       </form>
@@ -644,7 +644,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
         <button type="button" class="seg-b" id="lg-t-crear" aria-pressed="false">Crear cuenta</button>
       </div>
       <form class="lg-form" id="lg-form" autocomplete="on">
-        <div class="field"><label for="lg-user">Nombre</label><input class="input" id="lg-user" name="username" type="text" autocomplete="username" maxlength="30" required></div>
+        <div class="field"><label for="lg-user" id="lg-user-lab">Usuario (correo)</label><input class="input" id="lg-user" name="username" type="text" autocomplete="username" maxlength="80" required></div>
         <div class="field"><label for="lg-pass">Clave</label><input class="input" id="lg-pass" name="password" type="password" autocomplete="current-password" maxlength="64" required><span class="sub" id="lg-pass-sub" hidden>Mínimo 6 caracteres.</span></div>
         <div class="field" id="lg-mail-wrap" hidden><label for="lg-mail">Correo</label><input class="input" id="lg-mail" name="email" type="email" autocomplete="email" maxlength="80"><span class="sub">Te enviaremos un código para confirmar tu cuenta.</span></div>
         <div class="field" id="lg-cod-wrap" hidden><label for="lg-cod">Código de equipo</label><input class="input" id="lg-cod" name="codigo" type="text" autocomplete="off" maxlength="40"><span class="sub">Te lo da Martín.</span></div>
@@ -1668,6 +1668,8 @@ function lgMsg(id, txt, ok) { var el = document.getElementById(id); el.textConte
 function lgGuardarToken(t) { LG.token = t; try { if (t) localStorage.setItem('limpia_tok', t); else localStorage.removeItem('limpia_tok'); } catch (e) {} }
 function lgModo(m) {
   LG.modo = m;
+  var lu = document.getElementById('lg-user'), lb = document.getElementById('lg-user-lab');
+  if (lb) { lb.textContent = m === 'crear' ? 'Nombre' : 'Usuario (correo)'; lu.maxLength = m === 'crear' ? 30 : 80; }
   var crear = m === 'crear';
   document.getElementById('lg-t-entrar').setAttribute('aria-pressed', String(!crear));
   document.getElementById('lg-t-crear').setAttribute('aria-pressed', String(crear));
@@ -1730,18 +1732,11 @@ function lgEntrar(e) {
   var btn = document.getElementById('lg-go');
   btn.disabled = true; lgMsg('lg-msg', 'Un momento…', true);
   var o = { accion: LG.modo === 'crear' ? 'registro' : 'login', usuario: u, clave: c };
-  if (LG.modo !== 'crear' && u.indexOf('@') > 0) {
-    lgPost({ accion: 'adminLogin', correo: u, clave: c }).then(function (j) {
-      btn.disabled = false;
-      if (j && j.ok && j.admin) { lgAdminToken(j.token); document.getElementById('lg-pass').value = ''; lgMsg('lg-msg', ''); lgVista(); }
-      else lgMsg('lg-msg', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo completar. Reintenta.');
-    });
-    return;
-  }
   if (LG.modo === 'crear') { o.codigo = document.getElementById('lg-cod').value; o.correo = document.getElementById('lg-mail').value.trim(); }
   lgPost(o).then(function (j) {
     btn.disabled = false;
     if (j && j.ok && j.pendiente) { lgPaso2(o.usuario, o.correo); }
+    else if (j && j.ok && j.admin) { lgAdminToken(j.token); document.getElementById('lg-pass').value = ''; lgMsg('lg-msg', ''); lgVista(); }
     else if (j && j.ok) { lgGuardarToken(j.token); LG.nombre = j.nombre; LG.disp = j.disp || {}; LG.sucio = false; LG.sem = 0; document.getElementById('lg-pass').value = ''; lgMsg('lg-msg', ''); lgVista(); }
     else lgMsg('lg-msg', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo completar. Reintenta.');
   });
@@ -1848,6 +1843,7 @@ function prOcultar() { document.getElementById('pr-card').hidden = true; documen
 function rolPintar() { [].forEach.call(document.querySelectorAll('[data-rol]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-rol') === (LG.rol || 'l'))); }); }
 function prModo(m) {
   PR.modo = m; var c = m === 'crear';
+  document.getElementById('pr-mail-lab').textContent = c ? 'Correo' : 'Usuario (correo)';
   document.getElementById('pr-t-entrar').setAttribute('aria-pressed', String(!c)); document.getElementById('pr-t-crear').setAttribute('aria-pressed', String(c));
   document.getElementById('pr-nom-wrap').hidden = !c; document.getElementById('pr-tel-wrap').hidden = !c; document.getElementById('pr-pass-sub').hidden = !c;
   document.getElementById('pr-pass').setAttribute('autocomplete', c ? 'new-password' : 'current-password');
