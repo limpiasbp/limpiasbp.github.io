@@ -584,16 +584,40 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
   </div>
 
   <div id="view-login" hidden>
+    <div class="card lg-card" id="pr-card" hidden>
+      <h2>Propietarios</h2>
+      <p class="hint">Opcional. Crea tu cuenta con el mismo teléfono con que reservas y verás el historial de tus servicios con LimpIA: fecha, monto, qué incluyó y quién lo hizo.</p>
+      <div class="lg-tabs" role="group" aria-label="Tipo de cuenta"><button type="button" class="seg-b" data-rol="l" aria-pressed="false">Soy limpiador</button><button type="button" class="seg-b" data-rol="p" aria-pressed="true">Soy propietario</button></div>
+      <div class="lg-tabs" role="group" aria-label="Acceso"><button type="button" class="seg-b" id="pr-t-entrar" aria-pressed="true">Entrar</button><button type="button" class="seg-b" id="pr-t-crear" aria-pressed="false">Crear cuenta</button></div>
+      <form class="lg-form" id="pr-form" autocomplete="on">
+        <div class="field" id="pr-nom-wrap" hidden><label for="pr-nom">Nombre</label><input class="input" id="pr-nom" type="text" autocomplete="name" maxlength="60"></div>
+        <div class="field" id="pr-tel-wrap" hidden><label for="pr-tel">Teléfono con el que reservas</label><input class="input" id="pr-tel" type="tel" autocomplete="tel" maxlength="20"></div>
+        <div class="field"><label for="pr-mail">Correo</label><input class="input" id="pr-mail" type="email" autocomplete="email" maxlength="80" required></div>
+        <div class="field"><label for="pr-pass">Clave</label><input class="input" id="pr-pass" type="password" autocomplete="current-password" maxlength="64" required><span class="sub" id="pr-pass-sub" hidden>Mínimo 6 caracteres.</span></div>
+        <button type="submit" class="btn" id="pr-go" style="margin-top:4px">Entrar</button>
+      </form>
+      <form class="lg-form" id="pr-conf" hidden autocomplete="off"><p class="hint" id="pr-conf-txt"></p><div class="field"><label for="pr-conf-cod">Código de confirmación</label><input class="input" id="pr-conf-cod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><button type="submit" class="btn" id="pr-conf-go" style="margin-top:4px">Confirmar cuenta</button><button type="button" class="linkbtn" id="pr-conf-atras">Volver</button></form>
+      <p class="lg-msg" id="pr-msg" role="status"></p>
+    </div>
+    <div class="card lg-card" id="pr-panel" hidden style="max-width:640px">
+      <div class="lg-top"><h2 id="pr-hola">Hola</h2><button type="button" class="linkbtn" id="pr-salir">Cerrar sesión</button></div>
+      <p class="hint">Estos son los servicios de LimpIA asociados a tu teléfono.</p>
+      <div class="adm-grid" id="pr-resumen"></div>
+      <div id="pr-lista"></div>
+      <p class="lg-msg" id="pr-msg2" role="status"></p>
+    </div>
     <div class="card lg-card" id="lg-admin" hidden style="max-width:760px">
       <div class="lg-top"><h2>Panel de administración</h2><span class="adm-acc"><button type="button" class="linkbtn" id="adm-ref">Actualizar</button><button type="button" class="linkbtn" id="adm-salir">Cerrar sesión</button></span></div>
       <div class="adm-grid" id="adm-stats"></div>
       <h3 class="adm-h">Reservas por mes</h3><div id="adm-meses"></div>
       <h3 class="adm-h">Tipos de servicio más pedidos</h3><div id="adm-tipos"></div>
       <h3 class="adm-h">Cuentas de limpiadores</h3><div id="adm-cuentas"></div>
+      <h3 class="adm-h">Servicios y quién los hizo</h3><div id="adm-serv"></div>
       <p class="lg-msg" id="adm-msg" role="status"></p>
     </div>
     <div class="card lg-card" id="lg-entrada">
       <h2>Iniciar sesión</h2>
+      <div class="lg-tabs" role="group" aria-label="Tipo de cuenta"><button type="button" class="seg-b" data-rol="l" aria-pressed="true">Soy limpiador</button><button type="button" class="seg-b" data-rol="p" aria-pressed="false">Soy propietario</button></div>
       <p class="hint">Para el equipo de limpieza de LimpIA. Aquí marcas en qué horarios puedes limpiar, y esos horarios se le muestran a los clientes en el cotizador.</p>
       <div class="lg-tabs" role="group" aria-label="Acceso">
         <button type="button" class="seg-b" id="lg-t-entrar" aria-pressed="true">Entrar</button>
@@ -1639,6 +1663,9 @@ function lgModo(m) {
 function lgVista() {
   var dentro = !!LG.token && !!LG.nombre;
   document.getElementById('lg-admin').hidden = !LG.admin;
+  rolPintar();
+  if (!LG.admin && LG.rol === 'p') { document.getElementById('lg-entrada').hidden = true; document.getElementById('lg-panel').hidden = true; prVista(); return; }
+  prOcultar();
   if (LG.admin) { document.getElementById('lg-entrada').hidden = true; document.getElementById('lg-panel').hidden = true; lgAdminCargar(); return; }
   document.getElementById('lg-entrada').hidden = dentro;
   document.getElementById('lg-panel').hidden = !dentro;
@@ -1761,6 +1788,7 @@ function lgAdminCargar() {
   admPost({ accion: 'adminListar' }).then(function (j) {
     if (!j) return; var L = document.getElementById('adm-cuentas'); L.textContent = '';
     if (!j.ok) { L.appendChild(admEl('p', 'No se pudieron cargar las cuentas.', 'hint')); return; }
+    admServ(j.cuentas.map(function (a) { return a.nombre; }));
     if (!j.cuentas.length) L.appendChild(admEl('p', 'No hay cuentas creadas.', 'hint'));
     j.cuentas.forEach(function (a) {
       var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', a.nombre));
@@ -1781,8 +1809,99 @@ function lgAdminInit() {
   document.getElementById('adm-salir').addEventListener('click', function () { lgAdminToken(null); lgVista(); });
   document.getElementById('adm-ref').addEventListener('click', function () { LG.admCargado = false; lgAdminCargar(); });
 }
+var PR = { modo: 'entrar', token: null, nombre: '', serv: [], correo: '', cargando: false };
+try { PR.token = localStorage.getItem('limpia_ptok') || null; } catch (e) {}
+var PR_ERR = { credenciales: 'Correo o clave incorrectos.', intentos: 'Demasiados intentos. Espera unos minutos y vuelve a probar.', existe: 'Ya hay una cuenta con ese correo.', correo: 'Revisa el correo, no parece válido.', clave_corta: 'La clave debe tener al menos 6 caracteres.', datos: 'Revisa los datos e inténtalo de nuevo.', limite: 'Pediste muchos códigos. Espera un rato e inténtalo otra vez.', correo_fallo: 'No pudimos enviar el correo. Inténtalo de nuevo.', vencido: 'El código venció. Vuelve a crear la cuenta.', codigo_mail: 'El código no es correcto.', red: 'No hay conexión. Reintenta.' };
+function prGuardarToken(t) { PR.token = t; try { if (t) localStorage.setItem('limpia_ptok', t); else localStorage.removeItem('limpia_ptok'); } catch (e) {} }
+function prOcultar() { document.getElementById('pr-card').hidden = true; document.getElementById('pr-panel').hidden = true; }
+function rolPintar() { [].forEach.call(document.querySelectorAll('[data-rol]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-rol') === (LG.rol || 'l'))); }); }
+function prModo(m) {
+  PR.modo = m; var c = m === 'crear';
+  document.getElementById('pr-t-entrar').setAttribute('aria-pressed', String(!c)); document.getElementById('pr-t-crear').setAttribute('aria-pressed', String(c));
+  document.getElementById('pr-nom-wrap').hidden = !c; document.getElementById('pr-tel-wrap').hidden = !c; document.getElementById('pr-pass-sub').hidden = !c;
+  document.getElementById('pr-pass').setAttribute('autocomplete', c ? 'new-password' : 'current-password');
+  document.getElementById('pr-go').textContent = c ? 'Crear cuenta' : 'Entrar';
+  document.getElementById('pr-form').hidden = false; document.getElementById('pr-conf').hidden = true; lgMsg('pr-msg', '');
+}
+function prVista() {
+  var dentro = !!PR.token && !!PR.nombre;
+  document.getElementById('pr-card').hidden = dentro; document.getElementById('pr-panel').hidden = !dentro;
+  if (dentro) { document.getElementById('pr-hola').textContent = 'Hola, ' + PR.nombre; prPintar(); }
+  else if (PR.token && !PR.cargando) prCargar();
+}
+function prCargar() {
+  PR.cargando = true;
+  lgPost({ accion: 'propServicios', token: PR.token }).then(function (j) {
+    PR.cargando = false;
+    if (j && j.ok) { PR.nombre = j.nombre; PR.correo = j.correo; PR.serv = j.servicios || []; }
+    else { if (j && j.error === 'sesion') prGuardarToken(null); }
+    prVista();
+  });
+}
+function prFecha(f) { var p = String(f).split('-'); return p[2] + '-' + p[1] + '-' + p[0]; }
+function prPintar() {
+  var s = PR.serv || [], hechos = s.filter(function (x) { return x.pasado; }), total = hechos.reduce(function (a, x) { return a + x.monto; }, 0);
+  var g = document.getElementById('pr-resumen'); g.textContent = '';
+  [['Servicios realizados', hechos.length], ['Total pagado', admPesos(total)], ['Próximos', s.length - hechos.length]].forEach(function (x) { var c = admEl('div', null, 'adm-s'); c.appendChild(admEl('b', String(x[1]))); c.appendChild(admEl('span', x[0])); g.appendChild(c); });
+  var L = document.getElementById('pr-lista'); L.textContent = '';
+  if (!s.length) { L.appendChild(admEl('p', 'Todavía no hay servicios asociados a tu teléfono. Cuando reserves con ese número, aparecerán aquí.', 'hint')); return; }
+  s.forEach(function (x) {
+    var row = admEl('div', null, 'adm-row'), izq = admEl('div');
+    izq.appendChild(admEl('strong', prFecha(x.fecha) + ' · ' + x.hora + (x.pasado ? '' : ' (próximo)')));
+    izq.appendChild(admEl('small', x.depto));
+    izq.appendChild(admEl('small', 'Incluye: ' + (x.tipo || 'limpieza') + (x.extras ? ' + ' + x.extras : '')));
+    izq.appendChild(admEl('small', 'Hecho por: ' + (x.limpiador || (x.pasado ? 'sin registrar' : 'por asignar'))));
+    row.appendChild(izq); row.appendChild(admEl('strong', admPesos(x.monto))); L.appendChild(row);
+  });
+}
+function prEntrar(e) {
+  e.preventDefault();
+  var btn = document.getElementById('pr-go'), mail = document.getElementById('pr-mail').value.trim(), cl = document.getElementById('pr-pass').value;
+  var o = PR.modo === 'crear' ? { accion: 'propRegistro', nombre: document.getElementById('pr-nom').value.trim(), telefono: document.getElementById('pr-tel').value.trim(), correo: mail, clave: cl } : { accion: 'propLogin', correo: mail, clave: cl };
+  btn.disabled = true; lgMsg('pr-msg', 'Un momento…', true);
+  lgPost(o).then(function (j) {
+    btn.disabled = false;
+    if (j && j.ok && j.pendiente) { PR.mail = mail; document.getElementById('pr-form').hidden = true; document.getElementById('pr-conf').hidden = false; document.getElementById('pr-conf-txt').textContent = 'Te enviamos un código de 6 dígitos a ' + mail + '. Escríbelo para crear tu cuenta.'; document.getElementById('pr-conf-cod').value = ''; lgMsg('pr-msg', ''); }
+    else if (j && j.ok) { prGuardarToken(j.token); document.getElementById('pr-pass').value = ''; lgMsg('pr-msg', ''); prCargar(); }
+    else lgMsg('pr-msg', PR_ERR[(j && j.error) || 'datos'] || 'No se pudo completar. Reintenta.');
+  });
+}
+function prConfirmar(e) {
+  e.preventDefault(); var btn = document.getElementById('pr-conf-go'); btn.disabled = true; lgMsg('pr-msg', 'Un momento…', true);
+  lgPost({ accion: 'propConfirmar', correo: PR.mail, codigo: document.getElementById('pr-conf-cod').value.trim() }).then(function (j) {
+    btn.disabled = false;
+    if (j && j.ok) { prGuardarToken(j.token); document.getElementById('pr-pass').value = ''; lgMsg('pr-msg', ''); document.getElementById('pr-conf').hidden = true; document.getElementById('pr-form').hidden = false; prCargar(); }
+    else lgMsg('pr-msg', PR_ERR[(j && j.error) || 'datos'] || 'No se pudo completar. Reintenta.');
+  });
+}
+function prInit() {
+  [].forEach.call(document.querySelectorAll('[data-rol]'), function (b) { b.addEventListener('click', function () { LG.rol = b.getAttribute('data-rol'); rolPintar(); lgVista(); }); });
+  document.getElementById('pr-t-entrar').addEventListener('click', function () { prModo('entrar'); });
+  document.getElementById('pr-t-crear').addEventListener('click', function () { prModo('crear'); });
+  document.getElementById('pr-form').addEventListener('submit', prEntrar);
+  document.getElementById('pr-conf').addEventListener('submit', prConfirmar);
+  document.getElementById('pr-conf-atras').addEventListener('click', function () { document.getElementById('pr-conf').hidden = true; document.getElementById('pr-form').hidden = false; lgMsg('pr-msg', ''); });
+  document.getElementById('pr-salir').addEventListener('click', function () { prGuardarToken(null); PR.nombre = ''; PR.serv = []; lgVista(); });
+}
+function admServ(nombres) {
+  admPost({ accion: 'adminServicios' }).then(function (j) {
+    var S = document.getElementById('adm-serv'); S.textContent = ''; if (!j) return;
+    if (!j.ok || !j.servicios.length) { S.appendChild(admEl('p', j.ok ? 'No hay servicios recientes.' : 'No se pudieron cargar los servicios.', 'hint')); return; }
+    var ops = ['Martín']; nombres.forEach(function (n) { if (ops.indexOf(n) < 0) ops.push(n); });
+    j.servicios.forEach(function (s) {
+      var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha + ' · ' + admPesos(s.monto)));
+      var sel = document.createElement('select'); sel.setAttribute('aria-label', 'Quién hizo el servicio');
+      var lista = [''].concat(ops); if (s.limpiador && lista.indexOf(s.limpiador) < 0) lista.push(s.limpiador);
+      lista.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n || 'Sin asignar'; sel.appendChild(o); });
+      sel.value = s.limpiador || '';
+      sel.addEventListener('change', function () { sel.disabled = true; admPost({ accion: 'adminAsignar', id: s.id, limpiador: sel.value }).then(function (r) { sel.disabled = false; lgMsg('adm-msg', r && r.ok ? 'Asignado.' : 'No se pudo asignar.', !!(r && r.ok)); }); });
+      row.appendChild(izq); row.appendChild(sel); S.appendChild(row);
+    });
+  });
+}
 function lgInit() {
   lgAdminInit();
+  prInit();
   document.getElementById('lg-t-entrar').addEventListener('click', function () { lgModo('entrar'); });
   document.getElementById('lg-t-crear').addEventListener('click', function () { lgModo('crear'); });
   document.getElementById('lg-form').addEventListener('submit', lgEntrar);
