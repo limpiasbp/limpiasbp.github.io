@@ -814,9 +814,14 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       </section>
 
       <section class="card" id="sec-contacto" aria-labelledby="h-contacto" hidden>
-        <div class="step-head"><span class="step-n" aria-hidden="true">4</span><h2 id="h-contacto">Teléfono y dirección</h2></div>
-        <p class="hint">Los necesitamos para confirmar la reserva y llegar al departamento. Sin ellos no se puede crear la cotización.</p>
+        <div class="step-head"><span class="step-n" aria-hidden="true">4</span><h2 id="h-contacto">Contacto y dirección</h2></div>
+        <p class="hint">Los necesitamos para contactarte y confirmar la reserva, y para llegar al departamento. Sin ellos no se puede crear la cotización.</p>
         <div class="fields">
+          <div class="field wide">
+            <label for="in-nom">Nombre</label>
+            <input class="input" id="in-nom" type="text" autocomplete="name" maxlength="60" placeholder="Tu nombre y apellido">
+            <span class="err" id="err-nom" role="alert"></span>
+          </div>
           <div class="field wide">
             <label for="in-tel">Teléfono de contacto</label>
             <input class="input" id="in-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+56 9 1234 5678" maxlength="16">
@@ -979,7 +984,7 @@ var CONFIG = {
   recargos: [],
 };
 
-var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', dir: '', torre: '', depto: '', sector: '' };
+var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', nom: '', dir: '', torre: '', depto: '', sector: '' };
 
 function clp(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
 /* Reparto de una limpieza entre la comisión de LimpIA y el pago del limpiador. */
@@ -1292,7 +1297,7 @@ function textoResumen() {
   L.push('Departamento: ' + dd + ', unos ' + m2 + ' m² (aprox.)');
   L.push('Fecha y hora: ' + (ct || 'por definir'));
   L.push('Duración estimada: entre ' + durTxt(c.min) + ' y ' + durTxt(c.max) + ', desde que llega hasta que se va');
-  L.push('Dirección: ' + (S.dir.trim() || 'por confirmar'), 'Torre: ' + (S.torre.trim() || 'sin torre'), 'N° de departamento: ' + (S.depto.trim() || 'por confirmar'), 'Teléfono de contacto: ' + (S.tel.trim() || 'por confirmar'), 'Acceso y llaves: por confirmar', '');
+  L.push('Dirección: ' + (S.dir.trim() || 'por confirmar'), 'Torre: ' + (S.torre.trim() || 'sin torre'), 'N° de departamento: ' + (S.depto.trim() || 'por confirmar'), 'Nombre: ' + (S.nom.trim() || 'por confirmar'), 'Teléfono de contacto: ' + (S.tel.trim() || 'por confirmar'), 'Acceso y llaves: por confirmar', '');
   L.push('TRABAJO A REALIZAR', 'Cada tarea es una casilla para marcar al terminar.', '');
   L.push('Todo el departamento');
   L.push('  ☐ Aspirar y trapear todos los pisos', '  ☐ Limpiar rincones, zócalos y detalles', '  ☐ Limpiar vidrios y ventanales', '  ☐ Sacar la basura', '  ☐ Revisión rápida final para dejar todo en orden', '  ☐ Informe de daños o faltantes, con fotos enviadas al dueño', '');
@@ -1441,6 +1446,7 @@ function construirCobertura() {
   document.getElementById('cob-grid').innerHTML = tarjeta('La Serena') + tarjeta('Coquimbo');
 }
 function telValido(t) { var d = String(t).replace(/\D/g, ''); if (d.indexOf('56') === 0 && d.length === 11) d = d.slice(2); return d.length === 9; }
+function nomValido(t) { var v = String(t).trim(); return v.length >= 2 && /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(v); }
 function dirValida(t) { var v = String(t).trim(); return v.length >= 8 && /\d/.test(v) && /[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(v); }
 function deptoValido(t) { return String(t).trim().length >= 1; }
 function pasosListos() { return !!S.dia && S.hora !== null; }
@@ -1455,7 +1461,8 @@ function estadoCopia() {
   if (!sec) return;
   var ok3 = pasosListos();
   sec.hidden = !ok3;
-  var tv = telValido(S.tel), dv = dirValida(S.dir);
+  var tv = telValido(S.tel), dv = dirValida(S.dir), nv = nomValido(S.nom);
+  document.getElementById('err-nom').textContent = S.nom && !nv ? 'Escribe tu nombre.' : '';
   var et = document.getElementById('err-tel'), ed = document.getElementById('err-dir');
   var it = document.getElementById('in-tel'), id = document.getElementById('in-dir');
   et.textContent = S.tel && !tv ? 'Escribe los 8 números que siguen al +56 9, por ejemplo 1234 5678.' : '';
@@ -1466,7 +1473,7 @@ function estadoCopia() {
   it.setAttribute('aria-invalid', String(!!S.tel && !tv));
   id.setAttribute('aria-invalid', String(!!S.dir && !dv));
   var btn = document.getElementById('copy'), out = document.getElementById('copied');
-  var listo = ok3 && tv && dv && pv;
+  var listo = ok3 && nv && tv && dv && pv;
   btn.disabled = !listo || !!S.enviando;
   document.getElementById('cal-add').disabled = !pasosListos();
   if (ok3) S.reservado = false;
@@ -1476,7 +1483,7 @@ function estadoCopia() {
   } else if (!listo) {
     var f = [];
     if (!ok3) f.push('fecha y hora');
-    else { if (!tv) f.push('teléfono'); if (!dv) f.push('dirección'); if (!pv) f.push('número de departamento'); }
+    else { if (!nv) f.push('nombre'); if (!tv) f.push('teléfono'); if (!dv) f.push('dirección'); if (!pv) f.push('número de departamento'); }
     out.classList.remove('ok'); out.classList.add('bloq');
     out.textContent = 'No se puede reservar todavía porque falta ' + (f.length > 2 ? f.slice(0, -1).join(', ') + ' y ' + f[f.length - 1] : f.join(' y ')) + '.';
     document.getElementById('sample').hidden = true;
@@ -1561,7 +1568,7 @@ function formatoTel(r) { return '+56 9 ' + r.slice(0, 4) + (r.length > 4 ? ' ' +
   });
 })();
 
-[['in-dir', 'dir'], ['in-torre', 'torre'], ['in-depto', 'depto']].forEach(function (p) {
+[['in-nom', 'nom'], ['in-dir', 'dir'], ['in-torre', 'torre'], ['in-depto', 'depto']].forEach(function (p) {
   document.getElementById(p[0]).addEventListener('input', function (e) { S[p[1]] = e.target.value; estadoCopia(); });
 });
 
@@ -1624,9 +1631,9 @@ function copiarTexto(t) {
 }
 document.getElementById('copy').addEventListener('click', function () {
   estadoCopia();
-  if (S.enviando || !(pasosListos() && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto))) return;
+  if (S.enviando || !(pasosListos() && nomValido(S.nom) && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto))) return;
   var c = calcular(), btn = this, ct = citaTexto(c.max);
-  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), tel: S.tel.trim(), correo: ((document.getElementById('in-mail') || {}).value || '').trim() || (typeof PR !== 'undefined' && PR.correo) || '', total: c.total, comision: reparto(c.total).comision, pagoLimpiador: reparto(c.total).pago,
+  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), nombre: S.nom.trim(), tel: S.tel.trim(), correo: ((document.getElementById('in-mail') || {}).value || '').trim() || (typeof PR !== 'undefined' && PR.correo) || '', total: c.total, comision: reparto(c.total).comision, pagoLimpiador: reparto(c.total).pago,
     extras: c.lineas.filter(function (l) { return !l.base; }).map(function (l) { return l.n; }), texto: textoResumen(), web: '' };
   var copiado = copiarTexto(payload.texto);
   S.enviando = true; btn.disabled = true; btn.textContent = 'Reservando…';
@@ -1943,18 +1950,28 @@ function prModo(m) {
 function prVista() {
   var dentro = !!PR.token && !!PR.nombre;
   document.getElementById('pr-card').hidden = dentro; document.getElementById('pr-panel').hidden = !dentro;
-  if (dentro) { document.getElementById('pr-hola').textContent = 'Hola, ' + PR.nombre; prPintar(); prPropsPintar(); if (PR.token && PR.propsTok !== PR.token) { PR.propsTok = PR.token; PR.props = []; prPropsCargar(); } }
+  if (dentro) { document.getElementById('pr-hola').textContent = 'Hola, ' + PR.nombre; prPintar(); prPropsPintar(); cotAutorrellenar(); if (PR.token && PR.propsTok !== PR.token) { PR.propsTok = PR.token; PR.props = []; prPropsCargar(); } }
   else if (PR.token && !PR.cargando) prCargar();
 }
 function prCargar() {
   PR.cargando = true;
   lgPost({ accion: 'propServicios', token: PR.token }).then(function (j) {
     PR.cargando = false;
-    if (j && j.ok) { PR.nombre = j.nombre; PR.correo = j.correo; PR.serv = j.servicios || []; }
+    if (j && j.ok) { PR.nombre = j.nombre; PR.correo = j.correo; PR.telefono = j.telefono; PR.serv = j.servicios || []; }
     else { if (j && j.error === 'sesion') prGuardarToken(null); }
     prVista();
   });
 }
+function cotAutorrellenar() {
+  if (typeof PR === 'undefined' || !PR.nombre) return;
+  var n = document.getElementById('in-nom'), t = document.getElementById('in-tel'), m = document.getElementById('in-mail');
+  if (n && !n.value.trim()) { n.value = PR.nombre; S.nom = PR.nombre; }
+  var r = restoTel(PR.telefono || '');
+  if (t && r.length === 8 && !restoTel(t.value)) { t.value = formatoTel(r); S.tel = t.value; }
+  if (m && !m.value.trim() && PR.correo) m.value = PR.correo;
+  estadoCopia();
+}
+window.addEventListener('load', function () { try { if (PR.token && !PR.nombre && !PR.cargando) prCargar(); } catch (e) {} });
 function prPropsCargar() {
   lgPost({ accion: 'propPropiedades', token: PR.token }).then(function (j) { if (j && j.ok) { PR.props = j.propiedades || []; prPropsPintar(); } });
 }
