@@ -347,6 +347,11 @@ select.input { appearance: auto; }
 .empty { color: var(--muted); font-size: 14px; }
 .total-row { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
 .total-row span:first-child { font-weight: 600; }
+.reparto { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; font-size: 14px; }
+.reparto-t { margin: 0 0 6px; font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.reparto-f { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+.reparto-n { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.reparto-n:empty { display: none; }
 .total { font-family: var(--font-display); font-size: 36px; font-weight: 700; letter-spacing: -0.02em; }
 
 .meter { margin-top: 16px; }
@@ -652,6 +657,12 @@ body { overflow-x: hidden; }
         <p class="tope" id="tope" role="alert" hidden></p>
         <div class="time-row"><span>Tiempo de limpieza</span><span><span class="time" id="time">0 min</span><span class="delta" id="time-delta" aria-hidden="true"></span></span></div>
         <div class="total-row"><span>Total</span><span><span class="total" id="total">$0</span><span class="delta" id="delta" aria-hidden="true"></span></span></div>
+        <div class="reparto" id="reparto" hidden>
+          <p class="reparto-t">Reparto interno (solo equipo)</p>
+          <div class="reparto-f"><span>Pago al limpiador</span><b id="rep-pago">$0</b></div>
+          <div class="reparto-f"><span>Comisión LimpIA <span id="rep-pct"></span></span><b id="rep-com">$0</b></div>
+          <p class="reparto-n" id="rep-nota"></p>
+        </div>
 
         <div class="meter" id="meter">
           <div class="meter-track" role="img" aria-label="Tu total frente al promedio de mercado">
@@ -708,6 +719,8 @@ body { overflow-x: hidden; }
 var CONFIG = {
   /* Referencia de mercado propia, por tamaño. Se fija en $45.000 para un 2D2B (unos 65 m²) y se escala por los m² estimados. Ver el estudio de respaldo. Precio provisorio de temporada baja. */
   promedio2D2B: 45000,
+  /* Reparto interno de cada limpieza (no se muestra al cliente). Comisión de LimpIA por tramos según el total: hasta $20.000, 15%; sobre $20.000 y hasta $35.000, 25%; sobre $35.000, 30%. El limpiador recibe el resto, con un pago mínimo de $15.000 aunque la comisión quede menor. */
+  reparto: { tramos: [ { hasta: 20000, pct: 15 }, { hasta: 35000, pct: 25 }, { hasta: Infinity, pct: 30 } ], pagoMinimo: 15000 },
   /* Cobertura. Sectores donde se atiende (atiende: true) y donde no. Decisión de Martín según su conocimiento de cada sector, no una cifra; algunos sectores no tienen datos de seguridad. Ver el estudio de respaldo. */
   cobertura: { sectores: [
     { comuna: 'La Serena', nombre: 'San Joaquín', atiende: true },
@@ -773,6 +786,15 @@ var CONFIG = {
 var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', dir: '', torre: '', depto: '', sector: '' };
 
 function clp(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
+/* Reparto de una limpieza entre la comisión de LimpIA y el pago del limpiador. */
+function reparto(total) {
+  var R = CONFIG.reparto, t = R.tramos.filter(function (x) { return total <= x.hasta; })[0];
+  var com = Math.round(total * t.pct / 100), pago = total - com, minimo = false;
+  if (pago < R.pagoMinimo) { pago = Math.min(R.pagoMinimo, total); com = total - pago; minimo = true; }
+  return { pct: t.pct, comision: com, pago: pago, minimo: minimo };
+}
+/* La vista interna del reparto solo aparece al abrir la página con ?equipo en la dirección. */
+var VISTA_EQUIPO = /[?&#]equipo\b/.test(location.search + location.hash);
 function m2Est(d, b) { var t = CONFIG.tamano; return Math.round(t.base + t.porDorm * d + t.porBano * b + (d >= 4 ? t.extra4 : 0)); }
 var JUSTIF = {
   "1-1": "Los m² estimados son 41, y los avisos de arriendo nuevos en La Serena rondan los 36, entre 34 y 43. Cronoshare da $30.000 a $40.000 para 1 o 2 habitaciones y un proveedor de 2x3 publica $38.000 para un 1D1B. La referencia es un rango de $30.000 a $38.000, que sale directo de esos dos datos. Se compara contra el extremo superior.",
@@ -997,6 +1019,14 @@ function actualizar() {
   }).join('');
   document.getElementById('total').textContent = clp(c.total);
   document.getElementById('bar-total').textContent = clp(c.total);
+  var rp = reparto(c.total), repEl = document.getElementById('reparto');
+  repEl.hidden = !VISTA_EQUIPO;
+  if (VISTA_EQUIPO) {
+    document.getElementById('rep-pago').textContent = clp(rp.pago);
+    document.getElementById('rep-com').textContent = clp(rp.comision);
+    document.getElementById('rep-pct').textContent = rp.minimo ? '(menos del ' + rp.pct + '%)' : '(' + rp.pct + '%)';
+    document.getElementById('rep-nota').textContent = rp.minimo ? 'Se aplica el pago mínimo de ' + clp(CONFIG.reparto.pagoMinimo) + ' para el limpiador.' : '';
+  }
   document.getElementById('time').textContent = durTxt(c.min) + ' a ' + durTxt(c.max);
   document.getElementById('time-hint').textContent = 'Estimado. Va del tiempo base al máximo por visita para este tipo de departamento, según los extras y el estado en que esté.';
   document.getElementById('bar-time').textContent = 'Tiempo: ' + durTxt(c.min) + ' a ' + durTxt(c.max);
@@ -1396,7 +1426,7 @@ document.getElementById('copy').addEventListener('click', function () {
   estadoCopia();
   if (S.enviando || !(pasosListos() && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto))) return;
   var c = calcular(), btn = this, ct = citaTexto(c.max);
-  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), tel: S.tel.trim(), total: c.total,
+  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), tel: S.tel.trim(), total: c.total, comision: reparto(c.total).comision, pagoLimpiador: reparto(c.total).pago,
     extras: c.lineas.filter(function (l) { return !l.base; }).map(function (l) { return l.n; }), texto: textoResumen(), web: '' };
   var copiado = copiarTexto(payload.texto);
   S.enviando = true; btn.disabled = true; btn.textContent = 'Reservando…';
