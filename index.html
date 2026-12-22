@@ -658,6 +658,14 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 
     <div class="card lg-card" id="lg-panel" hidden style="max-width:640px">
       <div class="lg-top"><h2 id="lg-hola">Hola</h2><button type="button" class="linkbtn" id="lg-salir">Cerrar sesión</button></div>
+      <div class="lg-tabs" id="lg-tabs-sec" role="group" aria-label="Sección"><button type="button" class="seg-b" id="lg-s-stats" aria-pressed="true">Estadísticas</button><button type="button" class="seg-b" id="lg-s-disp" aria-pressed="false">Disponibilidad</button></div>
+      <div id="lg-stats-box">
+        <div class="adm-grid" id="lg-st-res"></div>
+        <h3 class="adm-h">Por mes</h3><div id="lg-st-mes"></div>
+        <h3 class="adm-h">Dónde has limpiado</h3><div id="lg-st-lug"></div>
+        <h3 class="adm-h">Tus servicios</h3><div id="lg-st-ser"></div>
+        <p class="hint" id="lg-st-nota" style="margin-top:14px"></p>
+      </div>
       <p class="hint">Marca los días y horarios en que puedes ir a limpiar. Los cambios se guardan cuando aprietas «Guardar disponibilidad».</p>
       <div class="lg-semana">
         <button type="button" class="lg-nav" id="lg-prev" aria-label="Semana anterior">‹</button>
@@ -1695,7 +1703,7 @@ function lgVista() {
   if (LG.admin) { document.getElementById('lg-entrada').hidden = true; document.getElementById('lg-panel').hidden = true; lgAdminCargar(); return; }
   document.getElementById('lg-entrada').hidden = dentro;
   document.getElementById('lg-panel').hidden = !dentro;
-  if (dentro) { document.getElementById('lg-hola').textContent = 'Hola, ' + LG.nombre; lgPintar(); }
+  if (dentro) { document.getElementById('lg-hola').textContent = 'Hola, ' + LG.nombre; lgPintar(); lgSeccion(LG.sec || 'stats'); }
 }
 function loginMostrar() {
   if (LG.token && !LG.nombre) {
@@ -1956,10 +1964,42 @@ function devEntrar(k, c) {
   else if (k === 'lim') lgPost({ accion: 'login', usuario: c.lim[0], clave: c.lim[1] }).then(function (j) { LG.rol = 'l'; if (j && j.ok) { lgGuardarToken(j.token); LG.nombre = j.nombre; LG.disp = j.disp || {}; LG.sucio = false; LG.sem = 0; } lgVista(); });
   else lgPost({ accion: 'propLogin', correo: c.pro[0], clave: c.pro[1] }).then(function (j) { LG.rol = 'p'; if (j && j.ok) prGuardarToken(j.token); lgVista(); });
 }
+function lgSeccion(s) {
+  LG.sec = s;
+  document.getElementById('lg-s-stats').setAttribute('aria-pressed', String(s === 'stats')); document.getElementById('lg-s-disp').setAttribute('aria-pressed', String(s !== 'stats'));
+  [].forEach.call(document.getElementById('lg-panel').children, function (c) {
+    if (c.classList.contains('lg-top') || c.id === 'lg-tabs-sec') return;
+    var ocultar = c.id === 'lg-stats-box' ? s !== 'stats' : s === 'stats';
+    c.style.display = ocultar ? 'none' : '';
+  });
+  if (s === 'stats') lgStatsCargar();
+}
+function lgFilasSt(C, arr, vacio, fn) {
+  C.textContent = '';
+  if (!arr.length) { C.appendChild(admEl('p', vacio, 'hint')); return; }
+  arr.forEach(function (x) { var row = admEl('div', null, 'adm-row'), t = fn(x); row.appendChild(t[0]); row.appendChild(t[1]); C.appendChild(row); });
+}
+function lgStatsCargar() {
+  lgPost({ accion: 'miStats', token: LG.token }).then(function (j) {
+    if (j && j.error === 'sesion') { lgGuardarToken(null); LG.nombre = ''; lgVista(); return; }
+    if (!j || !j.ok) { document.getElementById('lg-st-nota').textContent = 'No se pudieron cargar tus estadísticas. Reintenta en un momento.'; return; }
+    var r = j.resumen, g = document.getElementById('lg-st-res'); g.textContent = '';
+    [['Limpiezas realizadas', r.hechas], ['Próximas limpiezas', r.proximas], ['Horas limpiadas', r.horas], ['Dinero de lo realizado', admPesos(r.montoHecho)], ['Dinero de lo próximo', admPesos(r.montoProx)]].forEach(function (x) { var c = admEl('div', null, 'adm-s'); c.appendChild(admEl('b', String(x[1]))); c.appendChild(admEl('span', x[0])); g.appendChild(c); });
+    lgFilasSt(document.getElementById('lg-st-mes'), j.meses, 'Aún no tienes limpiezas realizadas.', function (m) { return [admEl('span', m.m), admEl('span', m.n + (m.n === 1 ? ' limpieza · ' : ' limpiezas · ') + admPesos(m.monto))]; });
+    lgFilasSt(document.getElementById('lg-st-lug'), j.lugares, 'Cuando hagas limpiezas, aquí verás los lugares.', function (l) { return [admEl('span', l.lugar), admEl('span', l.n + (l.n === 1 ? ' vez · ' : ' veces · ') + admPesos(l.monto))]; });
+    lgFilasSt(document.getElementById('lg-st-ser'), j.servicios, 'Todavía no tienes servicios asignados.', function (s) { var izq = admEl('div'); izq.appendChild(admEl('strong', prFecha(s.fecha) + ' · ' + s.hora + (s.pasado ? '' : ' (próximo)'))); izq.appendChild(admEl('small', s.depto + (s.tipo ? ' · ' + s.tipo : ''))); return [izq, admEl('strong', admPesos(s.monto))]; });
+    document.getElementById('lg-st-nota').textContent = 'Los montos son el valor de los servicios que el administrador te asignó. Si algo no aparece, avísale para que te lo asigne.';
+  });
+}
+function lgSecInit() {
+  document.getElementById('lg-s-stats').addEventListener('click', function () { lgSeccion('stats'); });
+  document.getElementById('lg-s-disp').addEventListener('click', function () { lgSeccion('disp'); });
+}
 function lgInit() {
   lgAdminInit();
   prInit();
   devInit();
+  lgSecInit();
   document.getElementById('lg-t-entrar').addEventListener('click', function () { lgModo('entrar'); });
   document.getElementById('lg-t-crear').addEventListener('click', function () { lgModo('crear'); });
   document.getElementById('lg-form').addEventListener('submit', lgEntrar);
