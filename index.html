@@ -1790,9 +1790,10 @@ function lgPost(obj) {
   return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'red' }; });
 }
 /* Copia local de lo último que se vio en cada panel: se muestra al tiro y se actualiza por detrás. Se borra al cerrar sesión. */
-function cacheLeer(k, tok) { try { var c = JSON.parse(localStorage.getItem('limpia_c_' + k) || 'null'); return c && tok && c.t === String(tok).slice(-12) ? c.d : null; } catch (e) { return null; } }
-function cacheGuardar(k, tok, d) { try { if (tok) localStorage.setItem('limpia_c_' + k, JSON.stringify({ t: String(tok).slice(-12), d: d })); } catch (e) {} }
-function cacheBorrar(k) { try { localStorage.removeItem('limpia_c_' + k); } catch (e) {} }
+function cacheLeer(k, tok) { try { var c = JSON.parse(localStorage.getItem('limpia_c2_' + k) || 'null'); return c && tok && c.t === String(tok).slice(-12) ? c.d : null; } catch (e) { return null; } }
+function cacheGuardar(k, tok, d) { try { if (tok) localStorage.setItem('limpia_c2_' + k, JSON.stringify({ t: String(tok).slice(-12), d: d })); } catch (e) {} }
+function cacheBorrar(k) { try { localStorage.removeItem('limpia_c2_' + k); } catch (e) {} }
+try { ['l', 'a', 'p'].forEach(function (k) { localStorage.removeItem('limpia_c_' + k); }); } catch (e) {}
 /* Pide al navegador o al celular que guarde usuario y clave para autocompletar la próxima vez. */
 function lgGuardarCred(id, clave) { try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) navigator.credentials.store(new PasswordCredential({ id: id, password: clave })); } catch (e) {} }
 function lgMsg(id, txt, ok) { var el = document.getElementById(id); el.textContent = txt || ''; el.classList.toggle('ok', !!ok); }
@@ -1885,7 +1886,7 @@ function lgPintar() {
     var rs = LG.disp[k] || [], sv = (LG.servs || []).filter(function (x) { return x.fecha === k; });
     st += '<button type="button" class="cal-c' + (pas ? ' pasado' : '') + (k === clave(hoy) ? ' hoy' : '') + (k === selK ? ' sel' : '') + (rs.length ? ' tiene' : '') + (sv.length ? ' limp' : '') + '" data-sel="' + k + '" aria-pressed="' + (k === selK) + '" aria-label="' + DIAS[f.getDay()] + ' ' + f.getDate() + '"><small>' + DIAS[f.getDay()].slice(0, 3) + '</small><b>' + f.getDate() + '</b><span class="cal-d"><i class="d-disp"></i><i class="d-limp"></i></span></button>';
     h += '<div class="lg-dia' + (pas ? ' pasado' : '') + (k === selK ? ' sel' : '') + '" data-k="' + k + '"><div class="lg-dia-top"><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + '</b>' + (pas ? '' : '<button type="button" class="linkbtn" data-add="' + k + '">+ Agregar horario</button>') + '</div>';
-    sv.forEach(function (s) { h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong><small>Limpieza asignada' + (s.tipo ? ' · ' + lgEsc(s.tipo) : '') + '</small><a class="lg-mapa" href="' + lgMapaUrl(s.depto) + '" target="_blank" rel="noopener">Ver en Google Maps</a></div><b>' + admPesos(s.monto) + '</b></div>'; });
+    sv.forEach(function (s) { h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong><small>Limpieza asignada' + (s.tipo ? ' · ' + lgEsc(s.tipo) : '') + '</small><a class="lg-mapa" href="' + lgMapaUrl(s.depto) + '" target="_blank" rel="noopener">Ver en Google Maps</a></div><b style="text-align:right"><small style="display:block;font-weight:500">Ganas</small>' + admPesos(s.monto) + '</b></div>'; });
     if (!rs.length) h += '<p class="lg-vacio">' + (pas ? 'Día pasado.' : 'Sin disponibilidad este día.') + '</p>';
     rs.forEach(function (r, j) {
       h += '<div class="lg-rango"><select data-k="' + k + '" data-j="' + j + '" data-p="0" aria-label="Desde">' + lgOpc(r[0]) + '</select><span>a</span><select data-k="' + k + '" data-j="' + j + '" data-p="1" aria-label="Hasta">' + lgOpc(r[1]) + '</select><button type="button" class="x" data-del="' + k + '" data-j="' + j + '" aria-label="Quitar horario">✕</button></div>';
@@ -1997,10 +1998,10 @@ function lgAdminCargar(parcial) {
 }
 function admStatsPintar(j) {
   var r = j.reservas, c = j.cuentas, g = document.getElementById('adm-stats'); g.textContent = '';
-  [['Reservas totales', r.total], ['Realizadas', r.pasadas], ['Próximas', r.proximas], ['Próx. 7 días', r.prox7], ['Próx. 30 días', r.prox30], ['Horas de limpieza', r.horas], ['Ingresos totales', admPesos(r.ingresos)], ['Ingresos próximos', admPesos(r.ingresosProx)], ['Cuentas', c.total], ['Con disponibilidad', c.conDisp], ['Horas de equipo (14 días)', c.horasProx14]].forEach(function (x) { var s = admEl('div', null, 'adm-s'); s.appendChild(admEl('b', String(x[1]))); s.appendChild(admEl('span', x[0])); g.appendChild(s); });
+  [['Reservas totales', r.total], ['Realizadas', r.pasadas], ['Próximas', r.proximas], ['Próx. 7 días', r.prox7], ['Próx. 30 días', r.prox30], ['Horas de limpieza', r.horas], ['Ingresos totales', admPesos(r.ingresos)], ['Tu comisión total', admPesos(r.comision)], ['Ingresos próximos', admPesos(r.ingresosProx)], ['Tu comisión próxima', admPesos(r.comisionProx)], ['Cuentas', c.total], ['Con disponibilidad', c.conDisp], ['Horas de equipo (14 días)', c.horasProx14]].forEach(function (x) { var s = admEl('div', null, 'adm-s'); s.appendChild(admEl('b', String(x[1]))); s.appendChild(admEl('span', x[0])); g.appendChild(s); });
   var M = document.getElementById('adm-meses'); M.textContent = '';
   if (!j.meses.length) M.appendChild(admEl('p', 'Aún no hay reservas.', 'hint'));
-  j.meses.forEach(function (m) { var row = admEl('div', null, 'adm-row'); row.appendChild(admEl('span', m.m)); row.appendChild(admEl('span', m.n + ' reservas · ' + admPesos(m.monto))); M.appendChild(row); });
+  j.meses.forEach(function (m) { var row = admEl('div', null, 'adm-row'); row.appendChild(admEl('span', m.m)); row.appendChild(admEl('span', m.n + (m.n === 1 ? ' reserva · ' : ' reservas · ') + admPesos(m.monto) + ' · tu comisión ' + admPesos(m.comision))); M.appendChild(row); });
   var T = document.getElementById('adm-tipos'); T.textContent = '';
   if (!j.tipos.length) T.appendChild(admEl('p', 'Sin datos todavía.', 'hint'));
   j.tipos.forEach(function (t) { var row = admEl('div', null, 'adm-row'); row.appendChild(admEl('span', t.t)); row.appendChild(admEl('span', String(t.n))); T.appendChild(row); });
@@ -2362,7 +2363,7 @@ function admServ() {
   if (!j.ok || !j.servicios.length) { S.appendChild(admEl('p', j.ok ? 'No hay servicios recientes.' : 'No se pudieron cargar los servicios.', 'hint')); return; }
   var ops = ['Martín']; nombres.forEach(function (n) { if (ops.indexOf(n) < 0) ops.push(n); });
   j.servicios.forEach(function (s) {
-    var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha + ' · ' + admPesos(s.monto)));
+    var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision)));
     var sel = document.createElement('select'); sel.setAttribute('aria-label', 'Quién hizo el servicio');
     var lista = [''].concat(ops); if (s.limpiador && lista.indexOf(s.limpiador) < 0) lista.push(s.limpiador);
     lista.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n || 'Sin asignar'; sel.appendChild(o); });
@@ -2439,7 +2440,7 @@ function lgStatsCargar() {
 function lgStatsPintar(j) {
   LG.st = { resumen: j.resumen, servicios: j.servicios || [] }; LG.servs = LG.st.servicios;
   var r = j.resumen, g = document.getElementById('lg-st-res'); g.textContent = ''; document.getElementById('lg-st-nota').textContent = '';
-  [['Limpiezas realizadas', r.hechas], ['Próximas limpiezas', r.proximas], ['Dinero generado', admPesos(r.montoHecho)]].forEach(function (x) { var c = admEl('div', null, 'adm-s'); c.appendChild(admEl('b', String(x[1]))); c.appendChild(admEl('span', x[0])); g.appendChild(c); });
+  [['Limpiezas realizadas', r.hechas], ['Próximas limpiezas', r.proximas], ['Dinero ganado', admPesos(r.montoHecho)], ['Por ganar', admPesos(r.montoProx)]].forEach(function (x) { var c = admEl('div', null, 'adm-s'); c.appendChild(admEl('b', String(x[1]))); c.appendChild(admEl('span', x[0])); g.appendChild(c); });
   lgHistorial(document.getElementById('lg-st-ser'), LG.servs);
 }
 function lgSecInit() {
