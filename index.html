@@ -90,6 +90,11 @@ button, input, select { font: inherit; color: inherit; }
 .lg-limp small { color: var(--muted); }
 .hist-mes { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-bottom: 4px; font-size: 14px; border-bottom: 1px solid var(--line); }
 .hist-mes span { color: var(--muted); }
+.pr-estrellas { display: flex; gap: 0; justify-content: flex-end; }
+.pr-star { background: none; border: 0; padding: 4px 3px; font-size: 24px; line-height: 1; color: #c9ced6; cursor: pointer; touch-action: manipulation; transition: transform .12s ease, color .12s ease; }
+.pr-star.on { color: #f0b429; }
+.pr-star:active { transform: scale(1.2); }
+.pr-cal-et { display: block; text-align: right; font-size: 11px; color: var(--muted); }
 .pr-dia { display: none; }
 .pr-dia.sel { display: block; }
 .pr-dia-top { margin-top: 8px; }
@@ -2019,7 +2024,36 @@ document.getElementById('pr-cal-dias').addEventListener('click', function (e) {
   var b = e.target.closest ? e.target.closest('[data-sel]') : null; if (!b) return;
   PR.dsel = b.getAttribute('data-sel'); prCalPintar();
 });
-(function () { var base = prPintar; prPintar = function () { base.apply(this, arguments); prCalPintar(); }; })();
+function prHistorial() {
+  var L = document.getElementById('pr-lista'); L.textContent = '';
+  var hechos = (PR.serv || []).filter(function (x) { return x.pasado; });
+  L.appendChild(admEl('h3', 'Historial', 'adm-h'));
+  if (!hechos.length) { L.appendChild(admEl('p', 'Todavía no hay limpiezas realizadas. Cuando se complete una, aparecerá aquí y podrás calificarla.', 'hint')); return; }
+  hechos.forEach(function (x) {
+    var row = admEl('div', null, 'adm-row'), izq = admEl('div'), der = admEl('div');
+    izq.appendChild(admEl('strong', x.depto));
+    izq.appendChild(admEl('small', prFecha(x.fecha) + ' · ' + x.hora));
+    var es = admEl('div', null, 'pr-estrellas'); es.setAttribute('role', 'group'); es.setAttribute('aria-label', 'Calificación de 1 a 5 estrellas');
+    for (var n = 1; n <= 5; n++) {
+      var b = admEl('button', n <= (x.cal || 0) ? '\u2605' : '\u2606', 'pr-star' + (n <= (x.cal || 0) ? ' on' : ''));
+      b.type = 'button'; b.setAttribute('data-id', x.id); b.setAttribute('data-n', String(n)); b.setAttribute('aria-label', n + (n === 1 ? ' estrella' : ' estrellas'));
+      es.appendChild(b);
+    }
+    der.appendChild(es); der.appendChild(admEl('span', x.cal ? 'Tu calificación' : 'Calificar (opcional)', 'pr-cal-et'));
+    row.appendChild(izq); row.appendChild(der); L.appendChild(row);
+  });
+}
+document.getElementById('pr-lista').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('.pr-star') : null; if (!b) return;
+  var id = b.getAttribute('data-id'), n = Number(b.getAttribute('data-n')), x = (PR.serv || []).filter(function (s) { return s.id === id; })[0]; if (!x) return;
+  var antes = x.cal || 0, nuevo = antes === n ? 0 : n;
+  x.cal = nuevo; prHistorial();
+  lgPost({ accion: 'propCalificar', token: PR.token, id: id, estrellas: nuevo }).then(function (j) {
+    if (!(j && j.ok)) { x.cal = antes; prHistorial(); lgMsg('pr-msg2', 'No se pudo guardar la calificación. Intenta de nuevo.', false); }
+    else { lgMsg('pr-msg2', '', true); }
+  });
+});
+(function () { var base = prPintar; prPintar = function () { base.apply(this, arguments); prHistorial(); prCalPintar(); }; })();
 function cotAutorrellenar() {
   if (typeof PR === 'undefined' || !PR.nombre) return;
   var n = document.getElementById('in-nom'), t = document.getElementById('in-tel'), m = document.getElementById('in-mail');
