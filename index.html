@@ -108,6 +108,7 @@ button, input, select { font: inherit; color: inherit; }
 .sel-it.on { color: var(--accent-text); font-weight: 700; }
 .sel-it.on::after { content: '\2713'; float: right; margin-left: 14px; }
 @media (prefers-reduced-motion: reduce) { .sel-pop { animation: none; } }
+.lg-mapa { align-self: flex-start; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 .cal-c.hoy { border-color: var(--line); }
 .cal-c.pasado { opacity: .45; }
 .cal-c:hover { background: var(--accent-soft); transform: translateY(-2px); }
@@ -1834,7 +1835,7 @@ function lgPintar() {
     var rs = LG.disp[k] || [], sv = (LG.servs || []).filter(function (x) { return x.fecha === k; });
     st += '<button type="button" class="cal-c' + (pas ? ' pasado' : '') + (k === clave(hoy) ? ' hoy' : '') + (k === selK ? ' sel' : '') + (rs.length ? ' tiene' : '') + (sv.length ? ' limp' : '') + '" data-sel="' + k + '" aria-pressed="' + (k === selK) + '" aria-label="' + DIAS[f.getDay()] + ' ' + f.getDate() + '"><small>' + DIAS[f.getDay()].slice(0, 3) + '</small><b>' + f.getDate() + '</b><span class="cal-d"><i class="d-disp"></i><i class="d-limp"></i></span></button>';
     h += '<div class="lg-dia' + (pas ? ' pasado' : '') + (k === selK ? ' sel' : '') + '" data-k="' + k + '"><div class="lg-dia-top"><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + '</b>' + (pas ? '' : '<button type="button" class="linkbtn" data-add="' + k + '">+ Agregar horario</button>') + '</div>';
-    sv.forEach(function (s) { h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong><small>Limpieza asignada' + (s.tipo ? ' · ' + lgEsc(s.tipo) : '') + '</small></div><b>' + admPesos(s.monto) + '</b></div>'; });
+    sv.forEach(function (s) { h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong><small>Limpieza asignada' + (s.tipo ? ' · ' + lgEsc(s.tipo) : '') + '</small><a class="lg-mapa" href="' + lgMapaUrl(s.depto) + '" target="_blank" rel="noopener">Ver en Google Maps</a></div><b>' + admPesos(s.monto) + '</b></div>'; });
     if (!rs.length) h += '<p class="lg-vacio">' + (pas ? 'Día pasado.' : 'Sin disponibilidad este día.') + '</p>';
     rs.forEach(function (r, j) {
       h += '<div class="lg-rango"><select data-k="' + k + '" data-j="' + j + '" data-p="0" aria-label="Desde">' + lgOpc(r[0]) + '</select><span>a</span><select data-k="' + k + '" data-j="' + j + '" data-p="1" aria-label="Hasta">' + lgOpc(r[1]) + '</select><button type="button" class="x" data-del="' + k + '" data-j="' + j + '" aria-label="Quitar horario">✕</button></div>';
@@ -2124,6 +2125,10 @@ ADM_SECS.forEach(function (n) { document.getElementById('adm-s-' + n).addEventLi
   window.addEventListener('scroll', function (e) { if (pop && e.target !== pop) cerrar(); }, true);
   window.addEventListener('resize', cerrar);
 })();
+function lgMapaUrl(depto) {
+  var dir = String(depto || '').split(/,\s*(?:torre|depto|dpto|departamento|casa|block|piso)\b/i)[0];
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(dir + ', Región de Coquimbo, Chile');
+}
 function cotAutorrellenar() {
   if (typeof PR === 'undefined' || !PR.nombre) return;
   var n = document.getElementById('in-nom'), t = document.getElementById('in-tel'), m = document.getElementById('in-mail');
