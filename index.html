@@ -654,6 +654,15 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
     </div>
     <div class="card lg-card" id="pr-panel" hidden style="max-width:640px">
       <div class="lg-top"><h2 id="pr-hola">Hola</h2><button type="button" class="linkbtn" id="pr-salir">Cerrar sesión</button></div>
+      <h3 class="adm-h">Mis propiedades</h3>
+      <div id="pr-props"></div>
+      <form id="pr-prop-form" class="lg-form pr-prop-form">
+        <div class="field"><label for="pr-prop-dir">Dirección</label><input class="input" id="pr-prop-dir" type="text" maxlength="100" autocomplete="off" placeholder="Calle y número, comuna" required></div>
+        <div class="field"><label for="pr-prop-dep">Número de depto</label><input class="input" id="pr-prop-dep" type="text" maxlength="20" autocomplete="off" placeholder="Ej: 1204" required></div>
+        <button type="submit" class="btn" id="pr-prop-go">Agregar propiedad</button>
+      </form>
+      <p class="lg-msg" id="pr-prop-msg" role="status"></p>
+      <h3 class="adm-h">Servicios</h3>
       <p class="hint">Estos son los servicios de LimpIA asociados a tu teléfono.</p>
       <div class="adm-grid" id="pr-resumen"></div>
       <div id="pr-lista"></div>
@@ -1929,7 +1938,7 @@ function prModo(m) {
 function prVista() {
   var dentro = !!PR.token && !!PR.nombre;
   document.getElementById('pr-card').hidden = dentro; document.getElementById('pr-panel').hidden = !dentro;
-  if (dentro) { document.getElementById('pr-hola').textContent = 'Hola, ' + PR.nombre; prPintar(); }
+  if (dentro) { document.getElementById('pr-hola').textContent = 'Hola, ' + PR.nombre; prPintar(); prPropsPintar(); if (PR.token && PR.propsTok !== PR.token) { PR.propsTok = PR.token; PR.props = []; prPropsCargar(); } }
   else if (PR.token && !PR.cargando) prCargar();
 }
 function prCargar() {
@@ -1941,6 +1950,41 @@ function prCargar() {
     prVista();
   });
 }
+function prPropsCargar() {
+  lgPost({ accion: 'propPropiedades', token: PR.token }).then(function (j) { if (j && j.ok) { PR.props = j.propiedades || []; prPropsPintar(); } });
+}
+function prPropsPintar() {
+  var C = document.getElementById('pr-props'); if (!C) return; C.textContent = '';
+  var L = PR.props || [];
+  if (!L.length) { C.appendChild(admEl('p', 'Aún no has inscrito propiedades.', 'hint')); return; }
+  L.forEach(function (p) {
+    var row = admEl('div', null, 'adm-row'), izq = admEl('div'), b = admEl('button', 'Quitar', 'linkbtn');
+    izq.appendChild(admEl('strong', p.dir)); izq.appendChild(admEl('small', 'Depto ' + p.depto));
+    b.type = 'button'; b.setAttribute('data-pq', p.id); b.setAttribute('aria-label', 'Quitar ' + p.dir + ' depto ' + p.depto);
+    row.appendChild(izq); row.appendChild(b); C.appendChild(row);
+  });
+}
+(function () {
+  var f = document.getElementById('pr-prop-form'), C = document.getElementById('pr-props'); if (!f || !C) return;
+  var ERR = { datos: 'Escribe la dirección y el número de depto.', limite: 'Llegaste al máximo de 15 propiedades.', repetida: 'Esa propiedad ya está inscrita.' };
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var dir = document.getElementById('pr-prop-dir'), dep = document.getElementById('pr-prop-dep'), btn = document.getElementById('pr-prop-go');
+    btn.disabled = true; lgMsg('pr-prop-msg', 'Guardando…', true);
+    lgPost({ accion: 'propAgregar', token: PR.token, direccion: dir.value.trim(), depto: dep.value.trim() }).then(function (j) {
+      btn.disabled = false;
+      if (j && j.ok) { PR.props = j.propiedades || []; dir.value = ''; dep.value = ''; lgMsg('pr-prop-msg', 'Propiedad agregada.', true); prPropsPintar(); }
+      else if (j && j.error === 'sesion') { prGuardarToken(null); PR.nombre = ''; prVista(); }
+      else lgMsg('pr-prop-msg', ERR[j && j.error] || 'No se pudo guardar. Reintenta en un momento.', false);
+    });
+  });
+  C.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pq]'); if (!b) return;
+    if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = '¿Seguro? Quitar'; setTimeout(function () { b.removeAttribute('data-sure'); b.textContent = 'Quitar'; }, 3500); return; }
+    b.disabled = true;
+    lgPost({ accion: 'propQuitar', token: PR.token, id: b.getAttribute('data-pq') }).then(function (j) { if (j && j.ok) { PR.props = j.propiedades || []; lgMsg('pr-prop-msg', 'Propiedad quitada.', true); prPropsPintar(); } else { b.disabled = false; lgMsg('pr-prop-msg', 'No se pudo quitar. Reintenta.', false); } });
+  });
+})();
 function prFecha(f) { var p = String(f).split('-'); return p[2] + '-' + p[1] + '-' + p[0]; }
 function prPintar() {
   var s = PR.serv || [], hechos = s.filter(function (x) { return x.pasado; }), total = hechos.reduce(function (a, x) { return a + x.monto; }, 0);
