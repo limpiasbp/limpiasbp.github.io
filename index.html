@@ -71,6 +71,14 @@ button, input, select { font: inherit; color: inherit; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); color: var(--muted); text-decoration: none; margin-left: auto; transition: color .15s ease, background-color .15s ease, border-color .15s ease, transform .15s ease; }
 .menu-btn:hover { color: var(--ink); border-color: var(--accent); transform: translateY(-1px); }
+#lg-tabs-sec { position: relative; display: flex; gap: 4px; margin: 4px 0 18px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+#lg-tabs-sec .seg-b { background: none; border: 0; border-radius: 0; box-shadow: none; transform: none; padding: 12px 18px; color: var(--muted); font-weight: 600; transition: color .2s ease; }
+#lg-tabs-sec .seg-b:hover { background: none; box-shadow: none; transform: none; color: var(--ink); }
+#lg-tabs-sec .seg-b[aria-pressed="true"] { background: none; color: var(--ink); border: 0; box-shadow: none; }
+#lg-tabs-sec::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--iw, 0px); transform: translateX(var(--ix, 0px)); background: var(--accent); border-radius: 3px 3px 0 0; transition: transform .35s cubic-bezier(.4,0,.2,1), width .35s cubic-bezier(.4,0,.2,1); }
+@keyframes lgIn { from { opacity: 0; transform: translateX(var(--lg-dx, 18px)); } to { opacity: 1; transform: none; } }
+#lg-panel .lg-in { animation: lgIn .35s cubic-bezier(.4,0,.2,1); }
+@media (prefers-reduced-motion: reduce) { #lg-tabs-sec::after { transition: none; } #lg-panel .lg-in { animation: none; } }
 .menu-btn .ic-x { display: none; }
 .en-login .menu-btn .ic-x { display: block; }
 .en-login .menu-btn .ic-bars { display: none; }
@@ -668,7 +676,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 
     <div class="card lg-card" id="lg-panel" hidden style="max-width:640px">
       <div class="lg-top"><h2 id="lg-hola">Hola</h2><button type="button" class="linkbtn" id="lg-salir">Cerrar sesión</button></div>
-      <div class="lg-tabs" id="lg-tabs-sec" role="group" aria-label="Sección"><button type="button" class="seg-b" id="lg-s-stats" aria-pressed="true">Estadísticas</button><button type="button" class="seg-b" id="lg-s-disp" aria-pressed="false">Disponibilidad</button></div>
+      <div class="lg-tabs" id="lg-tabs-sec" role="group" aria-label="Sección"><button type="button" class="seg-b" id="lg-s-stats" aria-pressed="true">Panel</button><button type="button" class="seg-b" id="lg-s-disp" aria-pressed="false">Disponibilidad</button></div>
       <div id="lg-stats-box">
         <div class="adm-grid" id="lg-st-res"></div>
         <h3 class="adm-h">Por mes</h3><div id="lg-st-mes"></div>
@@ -1981,14 +1989,23 @@ function devEntrar(k, c) {
 }
 function lgSeccion(s) {
   LG.sec = s;
+  document.getElementById('lg-panel').style.setProperty('--lg-dx', s === 'stats' ? '-22px' : '22px');
   document.getElementById('lg-s-stats').setAttribute('aria-pressed', String(s === 'stats')); document.getElementById('lg-s-disp').setAttribute('aria-pressed', String(s !== 'stats'));
   [].forEach.call(document.getElementById('lg-panel').children, function (c) {
     if (c.classList.contains('lg-top') || c.id === 'lg-tabs-sec') return;
     var ocultar = c.id === 'lg-stats-box' ? s !== 'stats' : s === 'stats';
     c.style.display = ocultar ? 'none' : '';
+    if (!ocultar) { c.classList.remove('lg-in'); void c.offsetWidth; c.classList.add('lg-in'); }
   });
+  lgInd();
   if (s === 'stats') lgStatsCargar();
 }
+function lgInd() {
+  var t = document.getElementById('lg-tabs-sec'); if (!t) return;
+  var b = t.querySelector('[aria-pressed="true"]'); if (!b || !b.offsetWidth) return;
+  t.style.setProperty('--ix', b.offsetLeft + 'px'); t.style.setProperty('--iw', b.offsetWidth + 'px');
+}
+(function () { var t = document.getElementById('lg-tabs-sec'); if (t && window.ResizeObserver) { new ResizeObserver(lgInd).observe(t); } window.addEventListener('resize', lgInd); })();
 function lgFilasSt(C, arr, vacio, fn) {
   C.textContent = '';
   if (!arr.length) { C.appendChild(admEl('p', vacio, 'hint')); return; }
