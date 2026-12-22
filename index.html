@@ -481,6 +481,16 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid rgba(0,0,0,.1); }
 .adm-row small { display: block; opacity: .75; }
 .adm-acc { display: flex; gap: 12px; align-items: center; }
+.adm-g { --g: var(--accent-text); --gs: var(--accent-soft); margin-top: 20px; border: 1px solid var(--line); border-left: 6px solid var(--g); border-radius: 14px; overflow: hidden; }
+.adm-g.pro { --g: var(--warn); --gs: var(--warn-soft); }
+.adm-g .adm-h { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 14px; background: var(--gs); color: var(--g); }
+.adm-g .adm-h svg { width: 22px; height: 22px; flex: none; }
+.adm-n { margin-left: auto; min-width: 26px; padding: 2px 8px; border-radius: 99px; background: var(--g); color: #fff; font: 600 13px/1.5 var(--font-body); text-align: center; }
+.adm-n:empty { display: none; }
+.adm-g > div { padding: 0 14px; }
+.adm-g .adm-row:first-child { border-top: 0; }
+.adm-tag { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 600; vertical-align: middle; }
+.adm-tag.pro { background: var(--warn-soft); color: var(--warn); }
 /* Efectos sutiles en los botones de Iniciar sesión */
 #view-login button, #view-login select { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease; }
 #view-login button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,.12); }
@@ -718,8 +728,8 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
         <button type="submit" class="btn" id="adm-c-go">Crear cuenta</button>
       </form>
       <h3 class="adm-h">Perfiles pendientes <span id="adm-npend"></span></h3><div id="adm-pend"></div>
-      <h3 class="adm-h">Limpiadores aprobados</h3><div id="adm-cuentas"></div>
-      <h3 class="adm-h">Propietarios aprobados</h3><div id="adm-props"></div>
+      <section class="adm-g"><h3 class="adm-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 3l-7 8"/><path d="M9.5 9.5l5 4.5"/><path d="M9.5 9.5C7 11 5 14 4 19l7 2c2-2 3.3-4.5 3.5-7"/><path d="M8 20l1.5-3.5"/></svg>Limpiadores aprobados<span class="adm-n" id="adm-nlim"></span></h3><div id="adm-cuentas"></div></section>
+      <section class="adm-g pro"><h3 class="adm-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Propietarios aprobados<span class="adm-n" id="adm-npro"></span></h3><div id="adm-props"></div></section>
       </div>
       <div id="adm-sec-his" hidden>
       <h3 class="adm-h">Servicios y quién los hizo</h3><div id="adm-serv"></div>
@@ -1950,8 +1960,9 @@ function admFilas(C, arr, vacio, pend) {
   if (!arr.length) C.appendChild(admEl('p', vacio, 'hint'));
   arr.forEach(function (a) {
     var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', a.nombre));
+    if (pend) izq.appendChild(admEl('span', a.tipo === 'propietario' ? 'Propietario' : 'Limpiador', 'adm-tag' + (a.tipo === 'propietario' ? ' pro' : '')));
     var det = a.tipo === 'propietario' ? (a.correo + ' · tel. ' + a.tel) : ((a.correo || 'sin correo') + (a.tel ? ' · tel. ' + a.tel : '') + (a.rut ? ' · RUT ' + a.rut : '') + (pend ? '' : ' · ' + a.dias + ' días y ' + a.horas + ' h de disponibilidad'));
-    izq.appendChild(admEl('small', (pend ? (a.tipo === 'propietario' ? 'Propietario · ' : 'Limpiador · ') : '') + det + (a.creada ? ' · creada ' + a.creada : '')));
+    izq.appendChild(admEl('small', det + (a.creada ? ' · creada ' + a.creada : '')));
     var acc = admEl('span', null, 'adm-acc');
     if (pend) {
       var ap = admEl('button', 'Aprobar', 'linkbtn'); ap.type = 'button';
@@ -2000,6 +2011,7 @@ function admCuentas() {
   if (!j.ok) { L.appendChild(admEl('p', 'No se pudieron cargar las cuentas.', 'hint')); return; }
   var pend = j.cuentas.filter(function (a) { return a.estado === 'pendiente'; }), apr = j.cuentas.filter(function (a) { return a.tipo !== 'propietario' && a.estado !== 'pendiente'; }), pro = j.cuentas.filter(function (a) { return a.tipo === 'propietario' && a.estado !== 'pendiente'; });
   document.getElementById('adm-npend').textContent = pend.length ? '(' + pend.length + ')' : '';
+  document.getElementById('adm-nlim').textContent = apr.length; document.getElementById('adm-npro').textContent = pro.length;
   admFilas(P, pend, 'No hay perfiles pendientes.', true); admFilas(L, apr, 'No hay limpiadores aprobados.', false); admFilas(O, pro, 'No hay propietarios aprobados.', false);
 }
 function lgAdminInit() {
