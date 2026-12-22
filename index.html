@@ -110,6 +110,13 @@ button, input, select { font: inherit; color: inherit; }
 .sel-it.on { color: var(--accent-text); font-weight: 700; }
 .sel-it.on::after { content: '\2713'; float: right; margin-left: 14px; }
 @media (prefers-reduced-motion: reduce) { .sel-pop { animation: none; } }
+.ld { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: #fff; color: var(--ink); }
+.ld::backdrop { background: rgba(20, 50, 42, .45); }
+.ld h2 { margin: 0; font-size: 21px; }
+.ld .bco { gap: 10px 16px; font-size: 15px; }
+.ld-gana { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); }
+.ld-gana b { font-size: 24px; }
+.ld .btn { display: flex; align-items: center; justify-content: center; box-sizing: border-box; text-decoration: none; }
 .lg-mapa { align-self: flex-start; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 .cal-c.hoy { border-color: var(--line); }
 .cal-c.pasado { opacity: .45; }
@@ -1026,6 +1033,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
   <button type="button" id="ver-detalle">Ver detalle</button>
 </div>
 
+<dialog class="ld" id="ld" aria-labelledby="ld-tit"><div class="lg-top"><h2 id="ld-tit">Detalle de la limpieza</h2><button type="button" class="linkbtn" id="ld-x">Cerrar</button></div><div id="ld-cuerpo"></div></dialog>
 <script>
 /* Precios editables. Todo en pesos chilenos. */
 var CONFIG = {
@@ -1902,7 +1910,7 @@ function loginMostrar() {
     var c = cacheLeer('l', LG.token);
     if (c && c.nombre) {
       LG.nombre = c.nombre; LG.disp = c.disp || {}; LG.sucio = false; LG.dispVieja = true; LG.dispBase = lgDispTxt(c.disp);
-      if (c.st) lgStatsPintar(c.st);
+      if (c.st) { lgStatsPintar(c.st); lgDetallePush(false); }
     }
   }
   lgVista();
@@ -1951,7 +1959,7 @@ function lgPintar() {
     var rs = LG.disp[k] || [], sv = (LG.servs || []).filter(function (x) { return x.fecha === k; });
     st += '<button type="button" class="cal-c' + (pas ? ' pasado' : '') + (k === clave(hoy) ? ' hoy' : '') + (k === selK ? ' sel' : '') + (rs.length ? ' tiene' : '') + (sv.length ? ' limp' : '') + '" data-sel="' + k + '" aria-pressed="' + (k === selK) + '" aria-label="' + DIAS[f.getDay()] + ' ' + f.getDate() + '"><small>' + DIAS[f.getDay()].slice(0, 3) + '</small><b>' + f.getDate() + '</b><span class="cal-d"><i class="d-disp"></i><i class="d-limp"></i></span></button>';
     h += '<div class="lg-dia' + (pas ? ' pasado' : '') + (k === selK ? ' sel' : '') + '" data-k="' + k + '"><div class="lg-dia-top"><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + '</b>' + (pas ? '' : '<button type="button" class="linkbtn" data-add="' + k + '">+ Agregar horario</button>') + '</div>';
-    sv.forEach(function (s) { h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong><small>Limpieza asignada' + (s.tipo ? ' · ' + lgEsc(s.tipo) : '') + '</small><a class="lg-mapa" href="' + lgMapaUrl(s.depto) + '" target="_blank" rel="noopener">Ver en Google Maps</a></div><b style="text-align:right"><small style="display:block;font-weight:500">Ganas</small>' + admPesos(s.monto) + '</b></div>'; });
+    sv.forEach(function (s) { h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong><small>Limpieza asignada' + (s.tipo ? ' · ' + lgEsc(s.tipo) : '') + '</small>' + (s.id ? '<button type="button" class="linkbtn" style="align-self:flex-start;font-size:14px;padding:6px 0 0" data-det="' + lgEsc(s.id) + '">Ver detalles</button>' : '') + '<a class="lg-mapa" href="' + lgMapaUrl(s.depto) + '" target="_blank" rel="noopener">Ver en Google Maps</a></div><b style="text-align:right"><small style="display:block;font-weight:500">Ganas</small>' + admPesos(s.monto) + '</b></div>'; });
     if (!rs.length) h += '<p class="lg-vacio">' + (pas ? 'Día pasado.' : 'Sin disponibilidad este día.') + '</p>';
     rs.forEach(function (r, j) {
       h += '<div class="lg-rango"><select data-k="' + k + '" data-j="' + j + '" data-p="0" aria-label="Desde">' + lgOpc(r[0]) + '</select><span>a</span><select data-k="' + k + '" data-j="' + j + '" data-p="1" aria-label="Hasta">' + lgOpc(r[1]) + '</select><button type="button" class="x" data-del="' + k + '" data-j="' + j + '" aria-label="Quitar horario">✕</button></div>';
@@ -2315,8 +2323,8 @@ function lgMapaUrl(depto) {
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(dir + ', Región de Coquimbo, Chile');
 }
 /* Notificaciones push (OneSignal) para limpiadores */
-var PUSH_F = null;
-try { var _qs = new URLSearchParams(location.search); if (/^\d{4}-\d{2}-\d{2}$/.test(_qs.get('f') || '') && _qs.get('limp')) PUSH_F = _qs.get('f'); } catch (e) {}
+var PUSH_F = null, PUSH_L = null;
+try { var _qs = new URLSearchParams(location.search); if (/^\d{4}-\d{2}-\d{2}$/.test(_qs.get('f') || '') && _qs.get('limp')) { PUSH_F = _qs.get('f'); PUSH_L = _qs.get('limp'); } } catch (e) {}
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 (function () { var s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s); })();
 OneSignalDeferred.push(function (OS) { OS.init({ appId: 'c5260e46-9101-499a-a117-b26bdf46777f', serviceWorkerPath: 'OneSignalSDKWorker.js', notifyButton: { enable: false } }); });
@@ -2610,7 +2618,7 @@ function lgHistorial(C, arr) {
     var p = m.split('-'), tit = MESES[Number(p[1]) - 1] + ' ' + p[0];
     var cab = admEl('div', null, 'hist-mes'); cab.appendChild(admEl('strong', tit.charAt(0).toUpperCase() + tit.slice(1))); cab.appendChild(admEl('span', L.length + (L.length === 1 ? ' limpieza · ' : ' limpiezas · ') + admPesos(tot)));
     C.appendChild(cab);
-    L.forEach(function (s) { var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', prFecha(s.fecha) + ' · ' + s.hora + (s.pasado ? '' : ' (próximo)'))); izq.appendChild(admEl('small', s.depto + (s.tipo ? ' · ' + s.tipo : ''))); row.appendChild(izq); row.appendChild(admEl('strong', admPesos(s.monto))); C.appendChild(row); });
+    L.forEach(function (s) { var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', prFecha(s.fecha) + ' · ' + s.hora + (s.pasado ? '' : ' (próximo)'))); izq.appendChild(admEl('small', s.depto + (s.tipo ? ' · ' + s.tipo : ''))); if (s.id) { var vd = admEl('button', 'Ver detalles', 'linkbtn'); vd.type = 'button'; vd.addEventListener('click', function () { lgDetalle(s); }); izq.appendChild(vd); } row.appendChild(izq); row.appendChild(admEl('strong', admPesos(s.monto))); C.appendChild(row); });
   });
 }
 function lgInd() {
@@ -2619,6 +2627,31 @@ function lgInd() {
     t.style.setProperty('--ix', b.offsetLeft + 'px'); t.style.setProperty('--iw', b.offsetWidth + 'px');
   });
 }
+/* Detalle de una limpieza para el limpiador: se abre desde la notificación, el calendario o el historial. Nunca incluye el contacto del propietario: el servidor no lo envía. */
+function lgDetalle(s) {
+  var D = document.getElementById('ld'), f = deClave(s.fecha), C = document.getElementById('ld-cuerpo'), dl = admEl('dl', null, 'bco');
+  C.textContent = '';
+  [['Fecha', DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]], ['Horario', s.hora + (s.fin ? ' a ' + s.fin : '')], ['Dirección', s.depto], ['Tipo de depto', s.tipo], ['Extras', s.extras || 'Sin extras']].forEach(function (x) { if (x[1]) { dl.appendChild(admEl('dt', x[0])); dl.appendChild(admEl('dd', x[1])); } });
+  var g = admEl('div', null, 'ld-gana'); g.appendChild(admEl('span', s.pasado ? 'Ganaste' : 'Vas a ganar')); g.appendChild(admEl('b', admPesos(s.monto)));
+  var m = admEl('a', 'Abrir en Google Maps', 'btn'); m.href = lgMapaUrl(s.depto); m.target = '_blank'; m.rel = 'noopener';
+  C.appendChild(g); C.appendChild(dl); C.appendChild(m);
+  if (!D.open) D.showModal();
+}
+/* La notificación trae el id de la limpieza. Con la copia local solo se abre si está; el aviso de que ya no está espera los datos nuevos. */
+function lgDetallePush(fresco) {
+  if (!PUSH_L || !LG.token || LG.admin) return;
+  var s = LG.servs.filter(function (x) { return x.id === PUSH_L; })[0];
+  if (s) { PUSH_L = null; lgDetalle(s); }
+  else if (fresco) { PUSH_L = null; document.getElementById('lg-st-nota').textContent = 'La limpieza de la notificación ya no está asignada a ti.'; lgSeccion('stats'); }
+}
+(function () {
+  var D = document.getElementById('ld');
+  document.getElementById('ld-x').addEventListener('click', function () { D.close(); });
+  D.addEventListener('click', function (e) { if (e.target === D) D.close(); });
+  D.addEventListener('close', function () { if (/[?&]limp=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); });
+  window.addEventListener('hashchange', function () { if (D.open) D.close(); });
+  document.getElementById('lg-dias').addEventListener('click', function (e) { var id = e.target.getAttribute('data-det'), s = id && LG.servs.filter(function (x) { return x.id === id; })[0]; if (s) lgDetalle(s); });
+})();
 document.getElementById('lg-dias').addEventListener('click', function (e) { var b = e.target.closest('[data-sel]'); if (!b) return; LG.dsel = b.getAttribute('data-sel'); lgPintar(); });
 (function () { if (window.ResizeObserver) { [].forEach.call(document.querySelectorAll('.tabs-sec'), function (t) { new ResizeObserver(lgInd).observe(t); }); } window.addEventListener('resize', lgInd); })();
 function lgFilasSt(C, arr, vacio, fn) {
@@ -2636,6 +2669,7 @@ function lgStatsCargar() {
     if (!j || !j.ok) { document.getElementById('lg-st-nota').textContent = LG.st ? 'No pudimos actualizar. Estás viendo los últimos datos guardados.' : 'No se pudieron cargar tus estadísticas. Reintenta en un momento.'; return; }
     LG.stTs = Date.now(); lgStatsPintar(j); if (!LG.dispVieja) lgCache();
     if (LG.nombre) lgPintar();
+    lgDetallePush(true);
   });
 }
 function lgStatsPintar(j) {
