@@ -401,6 +401,35 @@ body { overflow-x: hidden; }
 .bar button { background: var(--accent); color: var(--accent-ink); border: 0; cursor: pointer; font-weight: 600; padding: 12px 16px; border-radius: 12px; white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) { .meter-fill { transition: none; } }
+
+/* Iniciar sesión (limpiadores) */
+#view-login { animation: vista-der .4s cubic-bezier(.22, .8, .3, 1) both; }
+body[data-dir="izq"] #view-login { animation-name: vista-izq; }
+@media (prefers-reduced-motion: reduce) { #view-login { animation: none; } }
+.lg-card { max-width: 520px; margin: 22px auto 0; }
+.lg-card h2 { font-size: 24px; }
+.lg-tabs { display: flex; gap: 8px; margin: 14px 0 4px; }
+.lg-form { display: grid; gap: 12px; margin-top: 12px; }
+.lg-msg { margin-top: 10px; font-size: 14px; font-weight: 600; color: #b3261e; }
+.lg-msg.ok { color: var(--accent-text); }
+.lg-msg:empty { display: none; }
+.lg-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lg-top h2 { margin: 0; }
+.lg-semana { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 6px; }
+.lg-semana strong { font-size: 15px; text-align: center; }
+.lg-nav { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 18px; cursor: pointer; }
+.lg-nav:disabled { opacity: .4; cursor: not-allowed; }
+.lg-dia { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; background: var(--surface); }
+.lg-dia.pasado { opacity: .5; }
+.lg-dia-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lg-dia-top b { font-size: 15px; }
+.lg-dia-top .linkbtn { font-size: 14px; }
+.lg-rango { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.lg-rango select { min-height: 42px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.lg-rango .x { min-width: 42px; min-height: 42px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; font-size: 16px; }
+.lg-vacio { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.lg-rep { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; font-size: 14px; }
+.lg-rep select { min-height: 42px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 </style>
 </head>
 <body>
@@ -414,6 +443,7 @@ body { overflow-x: hidden; }
     <a href="#nosotros" id="tab-nosotros">Quiénes somos</a>
     <a href="#condiciones" id="tab-condiciones">Condiciones</a>
     <a href="#contacto" id="tab-contacto">Contacto</a>
+    <a href="#login" id="tab-login">Iniciar sesión</a>
   </nav>
 
   <div id="view-inicio">
@@ -542,6 +572,44 @@ body { overflow-x: hidden; }
         <a class="cta" href="https://wa.me/56944100640" target="_blank" rel="noopener">Escribir por WhatsApp</a>
         <a class="cta cta-sec" href="tel:+56944100640">Llamar</a>
       </div>
+    </div>
+  </div>
+
+  <div id="view-login" hidden>
+    <div class="card lg-card" id="lg-entrada">
+      <h2>Iniciar sesión</h2>
+      <p class="hint">Para el equipo de limpieza de LimpIA. Aquí marcas en qué horarios puedes limpiar, y esos horarios se le muestran a los clientes en el cotizador.</p>
+      <div class="lg-tabs" role="group" aria-label="Acceso">
+        <button type="button" class="seg-b" id="lg-t-entrar" aria-pressed="true">Entrar</button>
+        <button type="button" class="seg-b" id="lg-t-crear" aria-pressed="false">Crear cuenta</button>
+      </div>
+      <form class="lg-form" id="lg-form" autocomplete="on">
+        <div class="field"><label for="lg-user">Nombre</label><input class="input" id="lg-user" name="username" type="text" autocomplete="username" maxlength="30" required></div>
+        <div class="field"><label for="lg-pass">Clave</label><input class="input" id="lg-pass" name="password" type="password" autocomplete="current-password" maxlength="64" required><span class="sub" id="lg-pass-sub" hidden>Mínimo 6 caracteres.</span></div>
+        <div class="field" id="lg-cod-wrap" hidden><label for="lg-cod">Código de equipo</label><input class="input" id="lg-cod" name="codigo" type="text" autocomplete="off" maxlength="40"><span class="sub">Te lo da Martín.</span></div>
+        <button type="submit" class="btn" id="lg-go" style="margin-top:4px">Entrar</button>
+      </form>
+      <p class="lg-msg" id="lg-msg" role="status"></p>
+    </div>
+
+    <div class="card lg-card" id="lg-panel" hidden style="max-width:640px">
+      <div class="lg-top"><h2 id="lg-hola">Hola</h2><button type="button" class="linkbtn" id="lg-salir">Cerrar sesión</button></div>
+      <p class="hint">Marca los días y horarios en que puedes ir a limpiar. Los cambios se guardan cuando aprietas «Guardar disponibilidad».</p>
+      <div class="lg-semana">
+        <button type="button" class="lg-nav" id="lg-prev" aria-label="Semana anterior">‹</button>
+        <strong id="lg-sem-tit"></strong>
+        <button type="button" class="lg-nav" id="lg-next" aria-label="Semana siguiente">›</button>
+      </div>
+      <div id="lg-dias"></div>
+      <div class="lg-rep">
+        <span>Repetir esta semana en las próximas</span>
+        <select id="lg-rep-n" aria-label="Cantidad de semanas">
+          <option value="1">1 semana</option><option value="2">2 semanas</option><option value="3" selected>3 semanas</option><option value="4">4 semanas</option><option value="7">7 semanas</option>
+        </select>
+        <button type="button" class="linkbtn" id="lg-rep">Repetir</button>
+      </div>
+      <button type="button" class="btn" id="lg-guardar">Guardar disponibilidad</button>
+      <p class="lg-msg" id="lg-msg2" role="status"></p>
     </div>
   </div>
 
@@ -1154,6 +1222,7 @@ function hoy0() { var n = new Date(); return new Date(n.getFullYear(), n.getMont
 
 /* Disponibilidad real: viene del calendario de LimpIA (servicio web). */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzygnuvy6mNtv2gOvdq6-xVDxXArPTLZvlOGu13tJE-iqZYWr9_iKCh3jNg0_QDwiXQxg/exec';
+var DISP_ACTIVA = false, DISP_EQ = {};
 var OCUPADO = null, LUBRICAR = {}, DISP_ESTADO = 'cargando', DISP_TS = 0, DISP_CARGANDO = false;
 function reservasDe(k) { return (OCUPADO && OCUPADO[k]) || []; }
 function pintarDisp() {
@@ -1169,7 +1238,7 @@ function cargarDisp(silencioso) {
   if (!silencioso && !OCUPADO) { DISP_ESTADO = 'cargando'; pintarDisp(); }
   fetch(API_URL, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.ok) throw new Error('disp');
-    OCUPADO = j.ocupado || {}; LUBRICAR = j.lubricar || {}; DISP_ESTADO = 'ok'; DISP_TS = Date.now();
+    OCUPADO = j.ocupado || {}; LUBRICAR = j.lubricar || {}; DISP_ACTIVA = !!j.dispActiva; DISP_EQ = j.disp || {}; DISP_ESTADO = 'ok'; DISP_TS = Date.now();
   }).catch(function () { if (!OCUPADO) DISP_ESTADO = 'error'; }).then(function () { DISP_CARGANDO = false; pintarDisp(); actualizar(); });
 }
 document.addEventListener('click', function (e) { if (e.target.id === 'disp-retry') cargarDisp(); });
@@ -1180,6 +1249,8 @@ function esPreferente(k, t, blq) {
   var b = CONFIG.horario.buffer;
   return !(LUBRICAR[k] || []).some(function (o) { return t < o[1] + b && t + blq > o[0] - b; });
 }
+/* Con disponibilidad cargada por el equipo, un horario sin "preferente" solo se ofrece si algún limpiador lo cubre completo. */
+function equipoCubre(k, t, blq) { return (DISP_EQ[k] || []).some(function (r) { return r[0] <= t && t + blq <= r[1]; }); }
 function bloque(min) { var p = CONFIG.horario.paso; return Math.ceil(min / p) * p; }
 
 function horariosDia(k, min) {
@@ -1191,6 +1262,7 @@ function horariosDia(k, min) {
   for (var t = H.abre; t + blq <= H.cierra; t += H.paso) {
     if (new Date(base.getFullYear(), base.getMonth(), base.getDate(), 0, t) < lead) continue;
     var choca = ocup.some(function (o) { return t < o[1] && t + blq > o[0]; });
+    if (!choca && DISP_ACTIVA && !esPreferente(k, t, blq) && !equipoCubre(k, t, blq)) continue;
     if (!choca) res.push(t);
   }
   return res;
@@ -1501,23 +1573,144 @@ function construirInicio() {
 }
 
 function ruta() {
-  var r = location.hash === '#cotizar' ? 'cotizar' : location.hash === '#nosotros' ? 'nosotros' : location.hash === '#condiciones' ? 'condiciones' : location.hash === '#contacto' ? 'contacto' : 'inicio';
-  var orden = ['inicio', 'cotizar', 'nosotros', 'condiciones', 'contacto'];
+  var r = location.hash === '#cotizar' ? 'cotizar' : location.hash === '#nosotros' ? 'nosotros' : location.hash === '#condiciones' ? 'condiciones' : location.hash === '#contacto' ? 'contacto' : location.hash === '#login' ? 'login' : 'inicio';
+  var orden = ['inicio', 'cotizar', 'nosotros', 'condiciones', 'contacto', 'login'];
   document.body.setAttribute('data-dir', window._rutaPrev && orden.indexOf(r) < orden.indexOf(window._rutaPrev) ? 'izq' : 'der');
   window._rutaPrev = r;
   document.getElementById('view-inicio').hidden = r !== 'inicio';
   document.getElementById('view-nosotros').hidden = r !== 'nosotros';
   document.getElementById('view-condiciones').hidden = r !== 'condiciones';
   document.getElementById('view-contacto').hidden = r !== 'contacto';
+  document.getElementById('view-login').hidden = r !== 'login';
+  if (r === 'login') loginMostrar();
   document.getElementById('view-cotizar').hidden = r !== 'cotizar';
   document.getElementById('bar').hidden = r !== 'cotizar';
   document.getElementById('foot-nota').hidden = r !== 'cotizar';
-  ['inicio', 'cotizar', 'nosotros', 'condiciones', 'contacto'].forEach(function (n) {
+  ['inicio', 'cotizar', 'nosotros', 'condiciones', 'contacto', 'login'].forEach(function (n) {
     var a = document.getElementById('tab-' + n);
     if (n === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   window.scrollTo(0, 0);
 }
+
+
+/* ===== Iniciar sesión: disponibilidad de limpiadores ===== */
+var LG = { modo: 'entrar', token: null, nombre: '', disp: {}, sem: 0, sucio: false };
+try { LG.token = localStorage.getItem('limpia_tok') || null; } catch (e) {}
+var LG_ERR = { credenciales: 'Nombre o clave incorrectos.', intentos: 'Demasiados intentos. Espera unos minutos y vuelve a probar.', codigo: 'El código de equipo no es correcto.', existe: 'Ese nombre ya tiene cuenta. Entra con tu clave.', clave_corta: 'La clave debe tener al menos 6 caracteres.', datos: 'Revisa los datos.', limite: 'Hay muchas cuentas nuevas ahora. Avísale a Martín.', sesion: 'Tu sesión venció. Entra de nuevo.', red: 'No pudimos conectar. Revisa tu internet y reintenta.' };
+function lgPost(obj) {
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'red' }; });
+}
+function lgMsg(id, txt, ok) { var el = document.getElementById(id); el.textContent = txt || ''; el.classList.toggle('ok', !!ok); }
+function lgGuardarToken(t) { LG.token = t; try { if (t) localStorage.setItem('limpia_tok', t); else localStorage.removeItem('limpia_tok'); } catch (e) {} }
+function lgModo(m) {
+  LG.modo = m;
+  var crear = m === 'crear';
+  document.getElementById('lg-t-entrar').setAttribute('aria-pressed', String(!crear));
+  document.getElementById('lg-t-crear').setAttribute('aria-pressed', String(crear));
+  document.getElementById('lg-cod-wrap').hidden = !crear;
+  document.getElementById('lg-pass-sub').hidden = !crear;
+  document.getElementById('lg-pass').setAttribute('autocomplete', crear ? 'new-password' : 'current-password');
+  document.getElementById('lg-go').textContent = crear ? 'Crear cuenta' : 'Entrar';
+  lgMsg('lg-msg', '');
+}
+function lgVista() {
+  var dentro = !!LG.token && !!LG.nombre;
+  document.getElementById('lg-entrada').hidden = dentro;
+  document.getElementById('lg-panel').hidden = !dentro;
+  if (dentro) { document.getElementById('lg-hola').textContent = 'Hola, ' + LG.nombre; lgPintar(); }
+}
+function loginMostrar() {
+  if (LG.token && !LG.nombre) {
+    lgPost({ accion: 'miDisp', token: LG.token }).then(function (j) {
+      if (j && j.ok) { LG.nombre = j.nombre; LG.disp = j.disp || {}; LG.sucio = false; }
+      else if (j && j.error === 'sesion') lgGuardarToken(null);
+      lgVista();
+    });
+  } else lgVista();
+}
+function lgLunes(off) { var h = hoy0(); var d = new Date(h.getFullYear(), h.getMonth(), h.getDate() - ((h.getDay() + 6) % 7) + off * 7); return d; }
+function lgOpc(sel) {
+  var o = '';
+  for (var t = CONFIG.horario.abre; t <= CONFIG.horario.cierra; t += 30) o += '<option value="' + t + '"' + (t === sel ? ' selected' : '') + '>' + hhmm(t) + '</option>';
+  return o;
+}
+function lgPintar() {
+  var lun = lgLunes(LG.sem), hoy = hoy0(), fin = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + 6);
+  document.getElementById('lg-sem-tit').textContent = lun.getDate() + ' ' + MESES[lun.getMonth()] + ' al ' + fin.getDate() + ' ' + MESES[fin.getMonth()];
+  document.getElementById('lg-prev').disabled = LG.sem <= 0;
+  document.getElementById('lg-next').disabled = LG.sem >= 7;
+  var h = '';
+  for (var i = 0; i < 7; i++) {
+    var f = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i), k = clave(f), pas = f < hoy;
+    var rs = LG.disp[k] || [];
+    h += '<div class="lg-dia' + (pas ? ' pasado' : '') + '" data-k="' + k + '"><div class="lg-dia-top"><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + '</b>' + (pas ? '' : '<button type="button" class="linkbtn" data-add="' + k + '">+ Agregar horario</button>') + '</div>';
+    if (!rs.length) h += '<p class="lg-vacio">' + (pas ? 'Día pasado.' : 'Sin disponibilidad este día.') + '</p>';
+    rs.forEach(function (r, j) {
+      h += '<div class="lg-rango"><select data-k="' + k + '" data-j="' + j + '" data-p="0" aria-label="Desde">' + lgOpc(r[0]) + '</select><span>a</span><select data-k="' + k + '" data-j="' + j + '" data-p="1" aria-label="Hasta">' + lgOpc(r[1]) + '</select><button type="button" class="x" data-del="' + k + '" data-j="' + j + '" aria-label="Quitar horario">✕</button></div>';
+    });
+    h += '</div>';
+  }
+  document.getElementById('lg-dias').innerHTML = h;
+}
+function lgEntrar(e) {
+  e.preventDefault();
+  var u = document.getElementById('lg-user').value.trim(), c = document.getElementById('lg-pass').value;
+  var btn = document.getElementById('lg-go');
+  btn.disabled = true; lgMsg('lg-msg', 'Un momento…', true);
+  var o = { accion: LG.modo === 'crear' ? 'registro' : 'login', usuario: u, clave: c };
+  if (LG.modo === 'crear') o.codigo = document.getElementById('lg-cod').value;
+  lgPost(o).then(function (j) {
+    btn.disabled = false;
+    if (j && j.ok) { lgGuardarToken(j.token); LG.nombre = j.nombre; LG.disp = j.disp || {}; LG.sucio = false; LG.sem = 0; document.getElementById('lg-pass').value = ''; lgMsg('lg-msg', ''); lgVista(); }
+    else lgMsg('lg-msg', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo completar. Reintenta.');
+  });
+}
+function lgGuardar() {
+  var btn = document.getElementById('lg-guardar');
+  btn.disabled = true; lgMsg('lg-msg2', 'Guardando…', true);
+  lgPost({ accion: 'guardarDisp', token: LG.token, disp: LG.disp }).then(function (j) {
+    btn.disabled = false;
+    if (j && j.ok) { LG.disp = j.disp || {}; LG.sucio = false; lgPintar(); lgMsg('lg-msg2', '✓ Disponibilidad guardada. Ya se refleja en el cotizador.', true); cargarDisp(true); }
+    else if (j && j.error === 'sesion') { lgGuardarToken(null); LG.nombre = ''; lgVista(); lgMsg('lg-msg', LG_ERR.sesion); }
+    else lgMsg('lg-msg2', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo guardar. Reintenta.');
+  });
+}
+function lgRepetir() {
+  var lun = lgLunes(LG.sem), n = Number(document.getElementById('lg-rep-n').value), hoy = hoy0(), cuenta = 0;
+  for (var s = 1; s <= n; s++) for (var i = 0; i < 7; i++) {
+    var o = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i), d = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + s * 7 + i);
+    if (d < hoy || (d - hoy) / 86400000 > 55) continue;
+    var rs = LG.disp[clave(o)] || [];
+    if (rs.length) LG.disp[clave(d)] = rs.map(function (r) { return [r[0], r[1]]; }); else delete LG.disp[clave(d)];
+    cuenta++;
+  }
+  LG.sucio = true; lgPintar();
+  lgMsg('lg-msg2', 'Copiado a las próximas semanas. Aprieta «Guardar disponibilidad» para confirmar.', true);
+}
+function lgInit() {
+  document.getElementById('lg-t-entrar').addEventListener('click', function () { lgModo('entrar'); });
+  document.getElementById('lg-t-crear').addEventListener('click', function () { lgModo('crear'); });
+  document.getElementById('lg-form').addEventListener('submit', lgEntrar);
+  document.getElementById('lg-salir').addEventListener('click', function () { lgGuardarToken(null); LG.nombre = ''; LG.disp = {}; lgMsg('lg-msg2', ''); lgVista(); });
+  document.getElementById('lg-prev').addEventListener('click', function () { if (LG.sem > 0) { LG.sem--; lgPintar(); } });
+  document.getElementById('lg-next').addEventListener('click', function () { if (LG.sem < 7) { LG.sem++; lgPintar(); } });
+  document.getElementById('lg-guardar').addEventListener('click', lgGuardar);
+  document.getElementById('lg-rep').addEventListener('click', lgRepetir);
+  document.getElementById('lg-dias').addEventListener('click', function (e) {
+    var a = e.target.getAttribute('data-add'), d = e.target.getAttribute('data-del');
+    if (a) { var rs = (LG.disp[a] = LG.disp[a] || []); var ult = rs.length ? rs[rs.length - 1][1] : 540; var ini = Math.min(ult, 1140); rs.push([ini, Math.min(ini + 240, 1200)]); LG.sucio = true; lgMsg('lg-msg2', ''); lgPintar(); }
+    if (d) { var arr = LG.disp[d] || []; arr.splice(Number(e.target.getAttribute('data-j')), 1); if (!arr.length) delete LG.disp[d]; LG.sucio = true; lgMsg('lg-msg2', ''); lgPintar(); }
+  });
+  document.getElementById('lg-dias').addEventListener('change', function (e) {
+    var k = e.target.getAttribute('data-k'); if (!k || e.target.tagName !== 'SELECT') return;
+    var j = Number(e.target.getAttribute('data-j')), p = Number(e.target.getAttribute('data-p')), r = LG.disp[k][j];
+    r[p] = Number(e.target.value);
+    if (r[1] <= r[0]) { if (p === 0) r[1] = Math.min(r[0] + 60, 1200); else r[0] = Math.max(r[1] - 60, 480); if (r[1] <= r[0]) r[1] = r[0] + 30; }
+    LG.sucio = true; lgMsg('lg-msg2', ''); lgPintar();
+  });
+}
+lgInit();
 
 document.getElementById('ver-detalle').addEventListener('click', function () {
   document.getElementById('resumen').scrollIntoView({ behavior: 'smooth', block: 'start' });
