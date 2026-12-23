@@ -118,6 +118,17 @@ button, input, select { font: inherit; color: inherit; }
 .ld-gana b { font-size: 24px; }
 .ld .btn { display: flex; align-items: center; justify-content: center; box-sizing: border-box; text-decoration: none; }
 #op-sinam { grid-column: 1 / -1; margin: 0; }
+.lg-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; }
+.lg-sub h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.lg-sub h4::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.lg-sub h4, .lg-sub .linkbtn { white-space: nowrap; }
+.lg-sub .linkbtn { font-size: 14px; }
+.lg-sub.lim { margin-top: 10px; }
+.lg-sub.lim h4 { color: #a9541a; } .lg-sub.lim h4::before { background: #e8833a; }
+.lg-sub.lim + .lg-limp { margin-top: 4px; }
+.lg-limp + .lg-mia { margin-top: 22px; }
+.lg-mia { margin-top: 12px; padding: 8px 12px 12px; border: 1.5px dashed var(--accent); border-radius: 12px; }
+.lg-dia .lg-limp { background: #fdf0e4; border: 1px solid #f3cfae; border-left: 5px solid #e8833a; }
 .lg-mapa { align-self: flex-start; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 .cal-c.hoy { border-color: var(--line); }
 .cal-c.pasado { opacity: .45; }
@@ -1970,13 +1981,15 @@ function lgPintar() {
     var f = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i), k = clave(f), pas = f < hoy;
     var rs = LG.disp[k] || [], sv = (LG.servs || []).filter(function (x) { return x.fecha === k; });
     st += '<button type="button" class="cal-c' + (pas ? ' pasado' : '') + (k === clave(hoy) ? ' hoy' : '') + (k === selK ? ' sel' : '') + (rs.length ? ' tiene' : '') + (sv.length ? ' limp' : '') + '" data-sel="' + k + '" aria-pressed="' + (k === selK) + '" aria-label="' + DIAS[f.getDay()] + ' ' + f.getDate() + '"><small>' + DIAS[f.getDay()].slice(0, 3) + '</small><b>' + f.getDate() + '</b><span class="cal-d"><i class="d-disp"></i><i class="d-limp"></i></span></button>';
-    h += '<div class="lg-dia' + (pas ? ' pasado' : '') + (k === selK ? ' sel' : '') + '" data-k="' + k + '"><div class="lg-dia-top"><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + '</b>' + (pas ? '' : '<button type="button" class="linkbtn" data-add="' + k + '">+ Agregar horario</button>') + '</div>';
-    sv.forEach(function (s) { h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong><small>Limpieza asignada' + (s.tipo ? ' · ' + lgEsc(s.tipo) : '') + '</small>' + (s.id ? '<button type="button" class="linkbtn" style="align-self:flex-start;font-size:14px;padding:6px 0 0" data-det="' + lgEsc(s.id) + '">Ver detalles</button>' : '') + '<a class="lg-mapa" href="' + lgMapaUrl(s.depto) + '" target="_blank" rel="noopener">Ver en Google Maps</a></div><b style="text-align:right"><small style="display:block;font-weight:500">Ganas</small>' + admPesos(s.monto) + '</b></div>'; });
+    h += '<div class="lg-dia' + (pas ? ' pasado' : '') + (k === selK ? ' sel' : '') + '" data-k="' + k + '"><div class="lg-dia-top"><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + '</b></div>';
+    if (sv.length) h += '<div class="lg-sub lim"><h4>' + (sv.length === 1 ? 'Limpieza agendada' : 'Limpiezas agendadas') + '</h4></div>';
+    sv.forEach(function (s) { h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong>' + (s.tipo ? '<small>Depto ' + lgEsc(s.tipo) + '</small>' : '') + '' + (s.id ? '<button type="button" class="linkbtn" style="align-self:flex-start;font-size:14px;padding:6px 0 0" data-det="' + lgEsc(s.id) + '">Ver detalles</button>' : '') + '<a class="lg-mapa" href="' + lgMapaUrl(s.depto) + '" target="_blank" rel="noopener">Ver en Google Maps</a></div><b style="text-align:right"><small style="display:block;font-weight:500">Ganas</small>' + admPesos(s.monto) + '</b></div>'; });
+    h += '<div class="lg-mia"><div class="lg-sub dis"><h4>Tu disponibilidad</h4>' + (pas ? '' : '<button type="button" class="linkbtn" data-add="' + k + '">+ Agregar horario</button>') + '</div>';
     if (!rs.length) h += '<p class="lg-vacio">' + (pas ? 'Día pasado.' : 'Sin disponibilidad este día.') + '</p>';
     rs.forEach(function (r, j) {
       h += '<div class="lg-rango"><select data-k="' + k + '" data-j="' + j + '" data-p="0" aria-label="Desde">' + lgOpc(r[0]) + '</select><span>a</span><select data-k="' + k + '" data-j="' + j + '" data-p="1" aria-label="Hasta">' + lgOpc(r[1]) + '</select><button type="button" class="x" data-del="' + k + '" data-j="' + j + '" aria-label="Quitar horario">✕</button></div>';
     });
-    h += '</div>';
+    h += '</div></div>';
   }
   document.getElementById('lg-dias').innerHTML = '<div class="cal-strip">' + st + '</div><div class="cal-leg"><span><i class="d-disp"></i>Disponibilidad</span><span><i class="d-limp"></i>Limpieza asignada</span></div>' + h;
 }
