@@ -569,6 +569,12 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-h { margin: 18px 0 4px; font-size: 17px; }
 .adm-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid rgba(0,0,0,.1); }
 .adm-row small { display: block; opacity: .75; }
+.adm-row.his { border: 0; border-left: 4px solid var(--h); border-radius: 10px; background: var(--hs); padding: 10px 12px; margin-top: 8px; }
+.adm-row.his.si { --h: var(--accent); --hs: var(--accent-soft); }
+.adm-row.his.no { --h: #D9B56A; --hs: #FBF5E6; }
+.adm-row.his > div { flex: 1 1 240px; min-width: 0; }
+.adm-row.his small { opacity: 1; color: var(--muted); }
+.adm-row.his .his-e { color: var(--ink); font-weight: 600; margin-bottom: 2px; }
 .adm-acc { display: flex; gap: 12px; align-items: center; }
 .adm-g { --g: var(--accent-text); --gs: var(--accent-soft); margin-top: 20px; border: 1px solid var(--line); border-left: 6px solid var(--g); border-radius: 14px; overflow: hidden; }
 .adm-g.pro { --g: var(--warn); --gs: var(--warn-soft); }
@@ -767,9 +773,9 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <div class="lg-tabs" role="group" aria-label="Acceso"><button type="button" class="seg-b" id="pr-t-entrar" aria-pressed="true">Entrar</button><button type="button" class="seg-b" id="pr-t-crear" aria-pressed="false">Crear cuenta</button></div>
       <form class="lg-form" id="pr-form" autocomplete="on">
         <div class="field" id="pr-nom-wrap" hidden><label for="pr-nom">Nombre</label><input class="input" id="pr-nom" type="text" autocomplete="name" maxlength="60"></div>
-        <div class="field" id="pr-tel-wrap" hidden><label for="pr-tel">Teléfono con el que reservas</label><input class="input" id="pr-tel" type="tel" autocomplete="tel" maxlength="20"></div>
+        <div class="field" id="pr-tel-wrap" hidden><label for="pr-tel">Teléfono con el que reservas</label><input class="input" id="pr-tel" type="tel" autocomplete="tel" value="+56 9 " inputmode="tel" placeholder="+56 9 1234 5678" maxlength="16"></div>
         <div class="field"><label for="pr-mail" id="pr-mail-lab">Usuario (correo)</label><input class="input" id="pr-mail" name="username" type="email" autocomplete="username" maxlength="80" required></div>
-        <div class="field"><label for="pr-pass">Clave</label><input class="input" id="pr-pass" name="password" type="password" autocomplete="current-password" maxlength="64" required><span class="sub" id="pr-pass-sub" hidden>Mínimo 6 caracteres.</span></div>
+        <div class="field"><label for="pr-pass">Clave</label><input class="input" id="pr-pass" name="password" type="password" autocomplete="current-password" maxlength="64" required><span class="sub" id="pr-pass-sub" hidden>Mínimo 6 caracteres, con al menos 1 mayúscula y 3 números.</span></div>
         <button type="submit" class="btn" id="pr-go" style="margin-top:4px">Entrar</button>
       </form>
       <form class="lg-form" id="pr-conf" hidden autocomplete="off"><p class="hint" id="pr-conf-txt"></p><div class="field"><label for="pr-conf-cod">Código de confirmación</label><input class="input" id="pr-conf-cod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><button type="submit" class="btn" id="pr-conf-go" style="margin-top:4px">Confirmar cuenta</button><button type="button" class="linkbtn" id="pr-conf-atras">Volver</button></form>
@@ -817,9 +823,9 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
         <div class="field"><label for="adm-c-tipo">Tipo de cuenta</label><select class="input" id="adm-c-tipo"><option value="limpiador">Limpiador</option><option value="propietario">Propietario</option></select></div>
         <div class="field"><label for="adm-c-nom">Nombre</label><input class="input" id="adm-c-nom" type="text" maxlength="60" required></div>
         <div class="field"><label for="adm-c-mail">Correo <span class="sub" id="adm-c-mail-op">(opcional)</span></label><input class="input" id="adm-c-mail" type="email" maxlength="80"></div>
-        <div class="field" id="adm-c-rut-wrap"><label for="adm-c-rut">RUT</label><input class="input" id="adm-c-rut" type="text" maxlength="12" placeholder="12.345.678-9" required></div>
-        <div class="field" id="adm-c-tel-wrap"><label for="adm-c-tel">Teléfono</label><input class="input" id="adm-c-tel" type="tel" maxlength="20"></div>
-        <div class="field"><label for="adm-c-pass">Clave (mínimo 6 caracteres)</label><input class="input" id="adm-c-pass" type="text" maxlength="64" required></div>
+        <div class="field" id="adm-c-rut-wrap"><label for="adm-c-rut">RUT</label><input class="input" id="adm-c-rut" type="text" maxlength="12" placeholder="12345678-9" required></div>
+        <div class="field" id="adm-c-tel-wrap"><label for="adm-c-tel">Teléfono</label><input class="input" id="adm-c-tel" type="tel" value="+56 9 " inputmode="tel" placeholder="+56 9 1234 5678" maxlength="16"></div>
+        <div class="field"><label for="adm-c-pass">Clave</label><input class="input" id="adm-c-pass" type="text" maxlength="64" required><span class="sub">Mínimo 6 caracteres, con al menos 1 mayúscula y 3 números.</span></div>
         <button type="submit" class="btn" id="adm-c-go">Crear cuenta</button>
       </form>
       <section class="adm-g pen cero" id="adm-gpen"><h3 class="adm-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Pendientes de aprobar<span class="adm-n" id="adm-npend"></span></h3><div id="adm-pend"></div></section>
@@ -847,10 +853,10 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       </div>
       <form class="lg-form" id="lg-form" autocomplete="on">
         <div class="field"><label for="lg-user" id="lg-user-lab">Usuario (correo)</label><input class="input" id="lg-user" name="username" type="text" autocomplete="username" maxlength="80" required></div>
-        <div class="field"><label for="lg-pass">Clave</label><input class="input" id="lg-pass" name="password" type="password" autocomplete="current-password" maxlength="64" required><span class="sub" id="lg-pass-sub" hidden>Mínimo 6 caracteres.</span></div>
+        <div class="field"><label for="lg-pass">Clave</label><input class="input" id="lg-pass" name="password" type="password" autocomplete="current-password" maxlength="64" required><span class="sub" id="lg-pass-sub" hidden>Mínimo 6 caracteres, con al menos 1 mayúscula y 3 números.</span></div>
         <div class="field" id="lg-mail-wrap" hidden><label for="lg-mail">Correo</label><input class="input" id="lg-mail" name="email" type="email" autocomplete="email" maxlength="80"><span class="sub">Te enviaremos un código para confirmar tu cuenta.</span></div>
-        <div class="field" id="lg-tel-wrap" hidden><label for="lg-tel">Teléfono</label><input class="input" id="lg-tel" name="tel" type="tel" autocomplete="tel" maxlength="20"></div>
-        <div class="field" id="lg-rut-wrap" hidden><label for="lg-rut">RUT</label><input class="input" id="lg-rut" name="rut" type="text" autocomplete="off" maxlength="12" placeholder="12.345.678-9"><span class="sub">Obligatorio. Se usa para identificarte como limpiador y puede entregarse a las autoridades en caso de robo o accidente.</span></div>
+        <div class="field" id="lg-tel-wrap" hidden><label for="lg-tel">Teléfono</label><input class="input" id="lg-tel" name="tel" type="tel" autocomplete="tel" value="+56 9 " inputmode="tel" placeholder="+56 9 1234 5678" maxlength="16"></div>
+        <div class="field" id="lg-rut-wrap" hidden><label for="lg-rut">RUT</label><input class="input" id="lg-rut" name="rut" type="text" autocomplete="off" maxlength="12" placeholder="12345678-9"><span class="sub">Obligatorio. Se usa para identificarte como limpiador y puede entregarse a las autoridades en caso de robo o accidente.</span></div>
         <button type="submit" class="btn" id="lg-go" style="margin-top:4px">Entrar</button>
       </form>
       <form class="lg-form" id="lg-conf" hidden autocomplete="off"><p class="hint" id="lg-conf-txt"></p><div class="field"><label for="lg-conf-cod">Código de confirmación</label><input class="input" id="lg-conf-cod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><button type="submit" class="btn" id="lg-conf-go" style="margin-top:4px">Confirmar cuenta</button><button type="button" class="linkbtn" id="lg-conf-atras">Volver</button></form>
@@ -866,7 +872,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
         <div id="bco-ver"></div>
         <form class="lg-form" id="bco-form" autocomplete="off" hidden>
           <div class="field"><label for="bco-tit">Nombre del titular</label><input class="input" id="bco-tit" type="text" maxlength="60" required></div>
-          <div class="field"><label for="bco-rut">RUT del titular</label><input class="input" id="bco-rut" type="text" maxlength="12" placeholder="12.345.678-9" required></div>
+          <div class="field"><label for="bco-rut">RUT del titular</label><input class="input" id="bco-rut" type="text" maxlength="12" placeholder="12345678-9" required></div>
           <div class="field"><label for="bco-ban">Banco</label><select class="input" id="bco-ban" required></select></div>
           <div class="field" id="bco-otro-wrap" hidden><label for="bco-otro">¿Cuál?</label><input class="input" id="bco-otro" type="text" maxlength="40"></div>
           <div class="field"><label for="bco-tipo">Tipo de cuenta</label><select class="input" id="bco-tipo" required></select></div>
@@ -1741,25 +1747,39 @@ document.getElementById('none-all').addEventListener('click', function () { S.on
 /* Teléfono: siempre empieza con +56 9 y la persona escribe solo los 8 números que siguen. */
 function restoTel(v) {
   var t = String(v).trim(), d = t.replace(/\D/g, '');
-  if (t.charAt(0) === '+' || (d.length >= 11 && d.indexOf('569') === 0)) d = d.replace(/^569/, '');
+  if (t.charAt(0) === '+' || (d.length >= 11 && d.indexOf('569') === 0)) { d = d.replace(/^569/, ''); if (d.length === 9 && d.charAt(0) === '9') d = d.slice(1); }
   else if (d.length === 9 && d.charAt(0) === '9') d = d.slice(1);
   return d.slice(0, 8);
 }
 function formatoTel(r) { return '+56 9 ' + r.slice(0, 4) + (r.length > 4 ? ' ' + r.slice(4) : ''); }
-(function () {
-  var el = document.getElementById('in-tel');
+/* RUT: siempre sin puntos y con guion, por ejemplo 12345678-5. */
+function formatoRut(v) { var t = String(v).toUpperCase().replace(/[^\dK]/g, '').replace(/K(?!$)/g, '').slice(0, 9); return t.length > 1 ? t.slice(0, -1) + '-' + t.slice(-1) : t; }
+function rutValido(v) {
+  var m = /^(\d{7,8})-([\dK])$/.exec(v), s = 0, f = 2; if (!m) return false;
+  for (var i = m[1].length - 1; i >= 0; i--) { s += m[1].charAt(i) * f; f = f === 7 ? 2 : f + 1; }
+  var r = 11 - s % 11; return m[2] === (r === 11 ? '0' : r === 10 ? 'K' : String(r));
+}
+function claveValida(c) { return c.length >= 6 && /[A-ZÁÉÍÓÚÜÑ]/.test(c) && (c.match(/\d/g) || []).length >= 3; }
+/* Revisa los datos de una cuenta nueva. Devuelve el mensaje de error, o vacío si está todo bien. */
+function cuentaError(tel, rut, clave) {
+  if (restoTel(tel).length !== 8) return 'Escribe el teléfono completo: los 8 números que siguen al +56 9.';
+  if (rut != null && !rutValido(rut)) return 'Falta el RUT o no es válido. Va sin puntos y con guion, por ejemplo 12345678-5.';
+  return claveValida(clave) ? '' : 'La clave debe tener al menos 6 caracteres, 1 mayúscula y 3 números.';
+}
+['lg-rut', 'adm-c-rut', 'bco-rut'].forEach(function (id) { var el = document.getElementById(id); el.addEventListener('input', function () { el.value = formatoRut(el.value); }); });
+['in-tel', 'lg-tel', 'adm-c-tel', 'pr-tel'].forEach(function (id) {
+  var el = document.getElementById(id);
   el.value = '+56 9 ';
   el.addEventListener('input', function () {
     var r = restoTel(el.value);
     el.value = formatoTel(r);
-    S.tel = r ? el.value : '';
-    estadoCopia();
+    if (id === 'in-tel') { S.tel = r ? el.value : ''; estadoCopia(); }
   });
   el.addEventListener('focus', function () { setTimeout(function () { var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} }, 0); });
   el.addEventListener('keydown', function (e) {
     if (e.key === 'Backspace' && el.value.length <= 6 && el.selectionStart <= 6) e.preventDefault();
   });
-})();
+});
 
 [['in-nom', 'nom'], ['in-dir', 'dir'], ['in-torre', 'torre'], ['in-depto', 'depto'], ['in-estac', 'estac']].forEach(function (p) {
   document.getElementById(p[0]).addEventListener('input', function (e) { S[p[1]] = e.target.value; estadoCopia(); });
@@ -1931,7 +1951,7 @@ function ruta() {
 var LG = { modo: 'entrar', token: null, nombre: '', disp: {}, sem: 0, sucio: false };
 try { LG.token = localStorage.getItem('limpia_tok') || null; } catch (e) {}
 try { LG.admin = localStorage.getItem('limpia_adm') || null; } catch (e) {}
-var LG_ERR = { aprobacion: 'Tu cuenta está pendiente de aprobación. Cuando el administrador la apruebe, podrás entrar.', rut: 'El RUT no es válido. Revísalo, con dígito verificador.', rut_usado: 'Ya existe una cuenta con ese RUT.', telefono: 'Ingresa un teléfono válido.', credenciales: 'Nombre o clave incorrectos.', intentos: 'Demasiados intentos. Espera unos minutos y vuelve a probar.', codigo: 'El código de equipo no es correcto.', existe: 'Ese nombre ya tiene cuenta. Entra con tu clave.', clave_corta: 'La clave debe tener al menos 6 caracteres.', datos: 'Revisa los datos.', limite: 'Hay muchas cuentas nuevas ahora. Avísale a Martín.', sesion: 'Tu sesión venció. Entra de nuevo.', red: 'No pudimos conectar. Revisa tu internet y reintenta.', correo: 'Escribe un correo válido.', correo_usado: 'Ese correo ya tiene una cuenta.', correo_fallo: 'No pudimos enviar el correo. Revisa que esté bien escrito y reintenta.', vencido: 'El código venció. Vuelve a crear la cuenta para recibir uno nuevo.', codigo_mail: 'El código no es correcto. Revísalo en tu correo.' };
+var LG_ERR = { aprobacion: 'Tu cuenta está pendiente de aprobación. Cuando el administrador la apruebe, podrás entrar.', rut: 'El RUT no es válido. Revísalo, con dígito verificador.', rut_usado: 'Ya existe una cuenta con ese RUT.', telefono: 'Escribe el teléfono completo: los 8 números que siguen al +56 9.', credenciales: 'Nombre o clave incorrectos.', intentos: 'Demasiados intentos. Espera unos minutos y vuelve a probar.', codigo: 'El código de equipo no es correcto.', existe: 'Ese nombre ya tiene cuenta. Entra con tu clave.', clave_corta: 'La clave debe tener al menos 6 caracteres, 1 mayúscula y 3 números.', datos: 'Revisa los datos.', limite: 'Hay muchas cuentas nuevas ahora. Avísale a Martín.', sesion: 'Tu sesión venció. Entra de nuevo.', red: 'No pudimos conectar. Revisa tu internet y reintenta.', correo: 'Escribe un correo válido.', correo_usado: 'Ese correo ya tiene una cuenta.', correo_fallo: 'No pudimos enviar el correo. Revisa que esté bien escrito y reintenta.', vencido: 'El código venció. Vuelve a crear la cuenta para recibir uno nuevo.', codigo_mail: 'El código no es correcto. Revísalo en tu correo.' };
 function lgPost(obj) {
   return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'red' }; });
 }
@@ -2046,7 +2066,8 @@ function lgPintar() {
 function lgEntrar(e) {
   e.preventDefault();
   var u = document.getElementById('lg-user').value.trim(), c = document.getElementById('lg-pass').value;
-  var btn = document.getElementById('lg-go');
+  var btn = document.getElementById('lg-go'), mal = LG.modo === 'crear' ? cuentaError(document.getElementById('lg-tel').value, document.getElementById('lg-rut').value, c) : '';
+  if (mal) { lgMsg('lg-msg', mal); return; }
   btn.disabled = true; lgMsg('lg-msg', 'Un momento…', true);
   var o = { accion: LG.modo === 'crear' ? 'registro' : 'login', usuario: u, clave: c };
   if (LG.modo === 'crear') { o.telefono = document.getElementById('lg-tel').value.trim(); o.rut = document.getElementById('lg-rut').value.trim(); o.correo = document.getElementById('lg-mail').value.trim(); }
@@ -2103,6 +2124,7 @@ function lgConfirmar(e) {
 }
 function lgAdminToken(t) { if ((t || null) !== LG.admin) { cacheBorrar('a'); cacheBorrar('u'); LG.admCu = LG.admSv = LG.admNum = null; AC.dia = null; admCalPintar(); } LG.admin = t || null; LG.admCargado = false; try { if (t) localStorage.setItem('limpia_adm', t); else localStorage.removeItem('limpia_adm'); } catch (e) {} }
 function admEl(tag, txt, cls) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
+function telVer(t) { var r = restoTel(t || ''); return r.length === 8 ? formatoTel(r) : t; }
 function admPesos(n) { return '$' + Number(n || 0).toLocaleString('es-CL'); }
 function admPost(obj) { var tok = obj.token = LG.admin; return lgPost(obj).then(function (j) { if (LG.admin !== tok) return null; if (j && j.error === 'sesion') { lgAdminToken(null); lgMsg('lg-msg', 'La sesión de administrador venció. Vuelve a entrar.'); lgVista(); return null; } return j; }); }
 /* Los datos bancarios completos se piden recién cuando el admin los abre. */
@@ -2128,7 +2150,7 @@ function admFilas(C, arr, vacio, pend) {
   arr.forEach(function (a) {
     var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', a.nombre));
     if (pend) izq.appendChild(admEl('span', a.tipo === 'propietario' ? 'Propietario' : 'Limpiador', 'adm-tag' + (a.tipo === 'propietario' ? ' pro' : '')));
-    var det = a.tipo === 'propietario' ? (a.correo + ' · tel. ' + a.tel) : ((a.correo || 'sin correo') + (a.tel ? ' · tel. ' + a.tel : '') + (a.rut ? ' · RUT ' + a.rut : '') + (pend ? '' : ' · ' + a.dias + ' días y ' + a.horas + ' h de disponibilidad'));
+    var det = a.tipo === 'propietario' ? (a.correo + ' · tel. ' + telVer(a.tel)) : ((a.correo || 'sin correo') + (a.tel ? ' · tel. ' + telVer(a.tel) : '') + (a.rut ? ' · RUT ' + a.rut : '') + (pend ? '' : ' · ' + a.dias + ' días y ' + a.horas + ' h de disponibilidad'));
     izq.appendChild(admEl('small', det + (a.creada ? ' · creada ' + a.creada : '')));
     var acc = admEl('span', null, 'adm-acc');
     if (pend) {
@@ -2262,8 +2284,10 @@ function lgAdminInit() {
   var tp = document.getElementById('adm-c-tipo');
   tp.addEventListener('change', function () { var p = tp.value === 'propietario'; document.getElementById('adm-c-rut-wrap').hidden = p; document.getElementById('adm-c-rut').required = !p; document.getElementById('adm-c-mail-op').hidden = p; });
   document.getElementById('adm-crear').addEventListener('submit', function (e) {
-    e.preventDefault(); var btn = document.getElementById('adm-c-go'); btn.disabled = true;
-    var ER = { existe: 'Ya existe una cuenta con ese nombre o correo.', correo_usado: 'Ese correo ya está en uso.', rut: 'Falta el RUT o no es válido. Revísalo, con dígito verificador.', rut_usado: 'Ya existe una cuenta con ese RUT.', correo: 'Revisa el correo.', clave_corta: 'La clave debe tener al menos 6 caracteres.', datos: 'Faltan datos. Un propietario necesita correo y teléfono.' };
+    e.preventDefault(); var btn = document.getElementById('adm-c-go'), mal = cuentaError(document.getElementById('adm-c-tel').value, tp.value === 'propietario' ? null : document.getElementById('adm-c-rut').value, document.getElementById('adm-c-pass').value);
+    if (mal) { lgMsg('adm-msg', mal); return; }
+    btn.disabled = true;
+    var ER = { existe: 'Ya existe una cuenta con ese nombre o correo.', correo_usado: 'Ese correo ya está en uso.', rut: 'Falta el RUT o no es válido. Revísalo, con dígito verificador.', rut_usado: 'Ya existe una cuenta con ese RUT.', telefono: 'El teléfono no es válido.', correo: 'Revisa el correo.', clave_corta: 'La clave debe tener al menos 6 caracteres, 1 mayúscula y 3 números.', datos: 'Faltan datos. Un propietario necesita correo y teléfono.' };
     admPost({ accion: 'adminCrear', tipo: tp.value, nombre: document.getElementById('adm-c-nom').value.trim(), correo: document.getElementById('adm-c-mail').value.trim(), telefono: document.getElementById('adm-c-tel').value.trim(), rut: document.getElementById('adm-c-rut').value.trim(), clave: document.getElementById('adm-c-pass').value }).then(function (r) {
       btn.disabled = false; if (!r) return;
       if (r.ok) { lgMsg('adm-msg', 'Cuenta creada.', true); document.getElementById('adm-crear').reset(); tp.dispatchEvent(new Event('change')); lgAdminCargar(true); }
@@ -2275,7 +2299,7 @@ function lgAdminInit() {
 }
 var PR = { modo: 'entrar', token: null, nombre: '', serv: [], correo: '', cargando: false };
 try { PR.token = localStorage.getItem('limpia_ptok') || null; } catch (e) {}
-var PR_ERR = { aprobacion: 'Tu cuenta está pendiente de aprobación. Cuando el administrador la apruebe, podrás entrar.', credenciales: 'Correo o clave incorrectos.', intentos: 'Demasiados intentos. Espera unos minutos y vuelve a probar.', existe: 'Ya hay una cuenta con ese correo.', correo: 'Revisa el correo, no parece válido.', clave_corta: 'La clave debe tener al menos 6 caracteres.', datos: 'Revisa los datos e inténtalo de nuevo.', limite: 'Pediste muchos códigos. Espera un rato e inténtalo otra vez.', correo_fallo: 'No pudimos enviar el correo. Inténtalo de nuevo.', vencido: 'El código venció. Vuelve a crear la cuenta.', codigo_mail: 'El código no es correcto.', red: 'No hay conexión. Reintenta.' };
+var PR_ERR = { aprobacion: 'Tu cuenta está pendiente de aprobación. Cuando el administrador la apruebe, podrás entrar.', credenciales: 'Correo o clave incorrectos.', intentos: 'Demasiados intentos. Espera unos minutos y vuelve a probar.', existe: 'Ya hay una cuenta con ese correo.', correo: 'Revisa el correo, no parece válido.', clave_corta: 'La clave debe tener al menos 6 caracteres, 1 mayúscula y 3 números.', datos: 'Revisa los datos e inténtalo de nuevo.', limite: 'Pediste muchos códigos. Espera un rato e inténtalo otra vez.', correo_fallo: 'No pudimos enviar el correo. Inténtalo de nuevo.', vencido: 'El código venció. Vuelve a crear la cuenta.', codigo_mail: 'El código no es correcto.', red: 'No hay conexión. Reintenta.' };
 function prGuardarToken(t) {
   if (t !== PR.token) { cacheBorrar('p'); PR.fresco = false; PR.props = []; PR.propsOk = false; PR.token = t; misDeptosPintar(); }
   PR.token = t; try { if (t) localStorage.setItem('limpia_ptok', t); else localStorage.removeItem('limpia_ptok'); } catch (e) {} }
@@ -2586,6 +2610,7 @@ function prEntrar(e) {
   e.preventDefault();
   var btn = document.getElementById('pr-go'), mail = document.getElementById('pr-mail').value.trim(), cl = document.getElementById('pr-pass').value;
   var o = PR.modo === 'crear' ? { accion: 'propRegistro', nombre: document.getElementById('pr-nom').value.trim(), telefono: document.getElementById('pr-tel').value.trim(), correo: mail, clave: cl } : { accion: 'propLogin', correo: mail, clave: cl };
+  var mal = PR.modo === 'crear' ? cuentaError(o.telefono, null, cl) : ''; if (mal) { lgMsg('pr-msg', mal); return; }
   btn.disabled = true; lgMsg('pr-msg', 'Un momento…', true);
   lgPost(o).then(function (j) {
     btn.disabled = false;
@@ -2674,7 +2699,8 @@ function admServ() {
   var S = document.getElementById('adm-serv'); S.textContent = '';
   if (!j.ok || !j.servicios.length) { S.appendChild(admEl('p', j.ok ? 'No hay servicios recientes.' : 'No se pudieron cargar los servicios.', 'hint')); return; }
   j.servicios.forEach(function (s) {
-    var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision)));
+    var min = function (h) { return Number(h.slice(0, 2)) * 60 + Number(h.slice(3)); }, fin = s.t + (min(s.fin) - min(s.fecha.slice(11))) * 60000, ya = Date.now(), hecha = fin <= ya;
+    var row = admEl('div', null, 'adm-row his ' + (hecha ? 'si' : 'no')), izq = admEl('div'); izq.appendChild(admEl('small', hecha ? '✓ Realizada' : s.t <= ya ? 'En curso' : 'Por realizar', 'his-e')); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision)));
     row.appendChild(izq); row.appendChild(admSelLimp(s)); S.appendChild(row);
   });
 }
