@@ -1314,7 +1314,7 @@ function actualizar() {
   });
 
   var c = calcular();
-  document.querySelector('[data-price="sinam"]').innerHTML = S.sinAm ? '<span class="up">−' + clp(descSinAm()) + '</span>' : '−' + clp(descSinAm());
+  document.querySelector('[data-price="sinam"]').innerHTML = S.sinAm ? '<span class="up">−' + CONFIG.sinAmoblar.pct + '%</span>' : '−' + CONFIG.sinAmoblar.pct + '%';
   document.getElementById('nota-ropa').hidden = S.sinAm;
   document.querySelectorAll('.inc li[data-am]').forEach(function (li) { if (li.dataset.con == null) li.dataset.con = li.textContent; li.textContent = S.sinAm ? li.dataset.am : li.dataset.con; });
   grupos().forEach(function (g) {
