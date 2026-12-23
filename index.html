@@ -406,9 +406,6 @@ select.input { appearance: auto; }
 .hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 10px; }
 .hour { min-height: 44px; border: 1px solid var(--accent); border-radius: 10px; background: var(--surface); color: var(--accent-text); font-weight: 600; cursor: pointer; }
 .hour { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
-.hour small { font-size: 10px; font-weight: 600; opacity: .85; }
-.hour.pref { border-width: 2px; }
-.pref-nota { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin: 2px 0 0; }
 .hour[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .cal-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 10px; }
 .cal-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 5px; border: 1px solid var(--accent); background: var(--accent-soft); }
@@ -937,7 +934,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
           <button type="button" class="sb" id="cal-next" aria-label="Mes siguiente">›</button>
         </div>
         <div class="cal-grid" id="cal-grid" role="group" aria-label="Días disponibles"></div>
-        <div class="cal-legend"><span><i></i>Con horarios</span><span><i class="na"></i>No disponible</span><span><i style="border-width:2px"></i>Preferente: más personal disponible</span></div>
+        <div class="cal-legend"><span><i></i>Con horarios</span><span><i class="na"></i>No disponible</span></div>
         <div id="cal-horas-wrap" hidden>
           <div class="subhead" id="cal-horas-titulo"></div>
           <div class="hours" id="cal-horas"></div>
@@ -1521,12 +1518,12 @@ function cargarDisp(silencioso) {
 document.addEventListener('click', function (e) { if (e.target.id === 'disp-retry') cargarDisp(); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - DISP_TS > 60000) cargarDisp(true); });
 setInterval(function () { cargarDisp(true); }, 120000);
-/* "Preferente": horario en que el fundador no tiene otra actividad, así que hay más personal de LimpIA disponible. */
-function esPreferente(k, t, blq) {
+/* Horario en que el fundador no tiene otra actividad. Solo se usa si el servidor no envía el cupo del día. */
+function fundadorLibre(k, t, blq) {
   var b = CONFIG.horario.buffer;
   return !(LUBRICAR[k] || []).some(function (o) { return t < o[1] + b && t + blq > o[0] - b; });
 }
-/* Con disponibilidad cargada por el equipo, un horario sin "preferente" solo se ofrece si algún limpiador lo cubre completo. */
+/* Con disponibilidad cargada por el equipo, un horario en que el fundador está ocupado solo se ofrece si algún limpiador lo cubre completo. */
 function equipoCubre(k, t, blq) { return (DISP_EQ[k] || []).some(function (r) { return r[0] <= t && t + blq <= r[1]; }); }
 function bloque(min) { var p = CONFIG.horario.paso; return Math.ceil(min / p) * p; }
 
@@ -1540,7 +1537,7 @@ function horariosDia(k, min) {
     if (new Date(base.getFullYear(), base.getMonth(), base.getDate(), 0, t) < lead) continue;
     if (CUPO[k]) { if ((CUPO[k][t] || 0) >= t + blq) res.push(t); continue; }
     var choca = ocup.some(function (o) { return t < o[1] && t + blq > o[0]; });
-    if (!choca && DISP_ACTIVA && !esPreferente(k, t, blq) && !equipoCubre(k, t, blq)) continue;
+    if (!choca && DISP_ACTIVA && !fundadorLibre(k, t, blq) && !equipoCubre(k, t, blq)) continue;
     if (!choca) res.push(t);
   }
   return res;
@@ -1573,7 +1570,7 @@ function renderCal(c) {
     var fd = deClave(S.dia);
     wrap.hidden = false;
     document.getElementById('cal-horas-titulo').textContent = hs.length ? 'Horas de llegada, ' + DIAS[fd.getDay()] + ' ' + fd.getDate() + ' de ' + MESES[fd.getMonth()] : 'Ya no quedan horarios este día con tu limpieza';
-    document.getElementById('cal-horas').innerHTML = hs.map(function (t) { var pf = esPreferente(S.dia, t, blq); return '<button type="button" class="hour' + (pf ? ' pref' : '') + '" data-hora="' + t + '" aria-pressed="' + (S.hora === t) + '">' + hhmm(t) + (pf ? '<small>Preferente</small>' : '') + '</button>'; }).join('') + (hs.some(function (t) { return esPreferente(S.dia, t, blq); }) ? '<p class="pref-nota">Preferente: en ese horario hay más personal de LimpIA disponible.</p>' : '');
+    document.getElementById('cal-horas').innerHTML = hs.map(function (t) { return '<button type="button" class="hour" data-hora="' + t + '" aria-pressed="' + (S.hora === t) + '">' + hhmm(t) + '</button>'; }).join('');
   } else { wrap.hidden = true; }
   var cita = document.getElementById('cita');
   var tc = citaTexto(c.max);
