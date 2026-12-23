@@ -1099,7 +1099,7 @@ var CONFIG = {
       { id: 'oxido', min: 9, nombre: 'Quitar óxido en todos los baños', det: 'Manchas de óxido en grifería, accesorios y sanitarios, con producto especial. Se cobra por baño', precio: 2000, q: { unidad: 'baños', def: 'banos', fija: true } }
     ] },
     { key: 'sabanas', titulo: 'Dormitorios', items: [
-      { id: 'sabanas', min: 6, nombre: 'Lavar las sábanas usadas de todas las camas', det: 'Lavado y secado del juego usado de cada cama. Se cobra por cama', precio: 1000, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', fija: true } }
+      { id: 'sabanas', min: 6, nombre: 'Lavar las sábanas usadas', det: '2 sábanas por cama, a $1.000 cada una. Lavado y secado', precio: 2000, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', cu: 'por cama' } }
     ] },
     { key: 'living', titulo: 'Living y comedor', items: [
       { id: 'tapiz', min: 6, nombre: 'Limpiar manchas de los cojines del sillón', det: 'Por si prefieres limpiarlos en vez de cambiarlos. Aspirar el sillón completo, con sus cojines, ya está en el precio base', precio: 2000 }
@@ -1346,7 +1346,7 @@ function actualizar() {
           var sel = modoDe(it).id;
           mw.querySelectorAll('input[type=radio]').forEach(function (r) { r.checked = r.value === sel; });
         }
-        p.innerHTML = on ? '<span class="up">+' + clp(q * precioUnit(it)) + '</span>' : '+' + (it.q.fija ? clp(q * it.precio) : clp(it.precio) + ' c/u');
+        p.innerHTML = on ? '<span class="up">+' + clp(q * precioUnit(it)) + '</span>' : '+' + (it.q.fija ? clp(q * it.precio) : clp(it.precio) + ' ' + (it.q.cu || 'c/u'));
       } else {
         p.innerHTML = on ? '<span class="up">+' + clp(it.precio) + '</span>' : '+' + clp(it.precio);
       }
