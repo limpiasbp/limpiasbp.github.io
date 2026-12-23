@@ -531,6 +531,41 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .ac-l > strong { display: block; margin: 2px 0; }
 .ac-l .bco { margin: 8px 0 0; padding: 0; border: 0; gap: 4px 14px; align-items: center; }
 @media (max-width: 420px) { #adm-tabs-sec .seg-b { padding: 12px 5px; font-size: 14px; } }
+.uti { border: 1px solid rgba(0,0,0,.14); border-radius: 12px; padding: 14px; margin: 14px 0; }
+.uti-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.uti h3 { margin: 0; font-size: 17px; }
+.uti-top div { display: flex; gap: 6px; }
+.uti-top .seg-b { padding: 6px 12px; font-size: 13px; }
+.uti-ley { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 12px; margin: 14px 0 10px; }
+.uti-ley span { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.uti-ley i, .uti-tip i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.uti-ley b { display: block; font-size: 20px; line-height: 1.3; }
+@media (max-width: 520px) { .uti-ley { grid-template-columns: 1fr 1fr; } }
+.uti-g { position: relative; height: 236px; margin: 22px 0 0 58px; }
+.uti-ln { position: absolute; left: 0; right: 0; border-top: 1px solid var(--track); }
+.uti-ln.cero { border-color: var(--muted); }
+.uti-ln span { position: absolute; right: 100%; margin-right: 8px; top: -.7em; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.uti-ms { position: absolute; inset: 0; display: flex; }
+.uti-m { position: relative; flex: 1 1 0; min-width: 0; display: flex; justify-content: center; gap: 2px; border: 0; padding: 0 5px; background: none; box-shadow: none !important; transform: none !important; font: inherit; color: inherit; border-radius: 8px; cursor: pointer; }
+.uti-m.uno { gap: clamp(20px, 9vw, 72px); }
+.uti-m:hover, .uti-m[aria-expanded="true"] { background: rgba(92,207,184,.1); }
+.uti-b { position: relative; flex: 0 1 24px; height: 100%; }
+.uti-b i { position: absolute; left: 0; right: 0; }
+.uti-b em { position: absolute; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.uti-x { display: flex; margin: 8px 0 0 58px; }
+.uti-x span { flex: 1 1 0; min-width: 0; text-align: center; font-size: 12px; color: var(--muted); }
+.uti-tip { position: absolute; z-index: 3; bottom: calc(100% + 6px); transform: translateX(-50%); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(14,59,50,.16); padding: 8px 10px; font-size: 13px; pointer-events: none; white-space: nowrap; }
+.uti-tip p { display: flex; align-items: center; gap: 6px; margin: 3px 0 0; }
+.uti-tip p b { margin-left: auto; padding-left: 14px; }
+.uti details { margin-top: 12px; font-size: 13px; }
+.uti summary { cursor: pointer; color: var(--accent-text); font-weight: 600; }
+.uti-tb { overflow-x: auto; }
+.uti table { width: 100%; border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.uti th, .uti td { text-align: right; padding: 7px 6px; border-top: 1px solid var(--line); white-space: nowrap; }
+.uti th:first-child, .uti td:first-child { text-align: left; padding-left: 0; }
+.uti .hint { margin: 10px 0 0; }
+.uti .hint a { color: var(--accent-text); }
+@media (max-width: 520px) { .uti table { font-size: 12px; } .uti th, .uti td { padding: 7px 0 7px 6px; } }
 .adm-h { margin: 18px 0 4px; font-size: 17px; }
 .adm-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid rgba(0,0,0,.1); }
 .adm-row small { display: block; opacity: .75; }
@@ -772,6 +807,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <div class="lg-tabs tabs-sec" id="adm-tabs-sec" role="group" aria-label="Sección"><button type="button" class="seg-b" id="adm-s-est" aria-pressed="true">Estadísticas</button><button type="button" class="seg-b" id="adm-s-per" aria-pressed="false">Perfiles</button><button type="button" class="seg-b" id="adm-s-cal" aria-pressed="false">Calendario</button><button type="button" class="seg-b" id="adm-s-his" aria-pressed="false">Historial</button></div>
       <div id="adm-sec-est">
       <div class="adm-grid" id="adm-stats"></div>
+      <div class="uti" id="adm-uti"></div>
       <h3 class="adm-h">Reservas por mes</h3><div id="adm-meses"></div>
       <h3 class="adm-h">Tipos de servicio más pedidos</h3><div id="adm-tipos"></div>
       </div>
@@ -2065,7 +2101,7 @@ function lgConfirmar(e) {
     else lgMsg('lg-msg', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo confirmar. Reintenta.');
   });
 }
-function lgAdminToken(t) { if ((t || null) !== LG.admin) { cacheBorrar('a'); LG.admCu = LG.admSv = LG.admNum = null; AC.dia = null; admCalPintar(); } LG.admin = t || null; LG.admCargado = false; try { if (t) localStorage.setItem('limpia_adm', t); else localStorage.removeItem('limpia_adm'); } catch (e) {} }
+function lgAdminToken(t) { if ((t || null) !== LG.admin) { cacheBorrar('a'); cacheBorrar('u'); LG.admCu = LG.admSv = LG.admNum = null; AC.dia = null; admCalPintar(); } LG.admin = t || null; LG.admCargado = false; try { if (t) localStorage.setItem('limpia_adm', t); else localStorage.removeItem('limpia_adm'); } catch (e) {} }
 function admEl(tag, txt, cls) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
 function admPesos(n) { return '$' + Number(n || 0).toLocaleString('es-CL'); }
 function admPost(obj) { var tok = obj.token = LG.admin; return lgPost(obj).then(function (j) { if (LG.admin !== tok) return null; if (j && j.error === 'sesion') { lgAdminToken(null); lgMsg('lg-msg', 'La sesión de administrador venció. Vuelve a entrar.'); lgVista(); return null; } return j; }); }
@@ -2118,6 +2154,8 @@ function lgAdminCargar(parcial) {
   if (!parcial) {
     LG.admTs = Date.now(); lgMsg('adm-msg', 'Cargando…', true);
     var c = cacheLeer('a', LG.admin); if (c) { try { admStatsPintar(c); lgMsg('adm-msg', 'Actualizando…', true); } catch (e) { cacheBorrar('a'); } }
+    var cu = cacheLeer('u', LG.admin); admUtilidad(cu);
+    admPost({ accion: 'adminUtilidad' }).then(function (j) { if (!j) return; if (j.ok) cacheGuardar('u', LG.admin, j); else if (cu) return; admUtilidad(j); });
     admPost({ accion: 'adminServicios' }).then(function (j) { if (!j) return; LG.admSv = j; admServ(); });
   }
   admPost({ accion: 'adminStats' }).then(function (j) {
@@ -2146,6 +2184,57 @@ function admTorta(total, com, titulo) {
     var m = admEl('small'); m.appendChild(admEl('strong', admPesos(x[1]))); m.appendChild(document.createTextNode(' · ' + pct)); L.appendChild(i); L.appendChild(admEl('span', x[0])); L.appendChild(m); T.appendChild(L);
   });
   K.appendChild(svg); K.appendChild(T); C.appendChild(K); return C;
+}
+/* Ingresos, costos, gastos y utilidad por mes: se leen de la pestaña Utilidad de la planilla de operaciones. */
+var UTI_SER = [['ing', 'Ingresos', '#4A84C4'], ['cos', 'Costos', '#D9952B'], ['gas', 'Gastos', '#A8432A'], ['uti', 'Utilidad', '#1B9480']], UTI_VER = 'hoy';
+function utiPesos(n) { return (n < 0 ? '−' : '') + admPesos(Math.abs(n)); }
+function utiEje(n) { return (n < 0 ? '−' : '') + '$' + (Math.abs(n) >= 1e6 ? (Math.abs(n) / 1e6).toLocaleString('es-CL') + ' M' : n && Math.abs(n) >= 1000 ? (Math.abs(n) / 1000).toLocaleString('es-CL') + ' mil' : Math.abs(n)); }
+function admUtilidad(j) {
+  var C = document.getElementById('adm-uti'), abierta = !!C.querySelector('details[open]'); C.textContent = '';
+  var top = admEl('div', null, 'uti-top'), sel = admEl('div'); top.appendChild(admEl('h3', 'Ingresos, costos, gastos y utilidad')); C.appendChild(top);
+  if (!j || !j.ok) { C.appendChild(admEl('p', j ? 'No se pudieron leer los datos de la planilla. Toca Actualizar para reintentar.' : 'Leyendo la planilla…', 'hint')); return; }
+  sel.setAttribute('role', 'group'); sel.setAttribute('aria-label', 'Qué limpiezas incluir');
+  [['hoy', 'Hasta hoy'], ['mes', 'Con lo agendado']].forEach(function (x) { var b = admEl('button', x[1], 'seg-b'); b.type = 'button'; b.setAttribute('aria-pressed', String(UTI_VER === x[0])); b.addEventListener('click', function () { UTI_VER = x[0]; admUtilidad(j); C.querySelector('[aria-pressed="true"]').focus(); }); sel.appendChild(b); });
+  top.appendChild(sel);
+  var con = j[UTI_VER].filter(function (m) { return m.n || UTI_SER.some(function (s) { return m[s[0]]; }); }), D = con.slice(-12), uno = D.length === 1;
+  var ley = admEl('div', null, 'uti-ley');
+  UTI_SER.forEach(function (s) { var d = admEl('div'), t = admEl('span'), i = admEl('i'); i.style.background = s[2]; t.appendChild(i); t.appendChild(document.createTextNode(s[1])); d.appendChild(t); d.appendChild(admEl('b', utiPesos(con.reduce(function (a, m) { return a + m[s[0]]; }, 0)))); ley.appendChild(d); });
+  C.appendChild(ley);
+  if (D.length) {
+    var max = 0, min = 0; D.forEach(function (m) { UTI_SER.forEach(function (s) { max = Math.max(max, m[s[0]]); min = Math.min(min, m[s[0]]); }); });
+    var bruto = (max - min) / 4 || 1, pot = Math.pow(10, Math.floor(Math.log(bruto) / Math.LN10)), paso = [1, 2, 2.5, 5, 10].map(function (x) { return x * pot; }).filter(function (x) { return x >= bruto; })[0];
+    max = Math.ceil(max / paso) * paso; min = Math.floor(min / paso) * paso;
+    var y = function (v) { return (max - v) / (max - min) * 100; }, G = admEl('div', null, 'uti-g'), M = admEl('div', null, 'uti-ms'), X = admEl('div', null, 'uti-x'), tip = null, fijo = null;
+    for (var v = min; v <= max + paso / 2; v += paso) { var ln = admEl('div', null, 'uti-ln' + (Math.abs(v) < paso / 2 ? ' cero' : '')); ln.style.top = y(v) + '%'; ln.appendChild(admEl('span', utiEje(Math.round(v)))); G.appendChild(ln); }
+    var cerrar = function () { if (tip) tip.remove(); tip = null; [].forEach.call(M.children, function (b) { b.setAttribute('aria-expanded', 'false'); }); };
+    var abrir = function (b, m) {
+      cerrar(); tip = admEl('div', null, 'uti-tip'); tip.appendChild(admEl('strong', m.m + ' · ' + m.n + (m.n === 1 ? ' limpieza' : ' limpiezas')));
+      UTI_SER.forEach(function (s) { var p = admEl('p'), i = admEl('i'); i.style.background = s[2]; p.appendChild(i); p.appendChild(document.createTextNode(s[1])); p.appendChild(admEl('b', utiPesos(m[s[0]]))); tip.appendChild(p); });
+      G.appendChild(tip); b.setAttribute('aria-expanded', 'true'); var w = tip.offsetWidth / 2, c = b.offsetLeft + b.offsetWidth / 2; tip.style.left = Math.max(w - 40, Math.min(G.offsetWidth - w, c)) + 'px';
+    };
+    D.forEach(function (m) {
+      var b = admEl('button', null, 'uti-m' + (uno ? ' uno' : '')); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+      b.setAttribute('aria-label', m.m + '. ' + UTI_SER.map(function (s) { return s[1] + ' ' + utiPesos(m[s[0]]); }).join('. '));
+      UTI_SER.forEach(function (s) {
+        var n = m[s[0]], w = admEl('span', null, 'uti-b'), i = admEl('i'); i.style.background = s[2]; i.style.top = y(Math.max(n, 0)) + '%'; i.style.bottom = 100 - y(Math.min(n, 0)) + '%'; i.style.borderRadius = n < 0 ? '0 0 4px 4px' : '4px 4px 0 0'; w.appendChild(i);
+        if (uno) { var e = admEl('em', utiPesos(n)); if (n < 0) e.style.top = 'calc(' + y(n) + '% + 3px)'; else e.style.bottom = 'calc(' + (100 - y(n)) + '% + 3px)'; w.appendChild(e); }
+        b.appendChild(w);
+      });
+      b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !uno) abrir(b, m); });
+      b.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { fijo = null; cerrar(); } });
+      b.addEventListener('click', function () { if (fijo === b) { fijo = null; cerrar(); } else { abrir(b, m); fijo = b; } });
+      b.addEventListener('blur', function () { fijo = null; cerrar(); });
+      M.appendChild(b); X.appendChild(admEl('span', D.length > 2 ? m.m.slice(0, 3) + ' ' + m.m.slice(-2) : m.m));
+    });
+    G.appendChild(M); C.appendChild(G); C.appendChild(X);
+    var det = admEl('details'), caja = admEl('div', null, 'uti-tb'), tb = admEl('table'), tr = admEl('tr'); det.open = abierta; det.appendChild(admEl('summary', 'Ver tabla'));
+    ['Mes'].concat(UTI_SER.map(function (s) { return s[1]; })).forEach(function (t) { tr.appendChild(admEl('th', t)); }); tb.appendChild(tr);
+    D.forEach(function (m) { var f = admEl('tr'); f.appendChild(admEl('td', m.m.slice(0, 3) + ' ' + m.m.slice(-4))); UTI_SER.forEach(function (s) { f.appendChild(admEl('td', utiPesos(m[s[0]]))); }); tb.appendChild(f); });
+    caja.appendChild(tb); det.appendChild(caja); C.appendChild(det);
+  } else C.appendChild(admEl('p', 'Aún no hay movimientos.', 'hint'));
+  var nota = admEl('p', 'Costos: pago a limpiadores, lavandería y traslado. Gastos: compras registradas. ', 'hint');
+  if (/^https:\/\/docs\.google\.com\//.test(j.url || '')) { var a = admEl('a', 'Abrir planilla'); a.href = j.url; a.target = '_blank'; a.rel = 'noopener'; nota.appendChild(a); }
+  C.appendChild(nota);
 }
 function admStatsPintar(j) {
   var r = j.reservas, c = j.cuentas, nu = LG.admNum || j.num || { l: '–', p: '–' }, g = document.getElementById('adm-stats'); g.textContent = ''; var tt = admEl('div', null, 'adm-tortas'); tt.appendChild(admTorta(r.ingresos, r.comision, 'Ingresos totales')); tt.appendChild(admTorta(r.ingresosProx, r.comisionProx, 'Ingresos próximos')); tt.appendChild(admTorta(r.ingresos - r.ingresosProx, r.comision - r.comisionProx, 'Ingresos recibidos')); g.appendChild(tt);
