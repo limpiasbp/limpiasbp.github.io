@@ -907,7 +907,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
             <li>Aspirar y trapear los pisos de todo el departamento.</li>
             <li data-am="Sacar el polvo y limpiar los clósets por fuera y por dentro en los dormitorios.">Cambiar las sábanas por el juego de repuesto y tender las camas, sacar el polvo y limpiar los clósets por fuera y por dentro en los dormitorios.</li>
             <li>Limpiar las superficies de la cocina: mesón, cocina, lavaplatos, superficie de la campana, electrodomésticos por fuera, y microondas, refrigerador y horno por dentro.</li>
-            <li data-am="Sacar el polvo y limpiar las superficies del living y comedor.">Sacar el polvo y limpiar las superficies y muebles del living y comedor, aspirar y limpiar manchas del tapiz del marco del sillón (sin los cojines), y ordenar cojines y objetos.</li>
+            <li data-am="Sacar el polvo y limpiar las superficies del living y comedor.">Sacar el polvo y limpiar las superficies y muebles del living y comedor, aspirar el sillón completo, con sus cojines, limpiar manchas del tapiz del marco del sillón, y ordenar cojines y objetos.</li>
             <li data-am="Limpiar y desinfectar cada baño: inodoro, lavamanos, espejo, ducha o tina y piso.">Limpiar y desinfectar cada baño: inodoro, lavamanos, espejo, ducha o tina y piso, y cambiar las toallas por el juego de repuesto.</li>
             <li>Limpiar rincones, zócalos y detalles, y los vidrios y ventanales.</li>
             <li>Sacar la basura.</li>
@@ -1088,9 +1088,9 @@ var CONFIG = {
   horario: { abre: 480, cierra: 1200, paso: 30, buffer: 0, avisoHoras: 12, avisoUrgenteHoras: 2, meses: 3 },
   /* Paso 1: se estima el tamaño del departamento a partir de dormitorios y baños (ajuste sobre avisos de arriendo de La Serena, ver el estudio de respaldo).
      Paso 2: con ese tamaño se calcula el precio base y el tiempo. El precio base incluye pisos de todo el departamento, cambio de sábanas y toallas, camas, polvo y clósets de los dormitorios,
-     superficies, refrigerador y horno de la cocina y del living y comedor, limpieza y desinfección de los baños, basura y una revisión rápida. */
+     superficies, refrigerador y horno de la cocina y del living y comedor, aspirado del sillón, limpieza y desinfección de los baños, basura y una revisión rápida. */
   tamano: { base: 18, porDorm: 8.4, porBano: 15, extra4: 35 }, /* m² = base + porDorm × dormitorios + porBano × baños, y +extra4 con 4 dormitorios */
-  precio: { fijo: 8200, porM2: 220 }, /* precio base = fijo + porM2 × m² estimados */
+  precio: { fijo: 9700, porM2: 220 }, /* precio base = fijo + porM2 × m² estimados. El fijo incluye $1.500 por aspirar el sillón completo */
   tiempo: { fijo: 60, porM2: 1.2, max2D2B: 180, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras no suman tiempo porque no hay datos que los respalden. */
   /* std: tarea típica de un recambio. rep: el espacio se repite por baño o por dormitorio. q: se cobra por cantidad. */
   espacios: [
@@ -1102,7 +1102,7 @@ var CONFIG = {
       { id: 'sabanas', min: 6, nombre: 'Lavar las sábanas usadas de todas las camas', det: 'Lavado y secado del juego usado de cada cama. Se cobra por cama', precio: 1000, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', fija: true } }
     ] },
     { key: 'living', titulo: 'Living y comedor', items: [
-      { id: 'tapiz', min: 6, nombre: 'Aspirar y limpiar manchas de los cojines del sillón', det: 'Por si prefieres limpiarlos en vez de cambiarlos. La limpieza del marco del sillón ya está en el precio base', precio: 3000 }
+      { id: 'tapiz', min: 6, nombre: 'Limpiar manchas de los cojines del sillón', det: 'Por si prefieres limpiarlos en vez de cambiarlos. Aspirar el sillón completo, con sus cojines, ya está en el precio base', precio: 2000 }
     ] },
     { key: 'terraza', titulo: 'Terraza o balcón', oculto: true, items: [
       { id: 'terraza', min: 9, nombre: 'Barrer y limpiar muebles y baranda de la terraza o balcón', det: 'Piso y mobiliario exterior. El precio sube con el tamaño del departamento', precio: 2500, escala: 'm2' }
@@ -1262,7 +1262,7 @@ function rangoTxt(d, b) { return durTxt(baseMin(d, b)) + ' y ' + durTxt(topeMin(
 function calcular() {
   var m2 = m2Est(S.dorm, S.banos), pb = baseTotal(S.dorm, S.banos), lineas = [], sub = 0, mins = baseMin(S.dorm, S.banos);
   var dd = S.dorm + (S.dorm === 1 ? ' dormitorio' : ' dormitorios') + ', ' + S.banos + (S.banos === 1 ? ' baño' : ' baños') + ', unos ' + m2 + ' m²';
-  lineas.push({ t: mins, n: 'Precio base', d: dd + '. ' + (S.sinAm ? 'Incluye pisos, polvo y clósets de dormitorios, superficies, refrigerador y horno de la cocina, living y comedor, rincones, zócalos y vidrios, basura, revisión rápida e informe de daños o faltantes con fotos' : 'Incluye pisos, cambio de sábanas y toallas, camas, polvo y clósets de dormitorios, superficies, refrigerador y horno de la cocina, living y comedor, rincones, zócalos y vidrios, basura, revisión rápida e informe de daños o faltantes con fotos'), m: pb, base: true });
+  lineas.push({ t: mins, n: 'Precio base', d: dd + '. ' + (S.sinAm ? 'Incluye pisos, polvo y clósets de dormitorios, superficies, refrigerador y horno de la cocina, living y comedor, rincones, zócalos y vidrios, basura, revisión rápida e informe de daños o faltantes con fotos' : 'Incluye pisos, cambio de sábanas y toallas, camas, polvo y clósets de dormitorios, superficies, refrigerador y horno de la cocina, living y comedor, aspirado del sillón, rincones, zócalos y vidrios, basura, revisión rápida e informe de daños o faltantes con fotos'), m: pb, base: true });
   sub += pb;
   if (S.sinAm) { var ds = descSinAm(); sub -= ds; lineas.push({ n: 'Departamento sin amoblar', d: CONFIG.sinAmoblar.pct + '% de descuento sobre el precio base', m: -ds }); }
   var subs = {};
@@ -1415,7 +1415,7 @@ var BASE_TAREAS = {
   cocina: ['Mesón, cocina y lavaplatos', 'Superficie de la campana', 'Electrodomésticos por fuera', 'Microondas por dentro', 'Refrigerador por dentro (repisas, cajones y gomas)', 'Horno por dentro (desengrasado interior)'],
   banos: ['Limpiar y desinfectar inodoro, lavamanos y espejo', 'Limpiar y desinfectar ducha o tina', 'Limpiar el piso', 'Cambiar las toallas por el juego de repuesto que provee el propietario'],
   dorm: ['Cambiar las sábanas por el juego de repuesto que provee el propietario', 'Tender la cama', 'Sacar el polvo', 'Clóset por fuera y por dentro'],
-  living: ['Sacar el polvo y limpiar superficies y muebles', 'Aspirar y limpiar manchas del tapiz del marco del sillón (sin los cojines)', 'Ordenar cojines y objetos']
+  living: ['Sacar el polvo y limpiar superficies y muebles', 'Aspirar el sillón completo, con sus cojines', 'Limpiar manchas del tapiz del marco del sillón (las manchas de los cojines son un extra)', 'Ordenar cojines y objetos']
 };
 function unidadQ(it) { var n = qtyDe(it); return n + ' ' + (n === 1 ? it.q.unidad.replace(/s$/, '') : it.q.unidad); }
 function textoRepo() {
