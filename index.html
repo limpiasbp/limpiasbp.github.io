@@ -1097,7 +1097,8 @@ var CONFIG = {
   /* std: tarea típica de un recambio. rep: el espacio se repite por baño o por dormitorio. q: se cobra por cantidad. */
   espacios: [
     { key: 'sarro', titulo: 'Baños', items: [
-      { id: 'sarro', min: 9, nombre: 'Sacar sarro en todos los baños', det: 'Ducha, tina y grifería de cada baño, con producto especial. Se cobra por baño', precio: 2000, q: { unidad: 'baños', def: 'banos', fija: true } }
+      { id: 'sarro', min: 9, nombre: 'Sacar sarro en todos los baños', det: 'Ducha, tina y grifería de cada baño, con producto especial. Se cobra por baño', precio: 2000, q: { unidad: 'baños', def: 'banos', fija: true } },
+      { id: 'oxido', min: 9, nombre: 'Quitar óxido en todos los baños', det: 'Manchas de óxido en grifería, accesorios y sanitarios, con producto especial. Se cobra por baño', precio: 2000, q: { unidad: 'baños', def: 'banos', fija: true } }
     ] },
     { key: 'sabanas', titulo: 'Dormitorios', items: [
       { id: 'sabanas', min: 6, nombre: 'Lavar las sábanas usadas de todas las camas', det: 'Lavado y secado del juego usado de cada cama. Se cobra por cama', precio: 1000, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', fija: true } }
