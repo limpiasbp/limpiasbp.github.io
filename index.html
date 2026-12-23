@@ -1090,7 +1090,7 @@ var CONFIG = {
      Paso 2: con ese tamaño se calcula el precio base y el tiempo. El precio base incluye pisos de todo el departamento, cambio de sábanas y toallas, camas, polvo y clósets de los dormitorios,
      superficies, refrigerador y horno de la cocina y del living y comedor, aspirado del sillón, limpieza y desinfección de los baños, basura y una revisión rápida. */
   tamano: { base: 18, porDorm: 8.4, porBano: 15, extra4: 35 }, /* m² = base + porDorm × dormitorios + porBano × baños, y +extra4 con 4 dormitorios */
-  precio: { fijo: 9700, porM2: 171 }, /* precio base = fijo + porM2 × m² estimados. El fijo incluye $1.500 por aspirar el sillón completo */
+  precio: { fijo: 10000, porM2: 150 }, /* precio base = fijo + porM2 × m² estimados. El fijo incluye $1.500 por aspirar el sillón completo */
   tiempo: { fijo: 60, porM2: 1.2, max2D2B: 180, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras no suman tiempo porque no hay datos que los respalden. */
   /* std: tarea típica de un recambio. rep: el espacio se repite por baño o por dormitorio. q: se cobra por cantidad. */
   espacios: [
@@ -1109,7 +1109,7 @@ var CONFIG = {
     ] },
     { key: 'ropa', titulo: 'Ropa blanca y cierre', items: [
       { id: 'toallas', min: 1, nombre: 'Lavar las toallas usadas', det: 'Por persona. Lavado y secado de las toallas usadas', precio: 1000, std: true, corto: 'toallas', q: { unidad: 'personas', def: 4 } },
-      { id: 'repo', min: 6, nombre: 'Reponer artículos de aseo', det: function () { return textoRepo(); }, precio: 2000 },
+      { id: 'repo', min: 6, nombre: 'Reponer artículos de aseo', det: function () { return textoRepo() + '. Se cobra por baño'; }, precio: 1000, q: { unidad: 'baños', def: 'banos', fija: true } },
     ] }
   ],
   recargos: [],
