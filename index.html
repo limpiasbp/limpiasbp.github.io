@@ -496,7 +496,8 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-s { border: 1px solid rgba(0,0,0,.14); border-radius: 12px; padding: 10px 12px; }
 .adm-s b { display: block; font-size: 22px; }
 .adm-s span { font-size: 12px; opacity: .75; }
-.adm-tortas { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.adm-tortas { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 640px) { .adm-tortas { grid-template-columns: 1fr 1fr; } .adm-torta:nth-child(3) { grid-column: 1 / -1; } }
 .adm-torta { min-width: 0; border: 1px solid rgba(0,0,0,.14); border-radius: 12px; padding: 12px; }
 .adm-torta h3 { margin: 0 0 10px; font-size: 15px; line-height: 1.25; }
 @media (max-width: 420px) { .adm-torta h3 { font-size: 14px; } }
@@ -2135,7 +2136,7 @@ function admTorta(total, com, titulo) {
   K.appendChild(svg); K.appendChild(T); C.appendChild(K); return C;
 }
 function admStatsPintar(j) {
-  var r = j.reservas, c = j.cuentas, nu = LG.admNum || j.num || { l: '–', p: '–' }, g = document.getElementById('adm-stats'); g.textContent = ''; var tt = admEl('div', null, 'adm-tortas'); tt.appendChild(admTorta(r.ingresos, r.comision, 'Ingresos totales')); tt.appendChild(admTorta(r.ingresosProx, r.comisionProx, 'Ingresos próximos')); g.appendChild(tt);
+  var r = j.reservas, c = j.cuentas, nu = LG.admNum || j.num || { l: '–', p: '–' }, g = document.getElementById('adm-stats'); g.textContent = ''; var tt = admEl('div', null, 'adm-tortas'); tt.appendChild(admTorta(r.ingresos, r.comision, 'Ingresos totales')); tt.appendChild(admTorta(r.ingresosProx, r.comisionProx, 'Ingresos próximos')); tt.appendChild(admTorta(r.ingresos - r.ingresosProx, r.comision - r.comisionProx, 'Ingresos recibidos')); g.appendChild(tt);
   [['Reservas totales', r.total], ['Realizadas', r.pasadas], ['Próximas', r.proximas], ['Próx. 30 días', r.prox30], ['Horas de limpieza', r.horas], ['Limpiadores', nu.l, 'adm-st-l'], ['Propietarios', nu.p, 'adm-st-p'], ['Cuentas', c.total], ['Con disponibilidad', c.conDisp], ['Horas de equipo (14 días)', c.horasProx14]].forEach(function (x) { var s = admEl('div', null, 'adm-s'), b = admEl('b', String(x[1])); if (x[2]) b.id = x[2]; s.appendChild(b); s.appendChild(admEl('span', x[0])); g.appendChild(s); });
   var M = document.getElementById('adm-meses'); M.textContent = '';
   if (!j.meses.length) M.appendChild(admEl('p', 'Aún no hay reservas.', 'hint'));
