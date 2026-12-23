@@ -960,7 +960,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
           </div>
           <div class="field wide">
             <label for="in-mail">Correo de tu cuenta <span class="opc">(opcional)</span></label>
-            <input class="input" id="in-mail" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="Para ver tus servicios en tu perfil">
+            <input class="input" id="in-mail" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="Te enviamos ahí el detalle de tu reserva">
           </div>
           <div class="field wide">
             <label for="in-dir">Dirección del departamento</label>
@@ -1786,7 +1786,7 @@ document.getElementById('copy').addEventListener('click', function () {
     .then(function (r) { return r.json(); })
     .then(function (j) {
       if (j && j.ok) {
-        mostrarRes('✓ Reserva enviada para el ' + ct + ' Bloqueamos tu horario y te contactaremos al teléfono que indicaste para coordinar el acceso y las llaves.' + (copiado ? ' Copiamos el resumen de tu cotización para que lo puedas pegar en Notas o en un mensaje de WhatsApp.' : ''), true);
+        mostrarRes('✓ Reserva enviada para el ' + ct + ' Bloqueamos tu horario y te contactaremos al teléfono que indicaste para coordinar el acceso y las llaves.' + (copiado ? ' Copiamos el resumen de tu cotización para que lo puedas pegar en Notas o en un mensaje de WhatsApp.' : '') + (j.correo ? ' También te enviamos el detalle a ' + payload.correo + '; si no lo ves, revisa spam.' : ''), true);
         S.dia = null; S.hora = null; S.reservado = true;
       } else if (j && j.error === 'ocupado') {
         mostrarRes('Ese horario se acaba de ocupar. Elige otro, por favor.', false);
