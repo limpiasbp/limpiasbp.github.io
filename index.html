@@ -593,6 +593,9 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-row.his > div { flex: 1 1 240px; min-width: 0; }
 .adm-row.his small { opacity: 1; color: var(--muted); }
 .his-c { display: block; font-size: 14px; }
+.his-p { display: flex; align-items: center; gap: 8px; width: fit-content; padding: 6px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
+.his-p input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent-text); cursor: pointer; }
+.his-p.si { color: var(--accent-text); }
 .cd-listo { display: grid; gap: 10px; margin-top: 10px; } .cd-listo:empty { display: none; }
 #cd .field[hidden] { display: none; }
 .adm-row.his .his-e { color: var(--ink); font-weight: 600; margin-bottom: 2px; }
@@ -2852,9 +2855,20 @@ function certFila(s) {
   b.addEventListener('click', function () { certAbrir(s); });
   return b;
 }
+/* Pago del cliente a LimpIA. Es el mismo dato que muestra el certificado. */
+function cobroFila(s) {
+  var l = admEl('label', null, 'his-p' + (s.cobrado ? ' si' : '')), i = document.createElement('input'), t = admEl('span', s.cobrado ? 'Pago recibido el ' + s.cobrado.split('-').reverse().join('-') : 'Pago recibido');
+  i.type = 'checkbox'; i.checked = !!s.cobrado; l.appendChild(i); l.appendChild(t);
+  i.addEventListener('change', function () {
+    var f = i.checked ? clave(new Date()) : ''; i.disabled = true; t.textContent = 'Guardando…';
+    var fin = function (r) { if (r && r.ok) { s.cobrado = f; if (s.cert) s.cert.pago = f; } admServ(); lgMsg('adm-msg', r && r.ok ? (f ? 'Pago marcado como recibido.' : 'El pago volvió a quedar pendiente.') : 'No se pudo guardar el pago. Intenta de nuevo.', !!(r && r.ok)); };
+    admPost({ accion: 'adminCobrar', id: s.id, fecha: f }).then(fin, function () { fin(null); });
+  });
+  return l;
+}
 function certAbrir(s) {
   var D = document.getElementById('cd'), C = document.getElementById('cd-cuerpo'), F = admEl('form', null, 'lg-form'), tl = function (x) { return String(x.tel || '').replace(/\D/g, '').slice(-9); };
-  var ant = LG.admSv.servicios.filter(function (x) { return x.cert && tl(x) && tl(x) === tl(s); }).sort(function (a, b) { return b.cert.n - a.cert.n; })[0], c = s.cert || { cliente: ant ? ant.cert.cliente : s.nombre || '', pago: '' };
+  var ant = LG.admSv.servicios.filter(function (x) { return x.cert && tl(x) && tl(x) === tl(s); }).sort(function (a, b) { return b.cert.n - a.cert.n; })[0], c = s.cert || { cliente: ant ? ant.cert.cliente : s.nombre || '', pago: s.cobrado || '' };
   var campo = function (id, et, inp) { var d = admEl('div', null, 'field'), l = admEl('label', et); l.htmlFor = inp.id = id; d.appendChild(l); d.appendChild(inp); return d; };
   document.getElementById('cd-tit').textContent = s.cert ? 'Certificado N° ' + certNum(s.cert.n) : 'Emitir certificado'; C.textContent = '';
   var nom = admEl('input', null, 'input'), est = admEl('select', null, 'input'), fec = admEl('input', null, 'input'), ok = admEl('button', s.cert ? 'Actualizar certificado' : 'Emitir certificado', 'btn'), msg = admEl('p', null, 'lg-msg'), L = admEl('div', null, 'cd-listo');
@@ -2874,7 +2888,7 @@ function certAbrir(s) {
     e.preventDefault(); ok.disabled = true; L.textContent = ''; msg.textContent = 'Emitiendo…'; msg.classList.remove('ok');
     admPost({ accion: 'adminCertificar', id: s.id, cliente: nom.value, pago: est.value ? fec.value : '' }).then(function (r) {
       ok.disabled = false; if (!r || !r.ok) { msg.textContent = 'No se pudo emitir el certificado. Intenta de nuevo.'; return; }
-      s.cert = r.cert; admServ(); document.getElementById('cd-tit').textContent = 'Certificado N° ' + certNum(s.cert.n); ok.textContent = 'Actualizar certificado'; msg.textContent = 'Listo. No se envió a nadie: compártelo tú.'; msg.classList.add('ok'); listo();
+      s.cert = r.cert; s.cobrado = r.cert.pago; admServ(); document.getElementById('cd-tit').textContent = 'Certificado N° ' + certNum(s.cert.n); ok.textContent = 'Actualizar certificado'; msg.textContent = 'Listo. No se envió a nadie: compártelo tú.'; msg.classList.add('ok'); listo();
     }, function () { ok.disabled = false; msg.textContent = 'No se pudo emitir el certificado. Revisa tu conexión.'; });
   });
   if (s.cert) listo();
@@ -2888,7 +2902,7 @@ function admServ() {
   if (!j.ok || !j.servicios.length) { S.appendChild(admEl('p', j.ok ? 'No hay servicios recientes.' : 'No se pudieron cargar los servicios.', 'hint')); return; }
   j.servicios.forEach(function (s) {
     var min = function (h) { return Number(h.slice(0, 2)) * 60 + Number(h.slice(3)); }, fin = s.t + (min(s.fin) - min(s.fecha.slice(11))) * 60000, ya = Date.now(), hecha = fin <= ya;
-    var row = admEl('div', null, 'adm-row his ' + (hecha ? 'si' : 'no')), izq = admEl('div'); izq.appendChild(admEl('small', hecha ? '✓ Realizada' : s.t <= ya ? 'En curso' : 'Por realizar', 'his-e')); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision))); if (s.huesped) izq.appendChild(admEl('small', 'Último huésped: ' + s.huesped)); if (hecha && 'cert' in s) izq.appendChild(certFila(s));
+    var row = admEl('div', null, 'adm-row his ' + (hecha ? 'si' : 'no')), izq = admEl('div'); izq.appendChild(admEl('small', hecha ? '✓ Realizada' : s.t <= ya ? 'En curso' : 'Por realizar', 'his-e')); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision))); if (s.huesped) izq.appendChild(admEl('small', 'Último huésped: ' + s.huesped)); if (hecha && 'cert' in s) izq.appendChild(certFila(s)); if ('cobrado' in s) izq.appendChild(cobroFila(s));
     row.appendChild(izq); row.appendChild(admSelLimp(s)); S.appendChild(row);
   });
 }
