@@ -522,14 +522,15 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .pgo-l[hidden] { display: none; }
 .pgo-l li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .pgo-l li b { flex: none; white-space: nowrap; }
+.pgo-l.dep li { display: block; } .pgo-l.dep small { display: block; }
 .pgo-u { flex: 1 0 100%; }
 .pgo-s { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 12px 0; }
 .pgo-s small { flex: 1 0 100%; }
 .pgo-s:empty { display: none; }
-/* Cada limpiador aprobado va en su propia tarjeta. */
-#adm-cuentas .adm-row { border: 1px solid #CFDDD3; border-radius: 14px; background: #FAFBF7; padding: 0 14px 14px; margin-top: 18px; overflow: hidden; }
-#adm-cuentas .adm-row > div:first-child { flex: 1 0 100%; }
-#adm-cuentas .adm-row > div:first-child > strong { display: block; margin: 0 -14px 8px; padding: 10px 14px; background: var(--accent-soft); color: var(--ink); font-size: 17px; }
+/* Cada limpiador o propietario aprobado va en su propia tarjeta. */
+#adm-cuentas .adm-row, #adm-props .adm-row { border: 1px solid #CFDDD3; border-radius: 14px; background: #FAFBF7; padding: 0 14px 14px; margin-top: 18px; overflow: hidden; }
+#adm-cuentas .adm-row > div:first-child, #adm-props .adm-row > div:first-child { flex: 1 0 100%; }
+#adm-cuentas .adm-row > div:first-child > strong, #adm-props .adm-row > div:first-child > strong { display: block; margin: 0 -14px 8px; padding: 10px 14px; background: var(--accent-soft); color: var(--ink); font-size: 17px; }
 .ac-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 12px 0 6px; padding: 10px; border: 1px solid var(--line); border-radius: 16px; }
 .ac-grid > span { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 2px; }
 .ac-d { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 44px; padding: 4px 0; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--ink); font: 500 15px/1 var(--font-body); }
@@ -2226,6 +2227,18 @@ function admPagoFila(a) {
   }
   return C;
 }
+/* Deptos guardados en la cuenta de un propietario. */
+function admDeptos(a) {
+  var C = admEl('div', null, 'pgo'), L = a.props.slice().sort(function (p, q) { return propClave(p).localeCompare(propClave(q), 'es', { numeric: true }); });
+  if (!L.length) { C.appendChild(admEl('small', 'Aún no tiene deptos guardados.')); return C; }
+  var T = admEl('div', null, 'pgo-t'), ver = admEl('button', 'Ver deptos', 'linkbtn'), U = admEl('ul', null, 'pgo-l dep'); ver.type = 'button'; U.hidden = true; ver.setAttribute('aria-expanded', 'false');
+  T.appendChild(admEl('b', String(L.length))); T.appendChild(admEl('span', L.length === 1 ? 'depto guardado' : 'deptos guardados'));
+  L.forEach(function (p) { var li = admEl('li'); li.appendChild(admEl('span', p.dir)); li.appendChild(admEl('small', propDetalle(p))); U.appendChild(li); });
+  ver.addEventListener('click', function () { U.hidden = !U.hidden; ver.textContent = U.hidden ? 'Ver deptos' : 'Ocultar deptos'; ver.setAttribute('aria-expanded', String(!U.hidden)); });
+  C.appendChild(T); C.appendChild(ver); C.appendChild(U);
+  return C;
+}
+function propClave(p) { return [p.dir, p.torre, p.depto].join(' '); }
 /* Total por transferir, y avisos de limpiezas que no quedan en el perfil de nadie. */
 function admPagoTotal(apr) {
   var D = admPagos(), C = admEl('div', null, 'pgo-s'); if (!D) return C;
@@ -2258,7 +2271,7 @@ function admFilas(C, arr, vacio, pend) {
       acc.appendChild(si); acc.appendChild(no);
     });
     if (!pend && a.tipo !== 'propietario' && a.banco != null) acc.insertBefore(admBanco(a, row), acc.firstChild);
-    acc.appendChild(b); row.appendChild(izq); row.appendChild(acc); if (!pend && a.tipo !== 'propietario') row.appendChild(admPagoFila(a)); C.appendChild(row);
+    acc.appendChild(b); row.appendChild(izq); row.appendChild(acc); if (!pend && a.tipo !== 'propietario') row.appendChild(admPagoFila(a)); if (!pend && a.props) row.appendChild(admDeptos(a)); C.appendChild(row);
   });
 }
 /* parcial: después de aprobar, crear o eliminar una cuenta no hace falta volver a pedir los servicios. */
