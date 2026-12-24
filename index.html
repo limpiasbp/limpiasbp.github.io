@@ -1150,7 +1150,8 @@ var CONFIG = {
   espacios: [
     { key: 'sarro', titulo: 'Baños', items: [
       { id: 'sarro', min: 9, nombre: 'Sacar sarro en todos los baños', det: 'Ducha, tina y grifería de cada baño, con producto especial. Se cobra por baño', precio: 1500, q: { unidad: 'baños', def: 'banos', fija: true } },
-      { id: 'oxido', min: 9, nombre: 'Quitar óxido en todos los baños', det: 'Manchas de óxido en grifería, accesorios y sanitarios, con producto especial. Se cobra por baño', precio: 1000, q: { unidad: 'baños', def: 'banos', fija: true } }
+      { id: 'oxido', min: 9, nombre: 'Quitar óxido en todos los baños', det: 'Manchas de óxido en grifería, accesorios y sanitarios, con producto especial. Se cobra por baño', precio: 1000, q: { unidad: 'baños', def: 'banos', fija: true } },
+      { id: 'hongos', min: 9, nombre: 'Quitar hongos (moho) en todos los baños', det: 'Manchas de humedad en techo, paredes, silicona y juntas, con producto especial. Hasta 1 m² por baño. Si la pintura está dañada, puede quedar marca. Se cobra por baño', precio: 3000, q: { unidad: 'baños', def: 'banos', fija: true } }
     ] },
     { key: 'sabanas', titulo: 'Dormitorios', items: [
       { id: 'sabanas', min: 6, nombre: 'Lavar las sábanas usadas', det: '2 sábanas por cama, a $1.000 cada una. Lavado y secado', precio: 2000, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', cu: 'por cama' } }
@@ -1526,6 +1527,7 @@ function textoResumen() {
   L.push('NOTAS');
   L.push('- Las tareas sin extra ya están incluidas en el precio base.');
   L.push('- Lo que no aparece en esta pauta no se hace, y se puede agregar antes de la fecha.');
+  if (c.lineas.some(function (l) { return /hongos/.test(l.n); })) L.push('- El extra de hongos cubre manchas superficiales, hasta 1 m² por baño. El antihongos nunca se mezcla con el quitasarro ni con otros productos: se enjuaga y se ventila entre uno y otro.');
   if (!S.sinAm) L.push('- El propietario provee, una sola vez, 2 juegos de sábanas limpias por cama y 2 juegos de toallas limpias por persona (uno puesto y otro de repuesto). En cada recambio se cambia cada juego usado por el de repuesto, y eso está incluido en el precio base. Lavar las sábanas y toallas usadas es un extra; si no se contrata, las lava el propietario.');
   return L.join('\n');
 }
