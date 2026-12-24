@@ -592,6 +592,9 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-row.his.no { --h: #D9B56A; --hs: #FBF5E6; }
 .adm-row.his > div { flex: 1 1 240px; min-width: 0; }
 .adm-row.his small { opacity: 1; color: var(--muted); }
+.his-c { display: block; font-size: 14px; }
+.cd-listo { display: grid; gap: 10px; margin-top: 10px; } .cd-listo:empty { display: none; }
+#cd .field[hidden] { display: none; }
 .adm-row.his .his-e { color: var(--ink); font-weight: 600; margin-bottom: 2px; }
 .adm-acc { display: flex; gap: 12px; align-items: center; }
 .adm-g { --g: var(--accent-text); --gs: var(--accent-soft); margin-top: 20px; border: 1px solid var(--line); border-left: 6px solid var(--g); border-radius: 14px; overflow: hidden; }
@@ -1122,6 +1125,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 </div>
 
 <dialog class="ld" id="ld" aria-labelledby="ld-tit"><div class="lg-top"><h2 id="ld-tit">Detalle de la limpieza</h2><button type="button" class="linkbtn" id="ld-x">Cerrar</button></div><div id="ld-cuerpo"></div></dialog>
+<dialog class="ld" id="cd" aria-labelledby="cd-tit"><div class="lg-top"><h2 id="cd-tit">Emitir certificado</h2><button type="button" class="linkbtn" id="cd-x">Cerrar</button></div><div id="cd-cuerpo"></div></dialog>
 <script>
 /* Precios editables. Todo en pesos chilenos. */
 var CONFIG = {
@@ -2797,6 +2801,86 @@ function admCalPintar() {
 document.getElementById('ac-prev').addEventListener('click', function () { AC.mes--; AC.dia = null; admCalPintar(); });
 document.getElementById('ac-next').addEventListener('click', function () { AC.mes++; AC.dia = null; admCalPintar(); });
 admCalPintar();
+/* Certificado de servicio en PDF, desde Historial. Se arma aquí mismo, sin librerías. El número lo asigna el servidor y queda guardado en la limpieza. */
+var PDF_W = { n: '278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584'.split(' ').map(Number), b: '278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584'.split(' ').map(Number) };
+function pdfTxt(t) { return String(t == null ? '' : t).replace(/[\u2212\u2010-\u2015]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ').normalize('NFC').replace(/[^\x20-\x7e\xa1-\xff]/g, '?'); }
+function pdfAncho(t, pt, neg) { var W = PDF_W[neg ? 'b' : 'n'], n = 0; t.split('').forEach(function (c) { var k = c.charCodeAt(0); if (k > 126) k = c.normalize('NFD').charCodeAt(0); n += k >= 32 && k <= 126 ? W[k - 32] : 584; }); return n * pt / 1000; }
+function pdfLineas(t, pt, neg, max) {
+  var L = [], a = '';
+  pdfTxt(t).split(' ').forEach(function (p) {
+    while (pdfAncho(p, pt, neg) > max) { var i = p.length - 1; while (i > 1 && pdfAncho(p.slice(0, i), pt, neg) > max) i--; if (a) { L.push(a); a = ''; } L.push(p.slice(0, i)); p = p.slice(i); }
+    var x = a ? a + ' ' + p : p; if (a && pdfAncho(x, pt, neg) > max) { L.push(a); a = p; } else a = x;
+  });
+  if (a || !L.length) L.push(a);
+  return L;
+}
+function certPdf(s) {
+  var c = s.cert, X = 57, W = 498, y = 735, out = [], col = { v: '.059 .42 .341', t: '.114 .169 .145', g: '.318 .388 .353' };
+  var txt = function (t, x, yy, pt, neg, k) { out.push('BT /' + (neg ? 'F2' : 'F1') + ' ' + pt + ' Tf ' + col[k || 't'] + ' rg ' + x.toFixed(2) + ' ' + yy.toFixed(2) + ' Td (' + pdfTxt(t).replace(/[\\()]/g, '\\$&') + ') Tj ET'); };
+  var caja = function (x, yy, w, h, f) { out.push((f ? f + ' rg ' : '') + '.749 .812 .769 RG .75 w ' + [x, yy, w, h].map(function (n) { return n.toFixed(2); }).join(' ') + ' re ' + (f ? 'B' : 'S')); };
+  /* Una fila: cada celda es { w, l: líneas, b: negrita, f: fondo, d: a la derecha }. */
+  var fila = function (C) {
+    var h = Math.max.apply(null, C.map(function (q) { return q.l.length; })) * 15 + 12, x = X; y -= h;
+    C.forEach(function (q) { caja(x, y, q.w, h, q.f); var y0 = y + h / 2 + q.l.length * 7.5 - 11; q.l.forEach(function (t, i) { txt(t, q.d ? x + q.w - 8 - pdfAncho(pdfTxt(t), 11, q.b) : x + 8, y0 - i * 15, 11, q.b); }); x += q.w; });
+  };
+  var verde = '.863 .922 .878', A = 160, dato = function (k, L) { var l = []; L.forEach(function (t) { if (t) l = l.concat(pdfLineas(t, 11, false, W - A - 16)); }); fila([{ w: A, l: [k], b: true, f: verde }, { w: W - A, l: l }]); };
+  var tit = s.titulo.replace(/\s*\([^()]*\)\s*$/, '').replace(/,\s*estacionamiento [^,]*/i, ''), i = tit.search(/,\s*(torre|depto) /i), tp = /\((\d)D(\d)B\)\s*$/.exec(s.titulo), f = s.fecha.slice(0, 10).split('-').reverse().join('-');
+  txt('Comprobante de servicio N° ' + certNum(c.n), X, y - 16, 19, true, 'v'); txt('LimpIA · Martín Marín · limpia.sbp@gmail.com · +56 9 4410 0640', X, y - 34, 11, false, 'g'); y -= 54;
+  dato('Cliente', [c.cliente]); dato('Propiedad', i > 0 ? [tit.slice(0, i), tit.slice(i + 1).trim()] : [tit]);
+  if (tp) dato('Tipo', [tp[1] + (tp[1] === '1' ? ' dormitorio, ' : ' dormitorios, ') + tp[2] + (tp[2] === '1' ? ' baño' : ' baños')]);
+  dato('Servicio', ['Limpieza de recambio']); dato('Fecha', [f + ', ' + s.fecha.slice(11) + (s.fin ? ' a ' + s.fin : '')]); y -= 16;
+  var D = certDetalle(s), M = 130; fila([{ w: W - M, l: ['Detalle'], b: true, f: verde }, { w: M, l: ['Valor'], b: true, f: verde, d: true }]);
+  D.forEach(function (d) { fila([{ w: W - M, l: pdfLineas(d[0], 11, false, W - M - 16) }, { w: M, l: [certPesos(d[1])], d: true }]); });
+  fila([{ w: W - M, l: ['Total'], b: true, f: '.933 .961 .937' }, { w: M, l: [certPesos(s.monto)], b: true, f: '.933 .961 .937', d: true }]); y -= 16;
+  dato('Estado del pago', [c.pago ? 'Recibido el ' + c.pago.split('-').reverse().join('-') : 'Pendiente']); y -= 16;
+  var N = pdfLineas('Comprobante interno del servicio. No es boleta ni factura, no tiene validez tributaria y no reemplaza el documento tributario que corresponda.', 10, false, W - 20), h = N.length * 14 + 16; y -= h; caja(X, y, W, h); N.forEach(function (t, k) { txt(t, X + 10, y + h - 19 - k * 14, 10); });
+  var cont = out.join('\n'), O = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>', '<< /Length ' + cont.length + ' >>\nstream\n' + cont + '\nendstream', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], p = '%PDF-1.4\n', pos = [];
+  O.forEach(function (o, k) { pos.push(p.length); p += (k + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+  var xr = p.length; p += 'xref\n0 7\n0000000000 65535 f \n' + pos.map(function (n) { return ('000000000' + n).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF';
+  var by = new Uint8Array(p.length); for (var k = 0; k < p.length; k++) by[k] = p.charCodeAt(k);
+  return new File([by], 'Comprobante-LimpIA-' + certNum(c.n) + '.pdf', { type: 'application/pdf' });
+}
+function certNum(n) { return ('00' + n).slice(-Math.max(3, String(n).length)); }
+function certPesos(n) { return (n < 0 ? '-' : '') + '$' + String(Math.abs(n)).replace(/\B(?=(\d{3})+$)/g, '.'); }
+/* El detalle sale del texto de la reserva. Si no suma el total, va una sola línea para no mostrar valores que no calzan. */
+function certDetalle(s) {
+  var V = s.valores || [], t = V.reduce(function (a, v) { return a + v[1]; }, 0);
+  return V.length && t === s.monto ? V.map(function (v) { return [/^Precio base/.test(v[0]) ? 'Limpieza base' : v[0].replace(/\s*\([^()]*\)$/, ''), v[1]]; }) : [['Limpieza de recambio', s.monto]];
+}
+function certFila(s) {
+  var b = admEl('button', s.cert ? 'Certificado N° ' + certNum(s.cert.n) : 'Emitir certificado', 'linkbtn his-c'); b.type = 'button';
+  b.addEventListener('click', function () { certAbrir(s); });
+  return b;
+}
+function certAbrir(s) {
+  var D = document.getElementById('cd'), C = document.getElementById('cd-cuerpo'), F = admEl('form', null, 'lg-form'), tl = function (x) { return String(x.tel || '').replace(/\D/g, '').slice(-9); };
+  var ant = LG.admSv.servicios.filter(function (x) { return x.cert && tl(x) && tl(x) === tl(s); }).sort(function (a, b) { return b.cert.n - a.cert.n; })[0], c = s.cert || { cliente: ant ? ant.cert.cliente : s.nombre || '', pago: '' };
+  var campo = function (id, et, inp) { var d = admEl('div', null, 'field'), l = admEl('label', et); l.htmlFor = inp.id = id; d.appendChild(l); d.appendChild(inp); return d; };
+  document.getElementById('cd-tit').textContent = s.cert ? 'Certificado N° ' + certNum(s.cert.n) : 'Emitir certificado'; C.textContent = '';
+  var nom = admEl('input', null, 'input'), est = admEl('select', null, 'input'), fec = admEl('input', null, 'input'), ok = admEl('button', s.cert ? 'Actualizar certificado' : 'Emitir certificado', 'btn'), msg = admEl('p', null, 'lg-msg'), L = admEl('div', null, 'cd-listo');
+  nom.type = 'text'; nom.maxLength = 60; nom.required = true; nom.value = c.cliente; fec.type = 'date'; fec.max = clave(new Date()); fec.value = c.pago || fec.max; ok.type = 'submit'; msg.setAttribute('role', 'status');
+  [['', 'Pendiente'], ['si', 'Recibido']].forEach(function (o) { var e = admEl('option', o[1]); e.value = o[0]; est.appendChild(e); }); est.value = c.pago ? 'si' : '';
+  var cf = campo('cd-fec', 'Fecha del pago', fec), ver = function () { cf.hidden = fec.disabled = !est.value; }; ver(); est.addEventListener('change', ver);
+  C.appendChild(admEl('p', s.titulo + ' · ' + s.fecha.slice(0, 10).split('-').reverse().join('-'), 'hint'));
+  F.appendChild(campo('cd-nom', 'A nombre de', nom)); F.appendChild(campo('cd-est', 'Pago del cliente', est)); F.appendChild(cf);
+  var T = admEl('ul', null, 'pgo-l'); certDetalle(s).concat([['Total', s.monto]]).forEach(function (d) { var li = admEl('li'); li.appendChild(admEl('span', d[0])); li.appendChild(admEl('b', certPesos(d[1]))); T.appendChild(li); }); F.appendChild(T);
+  F.appendChild(ok); C.appendChild(F); C.appendChild(msg); C.appendChild(L);
+  var listo = function () {
+    var a = certPdf(s), u = URL.createObjectURL(a), d = admEl('a', 'Descargar PDF', 'btn'); L.textContent = ''; d.href = u; d.download = a.name; L.appendChild(d);
+    if (navigator.canShare && navigator.canShare({ files: [a] })) { var h = admEl('button', 'Compartir', 'seg-b'); h.type = 'button'; h.addEventListener('click', function () { navigator.share({ files: [a], title: 'Comprobante LimpIA N° ' + certNum(s.cert.n) }).catch(function () {}); }); L.appendChild(h); }
+  };
+  F.addEventListener('input', function () { if (L.firstChild) { L.textContent = ''; msg.textContent = 'Guarda los cambios para descargar el PDF actualizado.'; msg.classList.remove('ok'); } });
+  F.addEventListener('submit', function (e) {
+    e.preventDefault(); ok.disabled = true; L.textContent = ''; msg.textContent = 'Emitiendo…'; msg.classList.remove('ok');
+    admPost({ accion: 'adminCertificar', id: s.id, cliente: nom.value, pago: est.value ? fec.value : '' }).then(function (r) {
+      ok.disabled = false; if (!r || !r.ok) { msg.textContent = 'No se pudo emitir el certificado. Intenta de nuevo.'; return; }
+      s.cert = r.cert; admServ(); document.getElementById('cd-tit').textContent = 'Certificado N° ' + certNum(s.cert.n); ok.textContent = 'Actualizar certificado'; msg.textContent = 'Listo. No se envió a nadie: compártelo tú.'; msg.classList.add('ok'); listo();
+    }, function () { ok.disabled = false; msg.textContent = 'No se pudo emitir el certificado. Revisa tu conexión.'; });
+  });
+  if (s.cert) listo();
+  if (!D.open) D.showModal();
+}
+(function () { var D = document.getElementById('cd'); document.getElementById('cd-x').addEventListener('click', function () { D.close(); }); window.addEventListener('hashchange', function () { if (D.open) D.close(); }); })();
 function admServ() {
   var j = LG.admSv; if (!j || !LG.admCu) return;
   admCalPintar();
@@ -2804,7 +2888,7 @@ function admServ() {
   if (!j.ok || !j.servicios.length) { S.appendChild(admEl('p', j.ok ? 'No hay servicios recientes.' : 'No se pudieron cargar los servicios.', 'hint')); return; }
   j.servicios.forEach(function (s) {
     var min = function (h) { return Number(h.slice(0, 2)) * 60 + Number(h.slice(3)); }, fin = s.t + (min(s.fin) - min(s.fecha.slice(11))) * 60000, ya = Date.now(), hecha = fin <= ya;
-    var row = admEl('div', null, 'adm-row his ' + (hecha ? 'si' : 'no')), izq = admEl('div'); izq.appendChild(admEl('small', hecha ? '✓ Realizada' : s.t <= ya ? 'En curso' : 'Por realizar', 'his-e')); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision))); if (s.huesped) izq.appendChild(admEl('small', 'Último huésped: ' + s.huesped));
+    var row = admEl('div', null, 'adm-row his ' + (hecha ? 'si' : 'no')), izq = admEl('div'); izq.appendChild(admEl('small', hecha ? '✓ Realizada' : s.t <= ya ? 'En curso' : 'Por realizar', 'his-e')); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision))); if (s.huesped) izq.appendChild(admEl('small', 'Último huésped: ' + s.huesped)); if (hecha && 'cert' in s) izq.appendChild(certFila(s));
     row.appendChild(izq); row.appendChild(admSelLimp(s)); S.appendChild(row);
   });
 }
