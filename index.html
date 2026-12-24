@@ -513,6 +513,20 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .bco-av { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: #FDE6D6; color: #A8430F; font-size: 14px; font-weight: 600; }
 .bco-av[hidden] { display: none; }
 .adm-row .bco { flex: 1 0 100%; margin: 4px 0; }
+.pgo { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 8px 12px; border-radius: 10px; background: #F4F4EF; font-size: 14px; }
+.pgo.debe { background: #FBF5E6; }
+.pgo-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.pgo-t b, .pgo-s b { font-size: 18px; }
+.adm-row .pgo small, .pgo-s small { opacity: 1; color: var(--muted); }
+.pgo-l { flex: 1 0 100%; list-style: none; margin: 0; padding: 0; }
+.pgo-l[hidden] { display: none; }
+.pgo-l li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.pgo-l li b { flex: none; white-space: nowrap; }
+.pgo-u { flex: 1 0 100%; }
+.pgo-s { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 12px 0; }
+.pgo-s small { flex: 1 0 100%; }
+.pgo-s:empty { display: none; }
+.adm-g .pgo-s + .adm-row { border-top: 1px solid rgba(0,0,0,.1); }
 .ac-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 12px 0 6px; padding: 10px; border: 1px solid var(--line); border-radius: 16px; }
 .ac-grid > span { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 2px; }
 .ac-d { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 44px; padding: 4px 0; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--ink); font: 500 15px/1 var(--font-body); }
@@ -2147,6 +2161,65 @@ function admBanco(a, row) {
   });
   return b;
 }
+/* Pagos a limpiadores: suma lo que recibe cada uno por sus limpiezas ya terminadas y sin marcar como pagadas. La app no transfiere: solo lleva la cuenta. */
+function admNorm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function admPagos() {
+  var j = LG.admSv, D = { de: {}, sin: 0 }; if (!j || !j.ok) return null;
+  j.servicios.forEach(function (s) {
+    if (!(s.tf < Date.now())) return;
+    if (!s.limpiador) { D.sin++; return; }
+    var k = admNorm(s.limpiador), x = D.de[k] = D.de[k] || { nombre: s.limpiador, pend: [], pag: [] };
+    x[s.pagado ? 'pag' : 'pend'].push(s);
+  });
+  return D;
+}
+function admPagoDe(s) { return s.pagado ? s.pagado.m : s.monto - s.comision; }
+function admSumaPago(l) { return l.reduce(function (n, s) { return n + admPagoDe(s); }, 0); }
+function admLimp(n) { return n + (n === 1 ? ' limpieza' : ' limpiezas'); }
+function admMarcarPago(lista, deshacer) {
+  return admPost({ accion: 'adminPagar', ids: lista.map(function (s) { return s.id; }), total: admSumaPago(lista), deshacer: deshacer ? 1 : 0 }).then(function (r) {
+    if (!r) return;
+    if (r.ok) lgMsg('adm-msg', deshacer ? 'Pago desmarcado. Vuelve a quedar por transferir.' : 'Pago marcado.', true);
+    else lgMsg('adm-msg', r.error === 'cambio' ? 'Los montos cambiaron. Revisa el detalle y vuelve a marcarlo.' : 'No se pudo guardar el pago. Inténtalo de nuevo.');
+    return admPost({ accion: 'adminServicios' }).then(function (j) { if (j && j.ok) { LG.admSv = j; admServ(); } admCuentas(); });
+  });
+}
+function admPagoFila(a) {
+  var C = admEl('div', null, 'pgo'), D = admPagos();
+  if (a.fund) { C.appendChild(admEl('small', 'Tu perfil: tus limpiezas no se suman a las transferencias.')); return C; }
+  if (!D) { C.appendChild(admEl('small', LG.admSv ? 'No se pudieron calcular los pagos. Toca Actualizar.' : 'Calculando pagos…')); return C; }
+  var x = D.de[admNorm(a.nombre)] || { pend: [], pag: [] }, tot = admSumaPago(x.pend), T = admEl('div', null, 'pgo-t'), acc = admEl('span', null, 'adm-acc');
+  C.classList.toggle('debe', x.pend.length > 0);
+  T.appendChild(admEl('span', x.pend.length ? 'Por transferir' : 'Nada por transferir')); if (x.pend.length) { T.appendChild(admEl('b', admPesos(tot))); T.appendChild(admEl('small', admLimp(x.pend.length) + (x.pend.length === 1 ? ' realizada' : ' realizadas'))); }
+  C.appendChild(T);
+  if (x.pend.length) {
+    var ver = admEl('button', 'Ver detalle', 'linkbtn'), pag = admEl('button', 'Marcar como pagado', 'linkbtn'), L = admEl('ul', null, 'pgo-l'); ver.type = pag.type = 'button'; L.hidden = true; ver.setAttribute('aria-expanded', 'false');
+    x.pend.slice().sort(function (p, q) { return p.t - q.t; }).forEach(function (s) { var li = admEl('li'); li.appendChild(admEl('span', prFecha(s.fecha.slice(0, 10)) + ' · ' + s.titulo)); li.appendChild(admEl('b', admPesos(admPagoDe(s)))); L.appendChild(li); });
+    ver.addEventListener('click', function () { L.hidden = !L.hidden; ver.textContent = L.hidden ? 'Ver detalle' : 'Ocultar detalle'; ver.setAttribute('aria-expanded', String(!L.hidden)); });
+    pag.addEventListener('click', function () {
+      var si = admEl('button', 'Sí', 'linkbtn'), no = admEl('button', 'Cancelar', 'linkbtn'); si.type = no.type = 'button';
+      acc.textContent = ''; acc.appendChild(admEl('small', '¿Ya le transferiste ' + admPesos(tot) + '?')); acc.appendChild(si); acc.appendChild(no); no.focus();
+      no.addEventListener('click', admCuentas);
+      si.addEventListener('click', function () { si.disabled = no.disabled = true; admMarcarPago(x.pend, false); });
+    });
+    acc.appendChild(ver); acc.appendChild(pag); C.appendChild(acc); C.appendChild(L);
+  }
+  if (x.pag.length) {
+    var ult = Math.max.apply(null, x.pag.map(function (s) { return s.pagado.t; })), U = x.pag.filter(function (s) { return s.pagado.t === ult; }), P = admEl('small', 'Último pago: ' + admPesos(admSumaPago(U)) + ' el ' + prFecha(clave(new Date(ult))) + ' · ' + admLimp(U.length) + '. ', 'pgo-u'), des = admEl('button', 'Deshacer', 'linkbtn'); des.type = 'button';
+    des.addEventListener('click', function () { des.disabled = true; admMarcarPago(U, true); }); P.appendChild(des); C.appendChild(P);
+  }
+  return C;
+}
+/* Total por transferir, y avisos de limpiezas que no quedan en el perfil de nadie. */
+function admPagoTotal(apr) {
+  var D = admPagos(), C = admEl('div', null, 'pgo-s'); if (!D) return C;
+  var con = {}, fuera = []; apr.forEach(function (a) { con[admNorm(a.nombre)] = a; });
+  var tot = Object.keys(D.de).reduce(function (n, k) { if (con[k] && con[k].fund) return n; if (!con[k] && D.de[k].pend.length) fuera.push(D.de[k].nombre + ' (' + admPesos(admSumaPago(D.de[k].pend)) + ')'); return n + admSumaPago(D.de[k].pend); }, 0);
+  C.appendChild(admEl('span', 'Total por transferir')); C.appendChild(admEl('b', admPesos(tot)));
+  if (fuera.length) C.appendChild(admEl('small', 'Incluye a quienes ya no tienen perfil: ' + fuera.join(', ') + '.'));
+  if (D.sin) C.appendChild(admEl('small', admLimp(D.sin) + (D.sin === 1 ? ' realizada no tiene' : ' realizadas no tienen') + ' limpiador asignado y no se ' + (D.sin === 1 ? 'suma' : 'suman') + '. Asígnalo en Historial.'));
+  return C;
+}
 function admFilas(C, arr, vacio, pend) {
   if (!arr.length) C.appendChild(admEl('p', vacio, 'hint'));
   arr.forEach(function (a) {
@@ -2169,7 +2242,7 @@ function admFilas(C, arr, vacio, pend) {
       acc.appendChild(si); acc.appendChild(no);
     });
     if (!pend && a.tipo !== 'propietario' && a.banco != null) acc.insertBefore(admBanco(a, row), acc.firstChild);
-    acc.appendChild(b); row.appendChild(izq); row.appendChild(acc); C.appendChild(row);
+    acc.appendChild(b); row.appendChild(izq); row.appendChild(acc); if (!pend && a.tipo !== 'propietario') row.appendChild(admPagoFila(a)); C.appendChild(row);
   });
 }
 /* parcial: después de aprobar, crear o eliminar una cuenta no hace falta volver a pedir los servicios. */
@@ -2180,7 +2253,7 @@ function lgAdminCargar(parcial) {
     var c = cacheLeer('a', LG.admin); if (c) { try { admStatsPintar(c); lgMsg('adm-msg', 'Actualizando…', true); } catch (e) { cacheBorrar('a'); } }
     var cu = cacheLeer('u', LG.admin); admUtilidad(cu);
     admPost({ accion: 'adminUtilidad' }).then(function (j) { if (!j) return; if (j.ok) cacheGuardar('u', LG.admin, j); else if (cu) return; admUtilidad(j); });
-    admPost({ accion: 'adminServicios' }).then(function (j) { if (!j) return; LG.admSv = j; admServ(); });
+    admPost({ accion: 'adminServicios' }).then(function (j) { if (!j) return; LG.admSv = j; admServ(); admCuentas(); });
   }
   admPost({ accion: 'adminStats' }).then(function (j) {
     if (!j) return; if (!j.ok) { if (!parcial) lgMsg('adm-msg', 'No se pudieron cargar las estadísticas.'); return; }
@@ -2280,7 +2353,7 @@ function admCuentas() {
   LG.admNum = { l: apr.length, p: pro.length };
   ['l', 'p'].forEach(function (k) { var e = document.getElementById('adm-st-' + k); if (e) e.textContent = LG.admNum[k]; });
   var cg = cacheLeer('a', LG.admin); if (cg) { cg.num = LG.admNum; cacheGuardar('a', LG.admin, cg); }
-  admFilas(P, pend, 'No hay perfiles pendientes.', true); admFilas(L, apr, 'No hay limpiadores aprobados.', false); admFilas(O, pro, 'No hay propietarios aprobados.', false);
+  admFilas(P, pend, 'No hay perfiles pendientes.', true); L.appendChild(admPagoTotal(apr)); admFilas(L, apr, 'No hay limpiadores aprobados.', false); admFilas(O, pro, 'No hay propietarios aprobados.', false);
 }
 function lgAdminInit() {
   var tp = document.getElementById('adm-c-tipo');
@@ -2656,7 +2729,7 @@ function admSelLimp(s) {
   var sel = document.createElement('select'); sel.setAttribute('aria-label', 'Limpiador asignado');
   lista.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n || 'Sin asignar'; sel.appendChild(o); });
   sel.value = s.limpiador || '';
-  sel.addEventListener('change', function () { var v = sel.value; sel.disabled = true; admPost({ accion: 'adminAsignar', id: s.id, limpiador: v }).then(function (r) { if (!r) return; if (r.ok) s.limpiador = v; admServ(); lgMsg('adm-msg', r.ok ? admAviso(v, r.aviso) : 'No se pudo asignar.', !!r.ok); }); });
+  sel.addEventListener('change', function () { var v = sel.value; sel.disabled = true; admPost({ accion: 'adminAsignar', id: s.id, limpiador: v }).then(function (r) { if (!r) return; if (r.ok) { if (admNorm(v) !== admNorm(s.limpiador)) s.pagado = null; s.limpiador = v; } admServ(); admCuentas(); lgMsg('adm-msg', r.ok ? admAviso(v, r.aviso) : 'No se pudo asignar.', !!r.ok); }); });
   return sel;
 }
 /* Calendario del admin: todas las limpiezas del mes, o las del día elegido. */
