@@ -2155,7 +2155,7 @@ function admFilas(C, arr, vacio, pend) {
     var acc = admEl('span', null, 'adm-acc');
     if (pend) {
       var ap = admEl('button', 'Aprobar', 'linkbtn'); ap.type = 'button';
-      ap.addEventListener('click', function () { ap.disabled = true; admPost({ accion: 'adminAprobar', id: a.id }).then(function (r) { if (!r) return; if (r.ok) { lgMsg('adm-msg', 'Perfil aprobado.', true); lgAdminCargar(true); } else { ap.disabled = false; lgMsg('adm-msg', 'No se pudo aprobar.'); } }); });
+      ap.addEventListener('click', function () { ap.disabled = true; admPost({ accion: 'adminAprobar', id: a.id }).then(function (r) { if (!r) return; if (r.ok) { lgMsg('adm-msg', 'Perfil aprobado.' + (r.correo ? ' Le avisamos por correo.' : ' No se le pudo avisar por correo.'), true); lgAdminCargar(true); } else { ap.disabled = false; lgMsg('adm-msg', 'No se pudo aprobar.'); } }); });
       acc.appendChild(ap);
     }
     var b = admEl('button', pend ? 'Rechazar' : 'Eliminar', 'linkbtn'); b.type = 'button';
@@ -2290,7 +2290,7 @@ function lgAdminInit() {
     var ER = { existe: 'Ya existe una cuenta con ese nombre o correo.', correo_usado: 'Ese correo ya está en uso.', rut: 'Falta el RUT o no es válido. Revísalo, con dígito verificador.', rut_usado: 'Ya existe una cuenta con ese RUT.', telefono: 'El teléfono no es válido.', correo: 'Revisa el correo.', clave_corta: 'La clave debe tener al menos 6 caracteres, 1 mayúscula y 3 números.', datos: 'Faltan datos. Un propietario necesita correo y teléfono.' };
     admPost({ accion: 'adminCrear', tipo: tp.value, nombre: document.getElementById('adm-c-nom').value.trim(), correo: document.getElementById('adm-c-mail').value.trim(), telefono: document.getElementById('adm-c-tel').value.trim(), rut: document.getElementById('adm-c-rut').value.trim(), clave: document.getElementById('adm-c-pass').value }).then(function (r) {
       btn.disabled = false; if (!r) return;
-      if (r.ok) { lgMsg('adm-msg', 'Cuenta creada.', true); document.getElementById('adm-crear').reset(); tp.dispatchEvent(new Event('change')); lgAdminCargar(true); }
+      if (r.ok) { lgMsg('adm-msg', 'Cuenta creada.' + (r.correo ? ' Le avisamos por correo.' : ''), true); document.getElementById('adm-crear').reset(); tp.dispatchEvent(new Event('change')); lgAdminCargar(true); }
       else lgMsg('adm-msg', ER[r.error] || 'No se pudo crear la cuenta.');
     });
   });
