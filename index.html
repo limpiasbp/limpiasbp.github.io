@@ -526,7 +526,10 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .pgo-s { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 12px 0; }
 .pgo-s small { flex: 1 0 100%; }
 .pgo-s:empty { display: none; }
-.adm-g .pgo-s + .adm-row { border-top: 1px solid rgba(0,0,0,.1); }
+/* Cada limpiador aprobado va en su propia tarjeta. */
+#adm-cuentas .adm-row { border: 1px solid #CFDDD3; border-radius: 14px; background: #FAFBF7; padding: 0 14px 14px; margin-top: 18px; overflow: hidden; }
+#adm-cuentas .adm-row > div:first-child { flex: 1 0 100%; }
+#adm-cuentas .adm-row > div:first-child > strong { display: block; margin: 0 -14px 8px; padding: 10px 14px; background: var(--accent-soft); color: var(--ink); font-size: 17px; }
 .ac-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 12px 0 6px; padding: 10px; border: 1px solid var(--line); border-radius: 16px; }
 .ac-grid > span { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 2px; }
 .ac-d { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 44px; padding: 4px 0; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--ink); font: 500 15px/1 var(--font-body); }
@@ -1042,6 +1045,11 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
             <label for="in-estac">N° de estacionamiento <span class="opc">(opcional)</span></label>
             <input class="input" id="in-estac" type="text" autocomplete="off" maxlength="10" placeholder="Ej. 68">
           </div>
+          <div class="field wide">
+            <label for="in-estadia">¿Cuánto tiempo se quedó el último huésped?</label>
+            <select class="input" id="in-estadia"><option value="">Elige una opción</option><option>Menos de 1 semana</option><option>1 a 4 semanas</option><option>1 a 3 meses</option><option>3 a 6 meses</option><option>Más de 6 meses</option><option>No lo sé</option></select>
+            <span class="sub" id="estadia-nota" role="status"></span>
+          </div>
         </div>
       </section>
 
@@ -1186,7 +1194,7 @@ var CONFIG = {
   sinAmoblar: { pct: 10, quita: ['sabanas', 'toallas', 'tapiz'] },
 };
 
-var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', nom: '', dir: '', torre: '', depto: '', estac: '', sector: '', sinAm: false };
+var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', nom: '', dir: '', torre: '', depto: '', estac: '', estadia: '', sector: '', sinAm: false };
 
 function clp(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
 /* Reparto de una limpieza entre la comisión de LimpIA y el pago del limpiador. */
@@ -1508,6 +1516,7 @@ function textoResumen() {
   L.push('Duración estimada: entre ' + durTxt(c.min) + ' y ' + durTxt(c.max) + ', desde que llega hasta que se va');
   L.push('Dirección: ' + (S.dir.trim() || 'por confirmar'), 'Torre: ' + (S.torre.trim() || 'sin torre'), 'N° de departamento: ' + (S.depto.trim() || 'por confirmar'));
   if (S.estac.trim()) L.push('Estacionamiento: ' + S.estac.trim());
+  if (S.estadia) L.push('Último huésped: ' + S.estadia + (estadiaLarga(S.estadia) ? ' (estadía larga)' : ''));
   L.push('Nombre: ' + (S.nom.trim() || 'por confirmar'), 'Teléfono de contacto: ' + (S.tel.trim() || 'por confirmar'), 'Acceso y llaves: por confirmar', '');
   L.push('TRABAJO A REALIZAR', 'Cada tarea es una casilla para marcar al terminar.', '');
   L.push('Todo el departamento');
@@ -1663,6 +1672,12 @@ function telValido(t) { var d = String(t).replace(/\D/g, ''); if (d.indexOf('56'
 function nomValido(t) { var v = String(t).trim(); return v.length >= 2 && /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(v); }
 function dirValida(t) { var v = String(t).trim(); return v.length >= 8 && /\d/.test(v) && /[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(v); }
 function deptoValido(t) { return String(t).trim().length >= 1; }
+/* Tiempo que estuvo el último huésped: se pregunta en cada reserva y no se guarda con el departamento. Desde 1 mes se considera estadía larga. */
+function estadiaLarga(t) { return /mes(es)?$/.test(t || ''); }
+function estadiaPoner(v) {
+  S.estadia = v; document.getElementById('in-estadia').value = v;
+  document.getElementById('estadia-nota').textContent = estadiaLarga(v) ? 'Después de una estadía larga puede hacer falta un aseo más profundo. Revisaremos tu reserva y te contactaremos si se necesita más tiempo.' : '';
+}
 function pasosListos() { return !!S.dia && S.hora !== null; }
 function estadoMarcar() {
   var tot = 0, on = 0;
@@ -1687,7 +1702,7 @@ function estadoCopia() {
   it.setAttribute('aria-invalid', String(!!S.tel && !tv));
   id.setAttribute('aria-invalid', String(!!S.dir && !dv));
   var btn = document.getElementById('copy'), out = document.getElementById('copied');
-  var listo = ok3 && nv && tv && dv && pv;
+  var listo = ok3 && nv && tv && dv && pv && !!S.estadia;
   btn.disabled = !listo || !!S.enviando;
   document.getElementById('cal-add').disabled = !pasosListos();
   if (ok3) S.reservado = false;
@@ -1697,7 +1712,7 @@ function estadoCopia() {
   } else if (!listo) {
     var f = [];
     if (!ok3) f.push('fecha y hora');
-    else { if (!nv) f.push('nombre'); if (!tv) f.push('teléfono'); if (!dv) f.push('dirección'); if (!pv) f.push('número de departamento'); }
+    else { if (!nv) f.push('nombre'); if (!tv) f.push('teléfono'); if (!dv) f.push('dirección'); if (!pv) f.push('número de departamento'); if (!S.estadia) f.push('el tiempo que estuvo el último huésped'); }
     out.classList.remove('ok'); out.classList.add('bloq');
     out.textContent = 'No se puede reservar todavía porque falta ' + (f.length > 2 ? f.slice(0, -1).join(', ') + ' y ' + f[f.length - 1] : f.join(' y ')) + '.';
     document.getElementById('sample').hidden = true;
@@ -1797,6 +1812,7 @@ function cuentaError(tel, rut, clave) {
   });
 });
 
+document.getElementById('in-estadia').addEventListener('change', function () { estadiaPoner(this.value); estadoCopia(); });
 [['in-nom', 'nom'], ['in-dir', 'dir'], ['in-torre', 'torre'], ['in-depto', 'depto'], ['in-estac', 'estac']].forEach(function (p) {
   document.getElementById(p[0]).addEventListener('input', function (e) { S[p[1]] = e.target.value; estadoCopia(); });
 });
@@ -1860,7 +1876,7 @@ function copiarTexto(t) {
 }
 document.getElementById('copy').addEventListener('click', function () {
   estadoCopia();
-  if (S.enviando || !(pasosListos() && nomValido(S.nom) && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto))) return;
+  if (S.enviando || !(pasosListos() && nomValido(S.nom) && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto) && S.estadia)) return;
   var c = calcular(), btn = this, ct = citaTexto(c.max);
   var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), estac: S.estac.trim(), sinAm: S.sinAm ? 1 : 0, token: (typeof PR !== 'undefined' && PR.token) || '', nombre: S.nom.trim(), tel: S.tel.trim(), correo: ((document.getElementById('in-mail') || {}).value || '').trim() || (typeof PR !== 'undefined' && PR.correo) || '', total: c.total, comision: reparto(c.total).comision, pagoLimpiador: reparto(c.total).pago,
     extras: c.lineas.filter(function (l) { return !l.base; }).map(function (l) { return l.n; }), texto: textoResumen(), web: '' };
@@ -1872,7 +1888,7 @@ document.getElementById('copy').addEventListener('click', function () {
     .then(function (j) {
       if (j && j.ok) {
         mostrarRes('✓ Reserva enviada para el ' + ct + ' Bloqueamos tu horario y te contactaremos al teléfono que indicaste para coordinar el acceso y las llaves.' + (copiado ? ' Copiamos el resumen de tu cotización para que lo puedas pegar en Notas o en un mensaje de WhatsApp.' : '') + (j.correo ? ' También te enviamos el detalle a ' + payload.correo + '; si no lo ves, revisa spam.' : ''), true);
-        S.dia = null; S.hora = null; S.reservado = true;
+        S.dia = null; S.hora = null; S.reservado = true; estadiaPoner('');
         if (PR.token) prPropsCargar();
       } else if (j && j.error === 'ocupado') {
         mostrarRes('Ese horario se acaba de ocupar. Elige otro, por favor.', false);
@@ -2622,7 +2638,7 @@ function misDeptosPintar() {
 function usarDepto(id) {
   var p = (PR.props || []).filter(function (x) { return x.id === id; })[0], v = p || {};
   S.mio = p ? id : '';
-  [['in-dir', 'dir'], ['in-torre', 'torre'], ['in-depto', 'depto'], ['in-estac', 'estac']].forEach(function (c) { S[c[1]] = v[c[1]] || ''; document.getElementById(c[0]).value = S[c[1]]; });
+  [['in-dir', 'dir'], ['in-torre', 'torre'], ['in-depto', 'depto'], ['in-estac', 'estac']].forEach(function (c) { S[c[1]] = v[c[1]] || ''; document.getElementById(c[0]).value = S[c[1]]; }); estadiaPoner('');
   if (p && p.dorm && p.banos) { S.dorm = p.dorm; S.banos = p.banos; }
   S.sinAm = !!v.sinAm;
   document.getElementById('mio-msg').textContent = !p ? '' : p.dorm && p.banos ? 'Listo, rellenamos sus datos. Revisa los extras y elige fecha y hora.' : 'Rellenamos la dirección. Indica dormitorios y baños, y quedarán guardados cuando reserves.';
@@ -2759,7 +2775,7 @@ function admCalPintar() {
     var dato = function (et, v) { if (!v) return; var dd = admEl('dd'); if (v.nodeType) dd.appendChild(v); else dd.textContent = v; D.appendChild(admEl('dt', et)); D.appendChild(dd); };
     var link = function (txt, url) { if (!txt) return ''; var a = admEl('a', txt, 'lg-mapa'); a.href = url; return a; };
     c.appendChild(admEl('small', DIAS[f.getDay()].slice(0, 3) + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + ' · ' + s.fecha.slice(11) + (s.fin ? ' a ' + s.fin : ''))); c.appendChild(admEl('strong', s.titulo));
-    dato('Limpiador', admSelLimp(s)); dato('Cliente', s.nombre); dato('Teléfono', link(s.tel, 'tel:' + String(s.tel).replace(/[^\d+]/g, ''))); dato('Correo', link(s.correo, 'mailto:' + s.correo)); dato('Estacionamiento', s.estac); dato('Extras', s.extras);
+    dato('Limpiador', admSelLimp(s)); dato('Cliente', s.nombre); dato('Teléfono', link(s.tel, 'tel:' + String(s.tel).replace(/[^\d+]/g, ''))); dato('Correo', link(s.correo, 'mailto:' + s.correo)); dato('Estacionamiento', s.estac); dato('Último huésped', s.huesped); dato('Extras', s.extras);
     dato('Total', admPesos(s.monto)); dato('Tu comisión', admPesos(s.comision)); dato('Pago limpiador', admPesos(s.monto - s.comision));
     var m = link('Ver en Google Maps', lgMapaUrl(s.titulo.replace(/\s*\([^()]*\)\s*$/, ''))); m.target = '_blank'; m.rel = 'noopener'; dato('Mapa', m);
     c.appendChild(D); L.appendChild(c);
@@ -2775,7 +2791,7 @@ function admServ() {
   if (!j.ok || !j.servicios.length) { S.appendChild(admEl('p', j.ok ? 'No hay servicios recientes.' : 'No se pudieron cargar los servicios.', 'hint')); return; }
   j.servicios.forEach(function (s) {
     var min = function (h) { return Number(h.slice(0, 2)) * 60 + Number(h.slice(3)); }, fin = s.t + (min(s.fin) - min(s.fecha.slice(11))) * 60000, ya = Date.now(), hecha = fin <= ya;
-    var row = admEl('div', null, 'adm-row his ' + (hecha ? 'si' : 'no')), izq = admEl('div'); izq.appendChild(admEl('small', hecha ? '✓ Realizada' : s.t <= ya ? 'En curso' : 'Por realizar', 'his-e')); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision)));
+    var row = admEl('div', null, 'adm-row his ' + (hecha ? 'si' : 'no')), izq = admEl('div'); izq.appendChild(admEl('small', hecha ? '✓ Realizada' : s.t <= ya ? 'En curso' : 'Por realizar', 'his-e')); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision))); if (s.huesped) izq.appendChild(admEl('small', 'Último huésped: ' + s.huesped));
     row.appendChild(izq); row.appendChild(admSelLimp(s)); S.appendChild(row);
   });
 }
@@ -2883,7 +2899,7 @@ function lgInd() {
 function lgDetalle(s) {
   var D = document.getElementById('ld'), f = deClave(s.fecha), C = document.getElementById('ld-cuerpo'), dl = admEl('dl', null, 'bco');
   C.textContent = '';
-  [['Fecha', DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]], ['Horario', s.hora + (s.fin ? ' a ' + s.fin : '')], ['Dirección', s.depto], ['Estacionamiento', s.estac], ['Tipo de depto', s.tipo], ['Extras', s.extras || 'Sin extras']].forEach(function (x) { if (x[1]) { dl.appendChild(admEl('dt', x[0])); dl.appendChild(admEl('dd', x[1])); } });
+  [['Fecha', DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]], ['Horario', s.hora + (s.fin ? ' a ' + s.fin : '')], ['Dirección', s.depto], ['Estacionamiento', s.estac], ['Último huésped', s.huesped], ['Tipo de depto', s.tipo], ['Extras', s.extras || 'Sin extras']].forEach(function (x) { if (x[1]) { dl.appendChild(admEl('dt', x[0])); dl.appendChild(admEl('dd', x[1])); } });
   var g = admEl('div', null, 'ld-gana'); g.appendChild(admEl('span', s.pasado ? 'Ganaste' : 'Vas a ganar')); g.appendChild(admEl('b', admPesos(s.monto)));
   var m = admEl('a', 'Abrir en Google Maps', 'btn'); m.href = lgMapaUrl(s.depto); m.target = '_blank'; m.rel = 'noopener';
   C.appendChild(g); C.appendChild(dl); C.appendChild(m);
