@@ -1155,7 +1155,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 var CONFIG = {
   /* Referencia de mercado propia, por tamaño. Se fija en $45.000 para un 2D2B (unos 65 m²) y se escala por los m² estimados. Ver el estudio de respaldo. Precio provisorio de temporada baja. */
   promedio2D2B: 45000,
-  /* Reparto interno de cada limpieza (no se muestra al cliente). Comisión de LimpIA por tramos según el total: hasta $20.000, 15%; sobre $20.000 y hasta $35.000, 25%; sobre $35.000, 30%. El limpiador recibe el resto, con un pago mínimo de $15.000 aunque la comisión quede menor. */
+  /* Solo fija cuánto sube el precio cuando van 2 personas. El reparto real entre LimpIA y los limpiadores lo calcula el servidor (reparto_ en WebApp.gs): por persona, los primeros $17.000 dejan $15.000 al limpiador, y de lo que pasa de ahí 55% es del limpiador y 45% de LimpIA. */
   reparto: { tramos: [ { hasta: 20000, pct: 15 }, { hasta: 35000, pct: 25 }, { hasta: Infinity, pct: 30 } ], pagoMinimo: 15000 },
   /* Cobertura. Sectores donde se atiende (atiende: true) y donde no. Decisión de Martín según su conocimiento de cada sector, no una cifra; algunos sectores no tienen datos de seguridad. Ver el estudio de respaldo. */
   cobertura: { sectores: [
@@ -1230,7 +1230,7 @@ var CONFIG = {
 var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', nom: '', dir: '', torre: '', depto: '', estac: '', acceso: '', accesoOtro: '', estadia: '', personas: 1, sector: '', sinAm: false };
 
 function clp(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
-/* Reparto de una limpieza entre la comisión de LimpIA y el pago del limpiador. */
+/* Costo y margen que se usan para el precio con 2 personas. */
 function reparto(total) {
   var R = CONFIG.reparto, t = R.tramos.filter(function (x) { return total <= x.hasta; })[0];
   var com = Math.round(total * t.pct / 100), pago = total - com, minimo = false;
@@ -1399,7 +1399,7 @@ function personasTxt(n) { return n + (n === 1 ? ' persona' : ' personas'); }
 
 /* Minutos de la visita completa, con extras, si van n personas. */
 function minTotal(n) { return repartirMin(tiempoDe(S.dorm, S.banos, CONFIG.profunda[S.estadia]), n) - sinAmMin(n) + extrasMin(n); }
-/* Lo que se suma al precio si van 2 personas. A cada una se le pagan sus horas, al mismo valor por hora que a una sola, con el pago mínimo como piso. Ese costo lleva el mismo porcentaje de comisión que la limpieza con 1 persona. El nombre 'Segunda persona' lo leen el servidor y la planilla, que calculan la comisión igual. */
+/* Lo que se suma al precio si van 2 personas: las horas de cada una, con el pago mínimo como piso, más un margen de 15 a 30% según el total con 1 persona. Así el precio queda cerca del mínimo de mercado. El nombre 'Segunda persona' lo leen el servidor y la planilla. */
 function segundaPersona(total) {
   var r = reparto(total), pago = r.pago, cada = Math.max(CONFIG.reparto.pagoMinimo, pago * minTotal(2) / minTotal(1));
   return Math.max(0, Math.ceil((2 * cada - pago) / (1 - r.pct / 100) / 100) * 100);
