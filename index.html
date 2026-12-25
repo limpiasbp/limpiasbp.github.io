@@ -1223,7 +1223,8 @@ var CONFIG = {
   /* Profundidad según cuánto se quedó el último huésped. Menos de 3 meses es limpieza general y no cambia nada; en las demás, 'pct' sube el precio base, 'tiempo' multiplica el tiempo base y 'ref' ajusta la referencia de mercado de los tipos sin rango propio. */
   profunda: { '3 a 6 meses': { nombre: 'semiprofunda', pct: 15, tiempo: 1.5, ref: 60000 }, '6 meses o más': { nombre: 'profunda', pct: 50, tiempo: 2, ref: 75000 } },
   /* Departamento sin amoblar: se descuenta un porcentaje del precio base y no se ofrecen los extras que necesitan muebles o ropa blanca. */
-  sinAmoblar: { pct: 10, quita: ['sabanas', 'toallas', 'tapiz'] },
+  /* tiempo: un depto vacío toma cerca de 20% menos (minthandover.com, 2 dormitorios: 8 a 11 h vacío y 10 a 14 h amoblado). */
+  sinAmoblar: { pct: 10, tiempo: 0.8, quita: ['sabanas', 'toallas', 'tapiz'] },
 };
 
 var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', nom: '', dir: '', torre: '', depto: '', estac: '', acceso: '', accesoOtro: '', estadia: '', personas: 1, sector: '', sinAm: false };
@@ -1345,7 +1346,7 @@ function filaOpcion(uid, nombre, det, group, q, modos) {
 function descSinAm() { return Math.round(baseTotal(S.dorm, S.banos) * CONFIG.sinAmoblar.pct / 100 / 100) * 100; }
 function construirEspacios() {
   var sa = document.getElementById('op-sinam');
-  if (!sa.firstChild) sa.innerHTML = filaOpcion('sinam', 'El departamento está sin amoblar', 'Sin muebles, camas ni ropa blanca. Se descuenta un ' + CONFIG.sinAmoblar.pct + '% del precio base', 'sinam', null);
+  if (!sa.firstChild) sa.innerHTML = filaOpcion('sinam', 'El departamento está sin amoblar', 'Sin muebles, camas ni ropa blanca. Se descuenta un ' + CONFIG.sinAmoblar.pct + '% del precio base y la limpieza demora cerca de ' + Math.round(100 - CONFIG.sinAmoblar.tiempo * 100) + '% menos', 'sinam', null);
   document.getElementById('espacios').innerHTML = grupos().filter(function (g) { return !g.oculto && g.items.length; }).map(function (g) {
     return '<section class="space" aria-label="' + g.titulo + '">' +
       '<div class="space-head"><h3>' + g.titulo + '</h3><span class="space-meta">' +
@@ -1384,6 +1385,8 @@ function tiempoDe(d, b, prof) { return red15(baseMin(d, b) * (prof ? prof.tiempo
 /* tiempoDe() es el trabajo de una persona. Con 2 personas toma el 58%, no la mitad: se pierde tiempo en coordinarse y compartir espacio (cleanflo.io: rinden 1,7 a 1,8 veces; maidprofit.com: 58%). Antes se suma un 15% porque el equipo tiene poca experiencia (cleanspace.com: 10 a 15%; cleanflo.io: 15 a 25% hasta conocer el depto). Con 1 persona no se suma. */
 function repartirMin(m, n) { return n > 1 ? red15(red15(m * CONFIG.tiempo.experiencia) * CONFIG.tiempo.dosPersonas) : m; }
 function visitaMin(d, b, prof) { return repartirMin(tiempoDe(d, b, prof), S.personas); }
+/* Minutos que se descuentan si el departamento está sin amoblar, con n personas. */
+function sinAmMin(n) { var t = tiempoDe(S.dorm, S.banos, CONFIG.profunda[S.estadia]); return S.sinAm ? repartirMin(t, n) - repartirMin(red15(t * CONFIG.sinAmoblar.tiempo), n) : 0; }
 /* Minutos de m minutos de extras según cuántas personas van, de 5 en 5. */
 function repartirExtra(m, n) { var T = CONFIG.tiempo; return n > 1 ? Math.max(5, Math.round(m * T.experiencia * T.dosPersonas / 5) * 5) : m; }
 function extraMin(it, n) { return repartirExtra(minUnit(it) * (it.q ? qtyDe(it) : 1), n); }
@@ -1402,7 +1405,7 @@ function calcular() {
     var mp = Math.round(pb * prof.pct / 10000) * 100, tp = visitaMin(S.dorm, S.banos, prof);
     sub += mp; lineas.push({ t: tp - mins, n: 'Limpieza ' + prof.nombre, d: 'último huésped, ' + S.estadia + ', +' + prof.pct + '% del precio base', m: mp }); mins = tp;
   }
-  if (S.sinAm) { var ds = descSinAm(); sub -= ds; lineas.push({ n: 'Departamento sin amoblar', d: CONFIG.sinAmoblar.pct + '% de descuento sobre el precio base', m: -ds }); }
+  if (S.sinAm) { var ds = descSinAm(), ts = sinAmMin(S.personas); sub -= ds; mins -= ts; lineas.push({ t: -ts, n: 'Departamento sin amoblar', d: CONFIG.sinAmoblar.pct + '% de descuento sobre el precio base', m: -ds }); }
   var subs = {};
   grupos().forEach(function (g) {
     g.items.forEach(function (it) {
@@ -1454,7 +1457,7 @@ function actualizar() {
   document.querySelector('[data-id="terraza_terraza"][data-act="qinc"]').disabled = nt >= 4;
   document.querySelectorAll('.seg-b[data-act="terraza"]').forEach(function (bt) { bt.setAttribute('aria-pressed', String(!!S.on.terraza_terraza === (bt.dataset.val === '1'))); });
   var t1 = tiempoDe(S.dorm, S.banos, CONFIG.profunda[S.estadia]);
-  document.querySelectorAll('.seg-b[data-act="personas"]').forEach(function (bt) { var n = Number(bt.dataset.val); bt.setAttribute('aria-pressed', String(S.personas === n)); bt.textContent = personasTxt(n) + ' (' + durTxt(repartirMin(t1, n) + extrasMin(n)) + ')'; });
+  document.querySelectorAll('.seg-b[data-act="personas"]').forEach(function (bt) { var n = Number(bt.dataset.val); bt.setAttribute('aria-pressed', String(S.personas === n)); bt.textContent = personasTxt(n) + ' (' + durTxt(repartirMin(t1, n) - sinAmMin(n) + extrasMin(n)) + ')'; });
   document.getElementById('personas-nota').textContent = S.personas > 1 ? 'El precio es el mismo. Hay menos horarios, porque ambas deben estar libres a la vez.' : 'Con 2 personas el precio es el mismo y la limpieza termina antes.';
   document.querySelector('[data-id="dorm"][data-act="dec"]').disabled = S.dorm <= 1;
   document.querySelector('[data-id="dorm"][data-act="inc"]').disabled = S.dorm >= 4;
@@ -1504,12 +1507,12 @@ function actualizar() {
 
   var ul = document.getElementById('lines');
   ul.innerHTML = c.lineas.concat(c.recs.map(function (r) { r.rec = true; return r; })).map(function (l) {
-    return '<li' + (l.rec ? ' class="rec"' : '') + '><span>' + l.n + (l.d ? '<span class="l-det">' + l.d + '</span>' : '') + '</span><span class="l-amt">' + (l.rec ? '+' : '') + (l.m < 0 ? '−' + clp(-l.m) : clp(l.m)) + (l.t ? '<span class="l-min">' + (l.n === 'Precio base' ? '' : '+') + durTxt(l.t) + '</span>' : '') + '</span></li>';
+    return '<li' + (l.rec ? ' class="rec"' : '') + '><span>' + l.n + (l.d ? '<span class="l-det">' + l.d + '</span>' : '') + '</span><span class="l-amt">' + (l.rec ? '+' : '') + (l.m < 0 ? '−' + clp(-l.m) : clp(l.m)) + (l.t ? '<span class="l-min">' + (l.n === 'Precio base' ? '' : l.t < 0 ? '−' : '+') + durTxt(Math.abs(l.t)) + '</span>' : '') + '</span></li>';
   }).join('');
   document.getElementById('total').textContent = clp(c.total);
   document.getElementById('bar-total').textContent = clp(c.total);
   document.getElementById('time').textContent = durTxt(c.max);
-  document.getElementById('time-hint').textContent = 'Tiempo estimado con ' + personasTxt(S.personas) + '. Depende del tamaño del departamento, de cuánto se quedó el último huésped y de los extras.';
+  document.getElementById('time-hint').textContent = 'Tiempo estimado con ' + personasTxt(S.personas) + '. Depende del tamaño del departamento, de si está amoblado, de cuánto se quedó el último huésped y de los extras.';
   document.getElementById('bar-time').textContent = 'Tiempo: ' + durTxt(c.max);
   if (prevMin !== null && c.min !== prevMin) mostrarDeltaMin(c.min - prevMin);
   prevMin = c.min;
