@@ -1195,7 +1195,7 @@ var CONFIG = {
      superficies, refrigerador y horno de la cocina y del living y comedor, aspirado del sillón, limpieza y desinfección de los baños, basura y una revisión rápida. */
   tamano: { base: 18, porDorm: 8.4, porBano: 15, extra4: 35 }, /* m² = base + porDorm × dormitorios + porBano × baños, y +extra4 con 4 dormitorios */
   precio: { fijo: 8200, porM2: 220 }, /* precio base = fijo + porM2 × m² estimados */
-  tiempo: { dosPersonas: 0.58, fijo: 60, porM2: 1.2, imprevistos: 45, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras no suman tiempo porque no hay datos que los respalden. */
+  tiempo: { dosPersonas: 0.58, experiencia: 1.15, fijo: 60, porM2: 1.2, imprevistos: 45, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras no suman tiempo porque no hay datos que los respalden. */
   /* std: tarea típica de un recambio. rep: el espacio se repite por baño o por dormitorio. q: se cobra por cantidad. */
   espacios: [
     { key: 'sarro', titulo: 'Baños', items: [
@@ -1376,8 +1376,8 @@ function conTope(cambiar, deshacer, rehaz) {
   return true;
 }
 
-/* Tiempo único de una visita: tiempo base, multiplicado si la limpieza es profunda, más los minutos para imprevistos (3 h en un 2D2B normal). */
-function tiempoDe(d, b, prof) { return red15(baseMin(d, b) * (prof ? prof.tiempo : 1)) + CONFIG.tiempo.imprevistos; }
+/* Tiempo único de una visita: tiempo base, multiplicado si la limpieza es profunda, más los minutos para imprevistos y un 15% porque el equipo tiene poca experiencia (3 h 30 en un 2D2B normal). Respaldo del 15%: cleanspace.com (10 a 15%) y cleanflo.io (15 a 25% hasta conocer el depto). Nunca pasa de la jornada de atención. */
+function tiempoDe(d, b, prof) { return Math.min(CONFIG.horario.cierra - CONFIG.horario.abre, red15((red15(baseMin(d, b) * (prof ? prof.tiempo : 1)) + CONFIG.tiempo.imprevistos) * CONFIG.tiempo.experiencia)); }
 /* tiempoDe() es el trabajo de una persona. Con 2 personas toma el 58%, no la mitad: se pierde tiempo en coordinarse y compartir espacio (cleanflo.io: rinden 1,7 a 1,8 veces; maidprofit.com: 58%). */
 function repartirMin(m, n) { return n > 1 ? red15(m * CONFIG.tiempo.dosPersonas) : m; }
 function visitaMin(d, b, prof) { return repartirMin(tiempoDe(d, b, prof), S.personas); }
