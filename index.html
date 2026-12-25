@@ -2830,8 +2830,9 @@ function prCalPintar() {
     h += '</div>';
   }
   var vacio = prox.length ? '' : '<p class="hint">Todavía no tienes limpiezas agendadas. Cuando reserves con el correo de tu cuenta, aparecerán aquí.</p>';
+  var vivo = camVivo(document.getElementById('pr-cal-dias'));
   document.getElementById('pr-cal-dias').innerHTML = '<div class="cal-strip">' + st + '</div><div class="cal-leg"><span><i class="d-limp"></i>Limpieza agendada</span></div>' + h + vacio;
-  document.querySelectorAll('#pr-cal-dias [data-serv]').forEach(function (e) { var s = prox.filter(function (x) { return x.id === e.dataset.serv; })[0]; if (s) e.insertAdjacentElement('afterend', camAcciones(s, false)); });
+  document.querySelectorAll('#pr-cal-dias [data-serv]').forEach(function (e) { var s = prox.filter(function (x) { return x.id === e.dataset.serv; })[0]; if (s) e.insertAdjacentElement('afterend', vivo(s) || camAcciones(s, false)); });
 }
 document.getElementById('pr-prev').addEventListener('click', function () { if (PR.sem > 0) { PR.sem--; prCalPintar(); } });
 document.getElementById('pr-next').addEventListener('click', function () { if (PR.sem < 15) { PR.sem++; prCalPintar(); } });
@@ -3156,8 +3157,11 @@ function acAviso(txt, wsp, mal) {
 function acIr(k) { var h = hoy0(), f = deClave(k); AC.mes = (f.getFullYear() - h.getFullYear()) * 12 + f.getMonth() - h.getMonth(); AC.dia = k; }
 /* Deja la lista del Admin al día sin volver a pedirla. */
 function acPoner(id, s) { var j = LG.admSv; if (!j || !j.servicios) return; j.servicios = j.servicios.filter(function (x) { return x.id !== id; }).concat(s ? [s] : []).sort(function (a, b) { return b.t - a.t; }); admServ(); admCuentas(); lgAdminCargar(true); cargarDisp(true); }
+/* Al repintar, el panel que la persona tiene abierto se conserva si su limpieza no cambió. */
+function camLlave(s) { return [s.id, s.fecha, s.hora, s.limpiador, s.limpiador2].join('|'); }
+function camVivo(C) { var P = C.querySelector('.cam-p:not([hidden])'), B = P && P.parentNode; return function (s) { return B && B._k === camLlave(s) ? B : null; }; }
 function camAcciones(s, adm) {
-  var B = admEl('div', null, 'cam'), P = admEl('div', null, 'cam-p'), M = admEl('p', '', 'lg-msg'), noYo = adm ? [s.limpiador, s.limpiador2].filter(function (n) { return n && !admYo(n); }) : [], av = null; P.hidden = true; M.setAttribute('role', 'status');
+  var B = admEl('div', null, 'cam'), P = admEl('div', null, 'cam-p'), M = admEl('p', '', 'lg-msg'), noYo = adm ? [s.limpiador, s.limpiador2].filter(function (n) { return n && !admYo(n); }) : [], av = null; P.hidden = true; M.setAttribute('role', 'status'); B._k = camLlave(s);
   if (!adm && s.t - Date.now() < 86400000) { var h = admEl('p', 'Faltan menos de 24 horas. Para cambiarla, ', 'hint'), w = admEl('a', 'escríbenos por WhatsApp'); w.href = 'https://wa.me/56944100640'; w.target = '_blank'; w.rel = 'noopener'; h.appendChild(w); h.appendChild(document.createTextNode('.')); B.appendChild(h); return B; }
   var pide = function (a, d) { d.accion = (adm ? 'admin' : 'prop') + a; d.id = s.id; if (!adm) d.token = PR.token; return adm ? admPost(d) : lgPost(d); };
   var dice = function (t, ok) { M.classList.toggle('ok', !!ok); M.textContent = t; }, error = function (j) { dice(CAM_ERR[j && j.error] || 'No se pudo. Reintenta en un momento.'); };
@@ -3239,7 +3243,7 @@ var AC = { mes: 0, dia: null };
 function admLista(s) { return admCompleta(s) && (!!s.llave || !('llave' in s) || s.t < Date.now()); }
 function admPunto(s) { document.querySelectorAll('#adm-sec-cal [data-srv]').forEach(function (e) { if (e.dataset.srv === s.id) e.classList.toggle('sin', !admLista(s)); }); }
 function admCalPintar() {
-  var j = LG.admSv, G = document.getElementById('ac-grid'), L = document.getElementById('ac-lista'), h0 = hoy0(), hoy = clave(h0), ref = new Date(h0.getFullYear(), h0.getMonth() + AC.mes, 1), pre = clave(ref).slice(0, 7);
+  var j = LG.admSv, G = document.getElementById('ac-grid'), L = document.getElementById('ac-lista'), h0 = hoy0(), hoy = clave(h0), ref = new Date(h0.getFullYear(), h0.getMonth() + AC.mes, 1), pre = clave(ref).slice(0, 7), vivo = camVivo(L);
   document.getElementById('ac-mes').textContent = MESES[ref.getMonth()] + ' ' + ref.getFullYear();
   document.getElementById('ac-prev').disabled = AC.mes <= -3; document.getElementById('ac-next').disabled = AC.mes >= 4;
   G.textContent = ''; L.textContent = '';
@@ -3268,7 +3272,7 @@ function admCalPintar() {
     if (s.personas > 1) { dato('Personas', '2'); dato('Limpiador 1', admSelLimp(s)); dato('Limpiador 2', admSelLimp(s, true)); } else dato('Limpiador', admSelLimp(s)); dato('Cliente', s.nombre); dato('Teléfono', link(s.tel, 'tel:' + String(s.tel).replace(/[^\d+]/g, ''))); dato('Correo', link(s.correo, 'mailto:' + s.correo)); dato('Estacionamiento', s.estac); dato('Acceso', s.acceso); if ('llave' in s) dato('Llave o clave', admLlave(s)); if ('ent' in s) dato(s.ent ? entradaEt(s.ent.t) : 'Clave o retiro', entradaFila(s)); dato('Herramientas', s.herr); dato('Último huésped', s.huesped); dato('Extras', s.extras);
     dato('Total', admPesos(s.monto)); dato('Tu comisión', admPesos(s.comision)); dato('Pago limpiador', admPesos(s.monto - s.comision) + (s.personas > 1 ? ' entre los dos' : ''));
     var m = link('Ver en Google Maps', lgMapaUrl(s.titulo.replace(/\s*\([^()]*\)\s*$/, ''))); m.target = '_blank'; m.rel = 'noopener'; dato('Mapa', m);
-    c.appendChild(D); var lt = admEl('button', 'Ver lista de tareas', 'linkbtn'); lt.type = 'button'; lt.addEventListener('click', function () { pautaAdmin(s); }); if (s.tf > Date.now()) { var ca = camAcciones(s, true); ca.insertBefore(lt, ca.firstChild); c.appendChild(ca); } else c.appendChild(lt); L.appendChild(c);
+    c.appendChild(D); var lt = admEl('button', 'Ver lista de tareas', 'linkbtn'); lt.type = 'button'; lt.addEventListener('click', function () { pautaAdmin(s); }); if (s.tf > Date.now()) { var ca = vivo(s); if (!ca) { ca = camAcciones(s, true); ca.insertBefore(lt, ca.firstChild); } c.appendChild(ca); } else c.appendChild(lt); L.appendChild(c);
   });
 }
 document.getElementById('ac-prev').addEventListener('click', function () { AC.mes--; AC.dia = null; admCalPintar(); });
