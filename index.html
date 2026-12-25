@@ -570,6 +570,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .ac-l.sin { border-left-color: #e8833a; }
 .ac-l.pasado { opacity: .7; }
 #view-login .llv select { min-width: 176px; font-weight: 600; } #view-login .llv.no select { border-color: #E8833A; background-color: #FDF1E6; color: #A8430F; } #view-login .llv.si select { border-color: var(--accent-text); background-color: var(--accent-soft); color: var(--accent-text); }
+.en-t { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .en-f { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; } .en-f span { min-width: 0; overflow-wrap: anywhere; }
 .llv small { margin-left: 8px; color: var(--muted); font-weight: 400; }
 .ac-l > small { color: var(--muted); font-size: 13px; }
 .ac-l > strong { display: block; margin: 2px 0; }
@@ -1184,6 +1185,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 </div>
 
 <dialog class="ld" id="ld" aria-labelledby="ld-tit"><div class="lg-top"><h2 id="ld-tit">Detalle de la limpieza</h2><button type="button" class="linkbtn" id="ld-x">Cerrar</button></div><div id="ld-cuerpo"></div></dialog>
+<dialog class="ld" id="en" aria-labelledby="en-tit"><div class="lg-top"><h2 id="en-tit">¿Cómo entramos?</h2><button type="button" class="linkbtn" id="en-x">Cerrar</button></div><div id="en-cuerpo"></div></dialog>
 <dialog class="ld" id="cd" aria-labelledby="cd-tit"><div class="lg-top"><h2 id="cd-tit">Emitir certificado</h2><button type="button" class="linkbtn" id="cd-x">Cerrar</button></div><div id="cd-cuerpo"></div></dialog>
 <script>
 /* Precios editables. Todo en pesos chilenos. */
@@ -2997,7 +2999,7 @@ function admCalPintar() {
     var dato = function (et, v) { if (!v) return; var dd = admEl('dd'); if (v.nodeType) dd.appendChild(v); else dd.textContent = v; D.appendChild(admEl('dt', et)); D.appendChild(dd); };
     var link = function (txt, url) { if (!txt) return ''; var a = admEl('a', txt, 'lg-mapa'); a.href = url; return a; };
     c.appendChild(admEl('small', DIAS[f.getDay()].slice(0, 3) + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + ' · ' + s.fecha.slice(11) + (s.fin ? ' a ' + s.fin : ''))); c.appendChild(admEl('strong', s.titulo));
-    if (s.personas > 1) { dato('Personas', '2'); dato('Limpiador 1', admSelLimp(s)); dato('Limpiador 2', admSelLimp(s, true)); } else dato('Limpiador', admSelLimp(s)); dato('Cliente', s.nombre); dato('Teléfono', link(s.tel, 'tel:' + String(s.tel).replace(/[^\d+]/g, ''))); dato('Correo', link(s.correo, 'mailto:' + s.correo)); dato('Estacionamiento', s.estac); dato('Acceso', s.acceso); if ('llave' in s) dato('Llave o clave', admLlave(s)); dato('Herramientas', s.herr); dato('Último huésped', s.huesped); dato('Extras', s.extras);
+    if (s.personas > 1) { dato('Personas', '2'); dato('Limpiador 1', admSelLimp(s)); dato('Limpiador 2', admSelLimp(s, true)); } else dato('Limpiador', admSelLimp(s)); dato('Cliente', s.nombre); dato('Teléfono', link(s.tel, 'tel:' + String(s.tel).replace(/[^\d+]/g, ''))); dato('Correo', link(s.correo, 'mailto:' + s.correo)); dato('Estacionamiento', s.estac); dato('Acceso', s.acceso); if ('llave' in s) dato('Llave o clave', admLlave(s)); if ('ent' in s) dato(s.ent ? entradaEt(s.ent.t) : 'Clave o retiro', entradaFila(s)); dato('Herramientas', s.herr); dato('Último huésped', s.huesped); dato('Extras', s.extras);
     dato('Total', admPesos(s.monto)); dato('Tu comisión', admPesos(s.comision)); dato('Pago limpiador', admPesos(s.monto - s.comision) + (s.personas > 1 ? ' entre los dos' : ''));
     var m = link('Ver en Google Maps', lgMapaUrl(s.titulo.replace(/\s*\([^()]*\)\s*$/, ''))); m.target = '_blank'; m.rel = 'noopener'; dato('Mapa', m);
     c.appendChild(D); var lt = admEl('button', 'Ver lista de tareas', 'linkbtn'); lt.type = 'button'; lt.addEventListener('click', function () { pautaAdmin(s); }); c.appendChild(lt); L.appendChild(c);
@@ -3210,6 +3212,42 @@ function lgInd() {
     t.style.setProperty('--ix', b.offsetLeft + 'px'); t.style.setProperty('--iw', b.offsetWidth + 'px');
   });
 }
+/* Clave del candado o lugar donde se retira la llave. La responde el propietario desde el enlace del correo (?entrada=) o la anota el admin. */
+function entradaEt(t) { return t === 'clave' ? 'Clave del candado' : 'Dónde retirar la llave'; }
+function entradaForm(o) {
+  var D = document.getElementById('en'), C = document.getElementById('en-cuerpo'), F = admEl('form', null, 'lg-form'), S2 = admEl('div', null, 'en-t'), d = admEl('div', null, 'field'), l = admEl('label'), i = admEl('input', null, 'input'), ok = admEl('button', 'Guardar', 'btn'), msg = admEl('p', null, 'lg-msg'), tipo = o.tipo || 'clave', B = {};
+  C.textContent = ''; C.appendChild(admEl('p', o.nota, 'hint'));
+  var pon = function (t) { tipo = t; B.clave.setAttribute('aria-pressed', String(t === 'clave')); B.llave.setAttribute('aria-pressed', String(t === 'llave')); l.textContent = t === 'clave' ? '¿Cuál es la clave del candado?' : '¿Dónde hay que ir a buscar la llave?'; i.placeholder = t === 'clave' ? 'Ej. 1234, el candado está en la baranda' : 'Ej. conserjería, a nombre de LimpIA'; };
+  [['clave', 'Candado con clave'], ['llave', 'Llave']].forEach(function (x) { var b = B[x[0]] = admEl('button', x[1], 'seg-b'); b.type = 'button'; b.addEventListener('click', function () { pon(x[0]); }); S2.appendChild(b); });
+  S2.setAttribute('role', 'group'); S2.setAttribute('aria-label', 'Cómo se entra'); l.htmlFor = i.id = 'en-txt'; i.type = 'text'; i.maxLength = 160; i.required = !o.vacio; i.autocomplete = 'off'; i.value = o.texto || ''; ok.type = 'submit'; msg.setAttribute('role', 'status');
+  d.appendChild(l); d.appendChild(i); F.appendChild(S2); F.appendChild(d); F.appendChild(ok); F.appendChild(msg); C.appendChild(F); pon(tipo);
+  F.addEventListener('submit', function (e) {
+    e.preventDefault(); var v = i.value.replace(/\s+/g, ' ').trim(); if (!v && !o.vacio) return;
+    ok.disabled = true; msg.classList.remove('ok'); msg.textContent = 'Guardando…';
+    o.guardar(tipo, v).then(function (r) { ok.disabled = false; if (r && r.ok) o.listo(r, C); else msg.textContent = r && r.error === 'vencido' ? ENTRADA_VENC : 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.'; });
+  });
+  if (!D.open) D.showModal();
+}
+var ENTRADA_VENC = 'Este enlace ya no está disponible. Escríbenos por WhatsApp al +56 9 4410 0640.';
+function entradaAdmin(s) {
+  entradaForm({ nota: s.titulo, tipo: s.ent ? s.ent.t : /llave/i.test(s.acceso) ? 'llave' : 'clave', texto: s.ent ? s.ent.x : '', vacio: !!s.ent, guardar: function (t, v) { return admPost({ accion: 'adminEntrada', id: s.id, tipo: t, texto: v }); }, listo: function (r) { s.ent = r.ent; s.llave = r.llave; document.getElementById('en').close(); admCalPintar(); } });
+}
+function entradaFila(s) {
+  var w = admEl('div', null, 'en-f'), b = admEl('button', s.ent ? 'Editar' : 'Anotar', 'linkbtn'); if (s.ent) w.appendChild(admEl('span', s.ent.x));
+  b.type = 'button'; b.addEventListener('click', function () { entradaAdmin(s); }); w.appendChild(b); return w;
+}
+(function () {
+  var D = document.getElementById('en'), C = document.getElementById('en-cuerpo'), t = null; try { t = new URLSearchParams(location.search).get('entrada'); } catch (e) {}
+  document.getElementById('en-x').addEventListener('click', function () { D.close(); });
+  D.addEventListener('close', function () { C.textContent = ''; if (/[?&]entrada=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); });
+  if (!t) return;
+  C.appendChild(admEl('p', 'Cargando tu reserva…', 'hint')); D.showModal();
+  lgPost({ accion: 'entradaVer', t: t }).then(function (j) {
+    if (!D.open) return;
+    if (!j || !j.ok) { C.textContent = ''; C.appendChild(admEl('p', j && j.error === 'vencido' ? ENTRADA_VENC : 'No pudimos cargar tu reserva. Revisa tu conexión y vuelve a abrir el enlace.')); return; }
+    entradaForm({ nota: 'Limpieza del ' + j.dia + ' a las ' + j.hora + ', ' + j.lugar + '. ' + (j.lista ? 'Ya tenemos tu respuesta. Si cambió, escríbela de nuevo.' : 'Solo lo verán quien hace la limpieza y Martín.'), tipo: /llave/i.test(j.acceso) ? 'llave' : 'clave', guardar: function (tp, v) { return lgPost({ accion: 'entradaGuardar', t: t, tipo: tp, texto: v }); }, listo: function (r, K) { K.textContent = ''; K.appendChild(admEl('p', '¡Gracias! Ya lo guardamos para el día de la limpieza.', 'pau-fin')); } });
+  });
+})();
 /* ¿Martín ya tiene cómo entrar? Solo se anota si tiene la llave o la clave, nunca la clave misma. */
 function admLlave(s) {
   var w = admEl('div', null, 'llv'), e = document.createElement('select'), av = admEl('small');
@@ -3270,7 +3308,7 @@ function pautaAdmin(s) {
 function lgDetalle(s) {
   var D = document.getElementById('ld'), f = deClave(s.fecha), C = document.getElementById('ld-cuerpo'), dl = admEl('dl', null, 'bco');
   C.textContent = '';
-  [['Fecha', DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]], ['Horario', s.hora + (s.fin ? ' a ' + s.fin : '')], ['Dirección', s.depto], ['Estacionamiento', s.estac], ['Acceso', s.acceso], ['Herramientas', s.herr], ['Último huésped', s.huesped], ['Personas', s.personas > 1 ? '2, limpian a la vez' : ''], ['Tipo de depto', s.tipo]].forEach(function (x) { if (x[1]) { dl.appendChild(admEl('dt', x[0])); dl.appendChild(admEl('dd', x[1])); } });
+  [['Fecha', DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]], ['Horario', s.hora + (s.fin ? ' a ' + s.fin : '')], ['Dirección', s.depto], ['Estacionamiento', s.estac], ['Acceso', s.ent ? '' : s.acceso], [s.ent ? entradaEt(s.ent.t) : 'Llave o clave', s.ent ? s.ent.x : s.pasado || !('ent' in s) ? '' : 'Por confirmar'], ['Herramientas', s.herr], ['Último huésped', s.huesped], ['Personas', s.personas > 1 ? '2, limpian a la vez' : ''], ['Tipo de depto', s.tipo]].forEach(function (x) { if (x[1]) { dl.appendChild(admEl('dt', x[0])); dl.appendChild(admEl('dd', x[1])); } });
   var g = admEl('div', null, 'ld-gana'); g.appendChild(admEl('span', s.pasado ? 'Ganaste' : 'Vas a ganar')); g.appendChild(admEl('b', admPesos(s.monto)));
   var m = admEl('a', 'Abrir en Google Maps', 'btn'); m.href = lgMapaUrl(s.depto); m.target = '_blank'; m.rel = 'noopener';
   C.appendChild(g); C.appendChild(dl); C.appendChild(m); C.appendChild(pautaVer(s));
