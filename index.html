@@ -1110,7 +1110,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
   </div>
 
   <p class="foot" id="foot-nota" hidden>
-    La referencia de mercado es un rango propio, apoyado en datos de 2x3.cl y Cronoshare. No es una cifra específica de arriendos de temporada, y cambia según la profundidad de la limpieza. Es general si el último huésped se quedó menos de 3 meses, semiprofunda de 3 a 6 meses (el precio base sube 50%) y profunda desde 6 meses (sube 100%). Los precios son provisorios, de temporada baja, y podrían subir en enero y febrero.
+    La referencia de mercado es un rango propio, apoyado en datos de 2x3.cl y Cronoshare. No es una cifra específica de arriendos de temporada, y cambia según la profundidad de la limpieza. Es general si el último huésped se quedó menos de 3 meses, semiprofunda de 3 a 6 meses (el precio base sube 15%) y profunda desde 6 meses (sube 50%). Los precios son provisorios, de temporada baja, y podrían subir en enero y febrero.
   </p>
   <p class="foot" style="margin:24px auto 0;padding-top:12px;max-width:none;text-align:center;font-size:14px;font-weight:700;color:var(--ink)">Creado por <a href="https://smartbusinessperformance.github.io/" target="_blank" rel="noopener" style="color:var(--accent-text);text-decoration:underline;text-underline-offset:3px">Smart Business Performance</a></p>
 </div>
@@ -1196,7 +1196,7 @@ var CONFIG = {
   ],
   recargos: [],
   /* Profundidad según cuánto se quedó el último huésped. Menos de 3 meses es limpieza general y no cambia nada; en las demás, 'pct' sube el precio base, 'tiempo' multiplica el tiempo base y 'ref' ajusta la referencia de mercado de los tipos sin rango propio. */
-  profunda: { '3 a 6 meses': { nombre: 'semiprofunda', pct: 50, tiempo: 1.5, ref: 60000 }, '6 meses o más': { nombre: 'profunda', pct: 100, tiempo: 2, ref: 75000 } },
+  profunda: { '3 a 6 meses': { nombre: 'semiprofunda', pct: 15, tiempo: 1.5, ref: 60000 }, '6 meses o más': { nombre: 'profunda', pct: 50, tiempo: 2, ref: 75000 } },
   /* Departamento sin amoblar: se descuenta un porcentaje del precio base y no se ofrecen los extras que necesitan muebles o ropa blanca. */
   sinAmoblar: { pct: 10, quita: ['sabanas', 'toallas', 'tapiz'] },
 };
@@ -1363,7 +1363,7 @@ function calcular() {
   lineas.push({ t: mins, n: 'Precio base', d: dd + '. ' + (S.sinAm ? 'Incluye pisos, polvo y clósets de dormitorios, superficies, refrigerador y horno de la cocina, living y comedor, rincones, zócalos y vidrios, basura, revisión rápida e informe de daños o faltantes con fotos' : 'Incluye pisos, cambio de sábanas y toallas, camas, polvo y clósets de dormitorios, superficies, refrigerador y horno de la cocina, living y comedor, aspirado del sillón, rincones, zócalos y vidrios, basura, revisión rápida e informe de daños o faltantes con fotos'), m: pb, base: true });
   sub += pb;
   if (prof) {
-    var mp = Math.round(pb * prof.pct / 100), tp = tiempoDe(S.dorm, S.banos, prof);
+    var mp = Math.round(pb * prof.pct / 10000) * 100, tp = tiempoDe(S.dorm, S.banos, prof);
     sub += mp; lineas.push({ t: tp - mins, n: 'Limpieza ' + prof.nombre, d: 'último huésped, ' + S.estadia + ', +' + prof.pct + '% del precio base', m: mp }); mins = tp;
   }
   if (S.sinAm) { var ds = descSinAm(); sub -= ds; lineas.push({ n: 'Departamento sin amoblar', d: CONFIG.sinAmoblar.pct + '% de descuento sobre el precio base', m: -ds }); }
