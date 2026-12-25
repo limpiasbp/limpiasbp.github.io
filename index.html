@@ -120,6 +120,26 @@ button, input, select { font: inherit; color: inherit; }
 .ld-gana { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); }
 .ld-gana b { font-size: 24px; }
 .ld .btn { display: flex; align-items: center; justify-content: center; box-sizing: border-box; text-decoration: none; }
+.pau { margin-top: 20px; }
+.pau-av { margin: 0 0 18px; padding: 14px 16px; border-left: 5px solid #E8833A; border-radius: 12px; background: #FDE6D6; color: #8A3509; font-size: 15px; line-height: 1.4; } .pau-av strong { display: block; margin-bottom: 2px; font-size: 17px; } .pau-av a { display: inline-block; margin-top: 8px; color: inherit; font-weight: 700; }
+.pau-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pau h3 { margin: 0; font-size: 18px; } .pau-top span { color: var(--muted); font-size: 14px; }
+.pau-b { height: 6px; margin: 8px 0 4px; border-radius: 3px; background: var(--accent-soft); overflow: hidden; } .pau-b i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width .2s ease; }
+.pau h4 { margin: 16px 0 4px; font-size: 14px; color: var(--accent-text); }
+.pau ul { list-style: none; margin: 0; padding: 0; } .pau label { display: flex; align-items: flex-start; gap: 10px; padding: 8px; border-radius: 10px; font-size: 15px; line-height: 1.35; cursor: pointer; }
+.pau label { transition: background-color .25s ease; }
+.pau input { appearance: none; -webkit-appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border: 2px solid #A9BDB4; border-radius: 7px; background: #fff; cursor: pointer; transition: background-color .2s ease, border-color .2s ease; }
+.pau input::before { content: ''; display: block; width: 10px; height: 5px; margin: 4px 0 0 3px; border: solid #fff; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) scale(0); transition: transform .22s cubic-bezier(.3, 1.6, .5, 1); }
+.pau input:checked { background: var(--accent-text); border-color: var(--accent-text); } .pau input:checked::before { transform: rotate(-45deg) scale(1); }
+.pau input:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.pau b { font-weight: inherit; background: linear-gradient(currentColor, currentColor) 0 55% / 0 1px no-repeat; transition: background-size .35s ease, color .25s ease; } .pau input:checked + span b { color: var(--muted); background-size: 100% 1px; }
+.pau .ya input { animation: pauPop .3s ease; } .pau .ya { animation: pauLuz .7s ease; }
+.pau h4::after { content: '\2713'; display: inline-block; margin-left: 8px; opacity: 0; transform: scale(.4); transition: opacity .25s ease, transform .25s ease; } .pau h4.ok::after { opacity: 1; transform: none; }
+.pau-fin { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); font-weight: 700; text-align: center; animation: selIn .25s ease; } .pau-fin[hidden] { display: none; }
+@keyframes pauPop { 40% { transform: scale(1.18); box-shadow: 0 0 0 6px rgba(92, 209, 185, .3); } } @keyframes pauLuz { 30% { background-color: var(--accent-soft); } }
+.pau .ex { margin: 3px 0; background: #FDF1E6; } .pau em { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #FDE6D6; color: #A8430F; font-size: 12px; font-style: normal; font-weight: 700; }
+.pau .hint { margin: 14px 0 0; }
+@media (prefers-reduced-motion: reduce) { .pau *, .pau *::before, .pau *::after { transition: none !important; animation: none !important; } }
 #op-sinam { grid-column: 1 / -1; margin: 0; }
 .lg-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; }
 .lg-sub h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
@@ -1219,7 +1239,7 @@ var CONFIG = {
       { id: 'hongos', min: 15, nombre: 'Quitar hongos (moho) en todos los baños', det: 'Manchas de humedad en techo, paredes, silicona y juntas, con producto especial. Hasta 1 m² por baño. Si la pintura está dañada, puede quedar marca. Se cobra por baño', precio: 2000, q: { unidad: 'baños', def: 'banos', fija: true } }
     ] },
     { key: 'sabanas', titulo: 'Dormitorios', items: [
-      { id: 'sabanas', min: 15, nombre: 'Lavar las sábanas usadas', det: '2 sábanas por cama, a $1.000 cada una. Lavado y secado', precio: 2000, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', cu: 'por cama' } }
+      { id: 'sabanas', min: 15, nombre: 'Lavar las sábanas usadas', det: '2 sábanas por cama, a $1.500 cada una. Lavado y secado', precio: 3000, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', cu: 'por cama' } }
     ] },
     { key: 'living', titulo: 'Living y comedor', items: [
     ] },
@@ -2978,7 +2998,7 @@ function admCalPintar() {
     if (s.personas > 1) { dato('Personas', '2'); dato('Limpiador 1', admSelLimp(s)); dato('Limpiador 2', admSelLimp(s, true)); } else dato('Limpiador', admSelLimp(s)); dato('Cliente', s.nombre); dato('Teléfono', link(s.tel, 'tel:' + String(s.tel).replace(/[^\d+]/g, ''))); dato('Correo', link(s.correo, 'mailto:' + s.correo)); dato('Estacionamiento', s.estac); dato('Acceso', s.acceso); dato('Herramientas', s.herr); dato('Último huésped', s.huesped); dato('Extras', s.extras);
     dato('Total', admPesos(s.monto)); dato('Tu comisión', admPesos(s.comision)); dato('Pago limpiador', admPesos(s.monto - s.comision) + (s.personas > 1 ? ' entre los dos' : ''));
     var m = link('Ver en Google Maps', lgMapaUrl(s.titulo.replace(/\s*\([^()]*\)\s*$/, ''))); m.target = '_blank'; m.rel = 'noopener'; dato('Mapa', m);
-    c.appendChild(D); L.appendChild(c);
+    c.appendChild(D); var lt = admEl('button', 'Ver lista de tareas', 'linkbtn'); lt.type = 'button'; lt.addEventListener('click', function () { pautaAdmin(s); }); c.appendChild(lt); L.appendChild(c);
   });
 }
 document.getElementById('ac-prev').addEventListener('click', function () { AC.mes--; AC.dia = null; admCalPintar(); });
@@ -3188,14 +3208,57 @@ function lgInd() {
     t.style.setProperty('--ix', b.offsetLeft + 'px'); t.style.setProperty('--iw', b.offsetWidth + 'px');
   });
 }
+/* Lista de tareas de una limpieza: lo que incluye el precio base más los extras contratados, por espacio y en orden de trabajo. 's.cant' trae la cantidad de cada extra, sin precios. */
+function pautaDe(s) {
+  var tp = /(\d)D(\d)B/.exec(s.tipo || ''), d = tp ? Number(tp[1]) : 1, b = tp ? Number(tp[2]) : 1, X = String(s.extras || ''), sin = /sin amoblar/i.test(X), G = [];
+  var hay = function (re) { return re.test(X); }, cant = function (k) { return s.cant && s.cant[k] ? ' (' + s.cant[k] + ')' : ''; }, cada = b > 1 ? ' en cada baño' : '';
+  var grupo = function (t, base, ex) { ex = ex.filter(function (e) { return hay(e[0]); }).map(function (e) { return { t: e[1], x: true }; }); if (base.length || ex.length) G.push({ t: t, l: base.map(function (t) { return { t: t }; }).concat(ex) }); };
+  grupo(d > 1 ? 'Dormitorios (' + d + ')' : 'Dormitorio', (sin ? [] : ['Retirar el juego de sábanas usadas y poner el juego de repuesto (sólo si hay)', 'Tender las camas']).concat(['Sacar el polvo de muebles y superficies', 'Barrer y aspirar el polvo, luego trapear el piso', 'Limpiar los clósets por fuera y por dentro']), [[/s[áa]banas/i, 'Lavar y secar las sábanas usadas' + cant('sabanas')]]);
+  grupo(b > 1 ? 'Baños (' + b + ')' : 'Baño', ['Limpiar y desinfectar inodoro, lavamanos y espejo', 'Limpiar y desinfectar ducha o tina', 'Barrer y aspirar el polvo, luego trapear el piso'].concat(sin ? [] : ['Retirar toallas usadas y reponer con juego de repuesto (sólo si hay)']), [
+    [/sarro/i, 'Sacar el sarro de ducha, tina y grifería' + cada], [/[óo]xido/i, 'Quitar el óxido de grifería, accesorios y sanitarios' + cada],
+    [/hongos|moho/i, 'Quitar los hongos de techo, paredes y silicona. No mezclar con quitasarro: enjuagar y ventilar antes de usar otro producto'],
+    [/toallas/i, 'Lavar y secar las toallas usadas' + cant('toallas')], [/reponer/i, 'Rellenar jabón, dejar bolsa de basura y 1 confort por baño']]);
+  grupo('Cocina', ['Limpiar mesón, cocina y lavaplatos', 'Limpiar y desengrasar la superficie de la campana', 'Limpiar los demás electrodomésticos por fuera', 'Limpiar el microondas por dentro y por fuera', 'Limpiar refrigerador por dentro y por fuera', 'Limpiar y desengrasar el horno por dentro y por fuera'], []);
+  grupo('Living y comedor', sin ? ['Sacar el polvo y limpiar superficies'] : ['Sacar el polvo y limpiar superficies de muebles, luego pasar lustramuebles', 'Aspirar el sillón completo, con sus cojines', 'Limpiar las manchas del marco del sillón', 'Ordenar cojines y objetos'], []);
+  grupo('Terraza o balcón', [], [[/terraza|balc[óo]n/i, 'Barrer, limpiar y aspirar muebles y baranda' + cant('terraza')]]);
+  grupo('Todo el departamento', ['Limpiar rincones, zócalos y detalles', 'Limpiar vidrios y ventanales', 'Aspirar y trapear todos los pisos'], []);
+  grupo('Al terminar', ['Sacar la basura', 'Revisar que todo quede en orden', 'Informar daños o faltantes, con fotos'], []);
+  return G;
+}
+/* Las marcas quedan guardadas solo en este teléfono. */
+function pautaVer(s) {
+  var k = 'limpia_pauta_' + s.id, M = {}, G = pautaDe(s), W = admEl('div', null, 'pau'), n = 0, T = admEl('div', null, 'pau-top'), av = admEl('span'), ba = admEl('div', null, 'pau-b'), bi = admEl('i'), GR = [], fin = admEl('p', '¡Todo listo! Avisa si encontraste daños o faltantes.', 'pau-fin');
+  try { M = JSON.parse(localStorage.getItem(k)) || {}; } catch (e) {}
+  ba.setAttribute('aria-hidden', 'true'); ba.appendChild(bi); T.appendChild(admEl('h3', 'Qué hay que hacer')); T.appendChild(av); var A = admEl('div', null, 'pau-av'); A.appendChild(admEl('strong', '¿Algo roto o manchado?')); A.appendChild(admEl('span', s.admin ? 'Los limpiadores deben enviarte fotos de cortinas, cubrecamas, sábanas, almohadas, etc. que encuentren rotas o manchadas.' : 'Si encuentras cortinas, cubrecamas, sábanas, almohadas, etc. rotas o manchadas, envíale fotos a Martín.')); if (!s.admin) { var wa = admEl('a', 'Enviar fotos por WhatsApp'); wa.href = 'https://wa.me/56944100640?text=' + encodeURIComponent('Hola Martín, encontré algo roto o manchado en ' + (s.depto || 'el departamento') + '. Te envío las fotos.'); wa.target = '_blank'; wa.rel = 'noopener'; A.appendChild(wa); } W.appendChild(A); W.appendChild(T); W.appendChild(ba);
+  var cuenta = function () { var h = W.querySelectorAll('input:checked').length; av.textContent = h + ' de ' + n; bi.style.width = (n ? h * 100 / n : 0) + '%'; fin.hidden = h < n; GR.forEach(function (x) { x[0].classList.toggle('ok', !x[1].querySelector('input:not(:checked)')); }); };
+  G.forEach(function (g) {
+    var H = admEl('h4', g.t), U = admEl('ul'); W.appendChild(H); GR.push([H, U]);
+    g.l.forEach(function (q) {
+      var li = admEl('li'), l = admEl('label', null, q.x ? 'ex' : ''), i = document.createElement('input'), t = admEl('span'); n++; t.appendChild(admEl('b', q.t));
+      i.type = 'checkbox'; i.checked = !!M[q.t]; if (q.x) t.appendChild(admEl('em', 'Extra')); l.appendChild(i); l.appendChild(t); li.appendChild(l); U.appendChild(li);
+      i.addEventListener('change', function () { if (i.checked) M[q.t] = 1; else delete M[q.t]; l.classList.toggle('ya', i.checked); try { localStorage.setItem(k, JSON.stringify(M)); } catch (e) {} cuenta(); });
+    });
+    W.appendChild(U);
+  });
+  fin.setAttribute('role', 'status'); W.appendChild(fin); W.appendChild(admEl('p', 'Lo que no aparece en esta lista no está contratado.', 'hint')); cuenta();
+  return W;
+}
+/* Cantidad de cada extra, desde los valores de la reserva. Solo para el admin: al limpiador se la manda el servidor. */
+function pautaCant(V) { var o = {}; (V || []).forEach(function (v) { var m = /(\d+ (?:camas?|personas?|terrazas?)) ×/.exec(v[0]); if (m) o[/s[áa]banas/i.test(v[0]) ? 'sabanas' : /toallas/i.test(v[0]) ? 'toallas' : 'terraza'] = m[1]; }); return o; }
+function pautaAdmin(s) {
+  var D = document.getElementById('ld'), C = document.getElementById('ld-cuerpo'); C.textContent = '';
+  C.appendChild(admEl('p', s.titulo + ' · ' + s.fecha.slice(0, 10).split('-').reverse().join('-'), 'hint'));
+  C.appendChild(pautaVer({ admin: true, id: s.id, tipo: s.titulo.slice(s.titulo.lastIndexOf('(')), extras: s.extras, cant: pautaCant(s.valores) }));
+  if (!D.open) D.showModal();
+}
 /* Detalle de una limpieza para el limpiador: se abre desde la notificación, el calendario o el historial. Nunca incluye el contacto del propietario: el servidor no lo envía. */
 function lgDetalle(s) {
   var D = document.getElementById('ld'), f = deClave(s.fecha), C = document.getElementById('ld-cuerpo'), dl = admEl('dl', null, 'bco');
   C.textContent = '';
-  [['Fecha', DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]], ['Horario', s.hora + (s.fin ? ' a ' + s.fin : '')], ['Dirección', s.depto], ['Estacionamiento', s.estac], ['Acceso', s.acceso], ['Herramientas', s.herr], ['Último huésped', s.huesped], ['Personas', s.personas > 1 ? '2, limpian a la vez' : ''], ['Tipo de depto', s.tipo], ['Extras', s.extras || 'Sin extras']].forEach(function (x) { if (x[1]) { dl.appendChild(admEl('dt', x[0])); dl.appendChild(admEl('dd', x[1])); } });
+  [['Fecha', DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]], ['Horario', s.hora + (s.fin ? ' a ' + s.fin : '')], ['Dirección', s.depto], ['Estacionamiento', s.estac], ['Acceso', s.acceso], ['Herramientas', s.herr], ['Último huésped', s.huesped], ['Personas', s.personas > 1 ? '2, limpian a la vez' : ''], ['Tipo de depto', s.tipo]].forEach(function (x) { if (x[1]) { dl.appendChild(admEl('dt', x[0])); dl.appendChild(admEl('dd', x[1])); } });
   var g = admEl('div', null, 'ld-gana'); g.appendChild(admEl('span', s.pasado ? 'Ganaste' : 'Vas a ganar')); g.appendChild(admEl('b', admPesos(s.monto)));
   var m = admEl('a', 'Abrir en Google Maps', 'btn'); m.href = lgMapaUrl(s.depto); m.target = '_blank'; m.rel = 'noopener';
-  C.appendChild(g); C.appendChild(dl); C.appendChild(m);
+  C.appendChild(g); C.appendChild(dl); C.appendChild(m); C.appendChild(pautaVer(s));
   if (!D.open) D.showModal();
 }
 /* La notificación trae el id de la limpieza. Con la copia local solo se abre si está; el aviso de que ya no está espera los datos nuevos. */
