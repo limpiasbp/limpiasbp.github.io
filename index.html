@@ -1105,7 +1105,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
           <summary>Ver cómo calculamos</summary>
           <p class="time-hint" id="time-hint"></p>
           <p class="ref-just" id="ref-just"></p>
-          <p class="hint" style="margin:8px 0 0;font-size:12px">Referencia de mercado estimada para un departamento de este tamaño, como un rango y no como un dato publicado. Se apoya en 2x3.cl y Cronoshare, que dan entre $30.000 y $60.000 para departamentos pequeños y medianos. Es un precio provisorio de temporada baja y podría subir en enero y febrero.</p>
+          <p class="hint" style="margin:8px 0 0;font-size:12px">Referencia de mercado estimada para un departamento de este tamaño, como un rango y no como un dato publicado. La de limpieza general se apoya en 2x3.cl y Cronoshare, que dan entre $30.000 y $60.000 para departamentos pequeños y medianos. La de limpieza profunda, en precios publicados por empresas chilenas. Es un precio provisorio de temporada baja y podría subir en enero y febrero.</p>
         </details>
 
         <button type="button" class="btn" id="copy">Reservar limpieza</button>
@@ -1121,7 +1121,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
   </div>
 
   <p class="foot" id="foot-nota" hidden>
-    La referencia de mercado es un rango propio, apoyado en datos de 2x3.cl y Cronoshare. No es una cifra específica de arriendos de temporada, y corresponde a una limpieza normal. Si el último huésped se quedó 3 meses o más, hacemos una limpieza profunda: el precio base sube 50%, y 100% desde 6 meses. Los precios son provisorios, de temporada baja, y podrían subir en enero y febrero.
+    La referencia de mercado es un rango propio, apoyado en datos de 2x3.cl y Cronoshare. No es una cifra específica de arriendos de temporada, y cambia según la profundidad de la limpieza. Es general si el último huésped se quedó menos de 3 meses, semiprofunda de 3 a 6 meses (el precio base sube 50%) y profunda desde 6 meses (sube 100%). Los precios son provisorios, de temporada baja, y podrían subir en enero y febrero.
   </p>
   <p class="foot" style="margin:24px auto 0;padding-top:12px;max-width:none;text-align:center;font-size:14px;font-weight:700;color:var(--ink)">Creado por <a href="https://smartbusinessperformance.github.io/" target="_blank" rel="noopener" style="color:var(--accent-text);text-decoration:underline;text-underline-offset:3px">Smart Business Performance</a></p>
 </div>
@@ -1206,8 +1206,8 @@ var CONFIG = {
     ] }
   ],
   recargos: [],
-  /* Limpieza profunda según cuánto se quedó el último huésped: 'pct' sube el precio base y 'tiempo' multiplica el tiempo base. Las demás opciones no cambian nada. */
-  profunda: { '3 a 6 meses': { pct: 50, tiempo: 1.5 }, '6 meses o más': { pct: 100, tiempo: 2 } },
+  /* Profundidad según cuánto se quedó el último huésped. Menos de 3 meses es limpieza general y no cambia nada; en las demás, 'pct' sube el precio base, 'tiempo' multiplica el tiempo base y 'ref' ajusta la referencia de mercado de los tipos sin rango propio. */
+  profunda: { '3 a 6 meses': { nombre: 'semiprofunda', pct: 50, tiempo: 1.5, ref: 60000 }, '6 meses o más': { nombre: 'profunda', pct: 100, tiempo: 2, ref: 75000 } },
   /* Departamento sin amoblar: se descuenta un porcentaje del precio base y no se ofrecen los extras que necesitan muebles o ropa blanca. */
   sinAmoblar: { pct: 10, quita: ['sabanas', 'toallas', 'tapiz'] },
 };
@@ -1231,15 +1231,31 @@ var JUSTIF = {
   "2-2": "Son 65 m² estimados y los avisos con ese formato dan unos 60, aunque son solo 4. El rango va del techo de Cronoshare para departamentos chicos ($40.000) al punto medio de 2x3 para departamento estándar ($50.000). Es el tipo mejor respaldado y es el ancla de los demás.",
   "3-1": "Son 58 m² estimados, apoyados en un solo aviso de 55 m², así que el tamaño es débil. El rango va del piso de 2x3 para departamento estándar y techo de Cronoshare para departamentos chicos ($40.000) al promedio de 2x3 ($50.000).",
   "3-2": "Son 73 m² estimados y los avisos dan entre 73 y 78, por lo que el tamaño está bien respaldado. El rango va de $45.000, que es el nivel de un 2D2B, a $60.000, el techo de 2x3 para departamento estándar, y queda por debajo de los $65.000 que Cronoshare da para departamentos turísticos en La Serena.",
-  "4-2": "Son 117 m² estimados y salen de pocos avisos, casi todos dúplex. El rango es el que Cronoshare da para limpieza profunda de departamentos grandes, de $60.000 a $100.000, pero no tengo un dato más preciso, así que es el menos confiable."
+  "4-2": "Son 117 m² estimados y salen de pocos avisos, casi todos dúplex. Una empresa de la zona cobra $45.000 por la limpieza normal de 4 dormitorios y 2 baños, y otras publicaciones chilenas llegan a $60.000. Es el tipo menos confiable."
 };
 var JUSTIF_CIERRE = "En ningún tipo hay un dato de mercado exacto. Lo que cambia es qué tan cerca está el precio de un rango publicado y qué tan sólido es el tamaño estimado.";
 function tipoTxt(d, b) { return d + (d === 1 ? ' dormitorio' : ' dormitorios') + ', ' + b + (b === 1 ? ' baño' : ' baños'); }
 /* Referencia de mercado por tipo, como rango en pesos, apoyada en Cronoshare y 2x3 (ver el estudio de respaldo). Se compara contra el extremo superior. */
-var RANGO_REF = { '1-1': [30000, 38000], '2-1': [30000, 40000], '2-2': [40000, 50000], '3-1': [40000, 50000], '3-2': [45000, 60000], '4-2': [60000, 100000] };
+var RANGO_REF = { '1-1': [30000, 38000], '2-1': [30000, 40000], '2-2': [40000, 50000], '3-1': [40000, 50000], '3-2': [45000, 60000], '4-2': [45000, 60000] };
+/* Limpieza profunda: precios publicados en Chile en 2026 (ver el documento de respaldo). La semiprofunda no la publica nadie: es el punto medio entre la general y la profunda. */
+var RANGO_PROF = { '1-1': [45000, 60000], '2-1': [54000, 80000], '2-2': [60000, 90000], '3-1': [60000, 90000], '3-2': [65000, 90000], '4-2': [85000, 100000] };
+var JUSTIF_PROF = {
+  "1-1": "Un proveedor chileno publica $45.000 para la limpieza profunda de hasta 60 m², y otras publicaciones parten en $60.000 para 1 o 2 dormitorios.",
+  "2-1": "Habitissimo estima $54.000 para la limpieza profunda de un departamento de 50 m², y una empresa de la zona cobra $80.000 por hasta 3 dormitorios y 2 baños.",
+  "2-2": "Una empresa de Santiago publica entre $60.000 y $90.000 para la limpieza profunda de 50 a 80 m². Una de la zona cobra $80.000.",
+  "3-1": "Una empresa de Santiago publica entre $60.000 y $90.000 para la limpieza profunda de 50 a 80 m². Una de la zona cobra $80.000.",
+  "3-2": "Un proveedor chileno publica $65.000 para la limpieza profunda de 3 dormitorios, una empresa de la zona cobra $80.000 y otra de Santiago llega a $90.000 para hasta 80 m².",
+  "4-2": "Un proveedor chileno publica $85.000 para la limpieza profunda de 4 dormitorios, una empresa de la zona cobra $90.000 y Cronoshare llega a $100.000 para departamentos grandes."
+};
+function nivelNombre() { var p = CONFIG.profunda[S.estadia]; return p ? p.nombre : 'general'; }
 /* Si el tipo tiene un rango fijado, se compara contra su extremo superior. */
-function rangoDe(d, b) { return RANGO_REF[d + '-' + b] || null; }
-function promedioDe(d, b) { var r = rangoDe(d, b); if (r) return r[1]; return Math.round(CONFIG.promedio2D2B * m2Est(d, b) / m2Est(2, 2) / 500) * 500; }
+function rangoDe(d, b) {
+  var k = d + '-' + b, g = RANGO_REF[k], p = RANGO_PROF[k], n = nivelNombre();
+  if (!g || n === 'general') return g || null;
+  return n === 'profunda' ? p : [(g[0] + p[0]) / 2, (g[1] + p[1]) / 2];
+}
+function anclaRef() { var p = CONFIG.profunda[S.estadia]; return p ? p.ref : CONFIG.promedio2D2B; }
+function promedioDe(d, b) { var r = rangoDe(d, b); if (r) return r[1]; return Math.round(anclaRef() * m2Est(d, b) / m2Est(2, 2) / 500) * 500; }
 function baseTotal(d, b) { return Math.round((CONFIG.precio.fijo + CONFIG.precio.porM2 * m2Est(d, b)) / 100) * 100; }
 /* Los tiempos totales se aproximan al intervalo de 15 minutos más cercano. */
 function red15(m) { return Math.round(m / 15) * 15; }
@@ -1361,7 +1377,7 @@ function calcular() {
   sub += pb;
   if (prof) {
     var mp = Math.round(pb * prof.pct / 100), tp = tiempoDe(S.dorm, S.banos, prof);
-    sub += mp; lineas.push({ t: tp - mins, n: 'Limpieza profunda', d: 'último huésped, ' + S.estadia + ', +' + prof.pct + '% del precio base', m: mp }); mins = tp;
+    sub += mp; lineas.push({ t: tp - mins, n: 'Limpieza ' + prof.nombre, d: 'último huésped, ' + S.estadia + ', +' + prof.pct + '% del precio base', m: mp }); mins = tp;
   }
   if (S.sinAm) { var ds = descSinAm(); sub -= ds; lineas.push({ n: 'Departamento sin amoblar', d: CONFIG.sinAmoblar.pct + '% de descuento sobre el precio base', m: -ds }); }
   var subs = {};
@@ -1491,20 +1507,21 @@ function actualizar() {
   document.getElementById('meter').classList.toggle('has-range', !!rg);
   if (rg) { [band, brk].forEach(function (el) { el.style.left = rg[0] / max * 100 + '%'; el.style.width = (rg[1] - rg[0]) / max * 100 + '%'; }); }
   var scaleAvg = document.getElementById('scale-avg');
-  scaleAvg.textContent = rg ? 'Referencia ' + clp(rg[0]) + ' a ' + clp(rg[1]) : 'Referencia ' + clp(avg);
+  scaleAvg.textContent = rg ? clp(rg[0]) + ' a ' + clp(rg[1]) : clp(avg);
   scaleAvg.style.left = (rg ? (rg[0] + rg[1]) / 2 / max * 100 : tickPct) + '%';
   scaleAvg.style.transform = 'translateX(-50%)';
 
-  var jt = JUSTIF[S.dorm + '-' + S.banos];
+  var kr = S.dorm + '-' + S.banos, niv = nivelNombre(), gr = RANGO_REF[kr], pr = RANGO_PROF[kr];
+  var jt = !gr ? '' : niv === 'general' ? JUSTIF[kr] : niv === 'profunda' ? JUSTIF_PROF[kr] : 'No encontramos precios publicados para una limpieza semiprofunda. Este rango es el punto medio entre la general (' + clp(gr[0]) + ' a ' + clp(gr[1]) + ') y la profunda (' + clp(pr[0]) + ' a ' + clp(pr[1]) + ').';
   document.getElementById('ref-just').innerHTML = jt
-    ? '<b>' + tipoTxt(S.dorm, S.banos) + ', ' + (rg ? clp(rg[0]) + ' a ' + clp(rg[1]) : clp(avg)) + '.</b> ' + jt
-    : 'No hay datos propios para este tipo de departamento. La referencia se calcula desde los ' + clp(CONFIG.promedio2D2B) + ' de un 2D2B, escalada por los metros cuadrados estimados.';
+    ? '<b>' + tipoTxt(S.dorm, S.banos) + ', limpieza ' + niv + ', ' + (rg ? clp(rg[0]) + ' a ' + clp(rg[1]) : clp(avg)) + '.</b> ' + jt
+    : 'No hay datos propios para este tipo de departamento. La referencia se calcula desde los ' + clp(anclaRef()) + ' de la limpieza ' + niv + ' de un 2D2B, escalada por los metros cuadrados estimados.';
   var msg, over = c.total > avg;
   if (rg && c.total >= rg[0] && c.total <= rg[1]) msg = '✓ Dentro de la referencia de mercado (' + clp(rg[1] - c.total) + (c.total === rg[1] ? ', justo en el máximo)' : ' bajo el máximo)');
   else if (c.total === avg) msg = 'Igual a la referencia de mercado';
   else if (over) msg = clp(c.total - avg) + ' sobre la referencia de mercado';
   else msg = clp(avg - c.total) + ' bajo la referencia de mercado';
-  if (CONFIG.profunda[S.estadia]) { over = false; msg = 'La referencia es de una limpieza normal, no de una profunda'; }
+  msg = msg.replace('referencia de mercado', 'referencia de mercado para limpieza ' + niv);
   document.getElementById('meter').classList.toggle('dentro', msg.indexOf('Dentro') >= 0);
   document.getElementById('meter-msg').textContent = msg;
   document.getElementById('bar-msg').textContent = msg;
@@ -1544,7 +1561,7 @@ function textoResumen() {
   L.push('Duración estimada: ' + durTxt(c.max) + ', desde que llega hasta que se va');
   L.push('Dirección: ' + (S.dir.trim() || 'por confirmar'), 'Torre: ' + (S.torre.trim() || 'sin torre'), 'N° de departamento: ' + (S.depto.trim() || 'por confirmar'));
   if (S.estac.trim()) L.push('Estacionamiento: ' + S.estac.trim());
-  if (S.estadia) L.push('Último huésped: ' + S.estadia + (estadiaLarga(S.estadia) ? ' (estadía larga)' : ''));
+  if (S.estadia) L.push('Último huésped: ' + S.estadia + ' (limpieza ' + nivelNombre() + ')');
   L.push('Nombre: ' + (S.nom.trim() || 'por confirmar'), 'Teléfono de contacto: ' + (S.tel.trim() || 'por confirmar'), 'Acceso y llaves: por confirmar', '');
   L.push('TRABAJO A REALIZAR', 'Cada tarea es una casilla para marcar al terminar.', '');
   L.push('Todo el departamento');
@@ -1704,7 +1721,7 @@ function deptoValido(t) { return String(t).trim().length >= 1; }
 function estadiaLarga(t) { return !!CONFIG.profunda[t]; }
 function estadiaPoner(v) {
   S.estadia = v; document.getElementById('in-estadia').value = v;
-  document.getElementById('estadia-nota').textContent = estadiaLarga(v) ? 'Después de una estadía larga hacemos una limpieza profunda: toma más tiempo y el precio base sube ' + CONFIG.profunda[v].pct + '%.' : '';
+  document.getElementById('estadia-nota').textContent = estadiaLarga(v) ? 'Corresponde una limpieza ' + nivelNombre() + ': toma más tiempo y el precio base sube ' + CONFIG.profunda[v].pct + '%.' : v ? 'Corresponde una limpieza general.' : '';
 }
 function pasosListos() { return !!S.dia && S.hora !== null; }
 function estadoMarcar() {
