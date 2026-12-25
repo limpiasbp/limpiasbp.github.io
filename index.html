@@ -92,14 +92,7 @@ button, input, select { font: inherit; color: inherit; }
 .lg-limp small { color: var(--muted); }
 .hist-mes { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-bottom: 4px; font-size: 14px; border-bottom: 1px solid var(--line); }
 .hist-mes span { color: var(--muted); }
-.pr-estrellas { display: flex; gap: 0; justify-content: flex-end; }
-.pr-star { background: none; border: 0; padding: 4px 3px; font-size: 24px; line-height: 1; color: #c9ced6; cursor: pointer; touch-action: manipulation; transition: transform .12s ease, color .12s ease; }
-.pr-star.on { color: #f0b429; }
-.pr-star:active { transform: scale(1.2); }
-/* Promedio de estrellas: la capa dorada tapa la gris hasta el porcentaje que corresponde, así la media estrella se ve cortada. */
-.est { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; font-size: 13px; color: var(--muted); } .est-s { position: relative; display: inline-block; font-size: 19px; line-height: 1; white-space: nowrap; color: #c9ced6; } .est-s i { position: absolute; left: 0; top: 0; overflow: hidden; font-style: normal; color: #f0b429; } .est b { font-size: 15px; color: var(--ink); }
-.adm-est { border: 1px solid rgba(0,0,0,.14); border-radius: 12px; padding: 12px 14px; margin: 14px 0 0; } .adm-est:empty { display: none; } .adm-est > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; } .adm-est > div + div { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); } .adm-est strong { font-size: 15px; } .adm-est > div:first-child .est-s { font-size: 24px; } .adm-est > div:first-child .est b { font-size: 20px; }
-.pr-cal-et { display: block; text-align: right; font-size: 11px; color: var(--muted); }
+.adm-rec { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .pr-dia { display: none; }
 .pr-dia.sel { display: block; }
 .pr-dia-top { margin-top: 8px; }
@@ -872,7 +865,6 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <div class="lg-tabs tabs-sec" id="adm-tabs-sec" role="group" aria-label="Sección"><button type="button" class="seg-b" id="adm-s-est" aria-pressed="true">Estadísticas</button><button type="button" class="seg-b" id="adm-s-per" aria-pressed="false">Perfiles</button><button type="button" class="seg-b" id="adm-s-cal" aria-pressed="false">Calendario</button><button type="button" class="seg-b" id="adm-s-his" aria-pressed="false">Historial</button></div>
       <div id="adm-sec-est">
       <div class="adm-grid" id="adm-stats"></div>
-      <div class="adm-est" id="adm-est"></div>
       <div class="uti" id="adm-uti"></div>
       <h3 class="adm-h">Reservas por mes</h3><div id="adm-meses"></div>
       <h3 class="adm-h">Tipos de servicio más pedidos</h3><div id="adm-tipos"></div>
@@ -2355,30 +2347,12 @@ function admMarcarPago(lista, deshacer) {
     return admPost({ accion: 'adminServicios' }).then(function (j) { if (j && j.ok) { LG.admSv = j; admServ(); } admCuentas(); });
   });
 }
-/* Calificaciones de los propietarios: cada una va en estrellas enteras. Solo el promedio se muestra a la media estrella más cercana. */
-function estProm(l) { return l.length ? Math.round(l.reduce(function (n, x) { return n + x; }, 0) / l.length * 2) / 2 : 0; }
-function estTxt(n) { return String(n).replace('.', ','); }
-function estPinta(n) {
-  var S = admEl('span', '\u2605\u2605\u2605\u2605\u2605', 'est-s'), d = admEl('i', '\u2605\u2605\u2605\u2605\u2605'); d.style.width = n * 20 + '%'; S.appendChild(d);
-  S.setAttribute('role', 'img'); S.setAttribute('aria-label', estTxt(n) + ' de 5 estrellas'); return S;
-}
-/* Notas de un limpiador, o de todos si no se indica. En una limpieza de 2 personas la nota cuenta para ambas, y una sola vez en el general. */
-function estNotas(nm) {
-  var j = LG.admSv; if (!j || !j.ok) return null; var k = nm ? admNorm(nm) : '', yo = nm && admYo(nm);
-  return j.servicios.filter(function (s) { return s.est > 0 && (!nm || [s.limpiador, s.limpiador2].some(function (x) { return x && (yo ? admYo(x) : admNorm(x) === k); })); }).map(function (s) { return s.est; });
-}
-function estResumen(l) {
-  var E = admEl('span', null, 'est'); if (!l) return E;
-  if (!l.length) { E.textContent = 'Sin calificaciones todavía'; return E; }
-  var p = estProm(l); E.appendChild(estPinta(p)); E.appendChild(admEl('b', estTxt(p))); E.appendChild(admEl('span', '(' + l.length + (l.length === 1 ? ' calificación)' : ' calificaciones)'))); return E;
-}
-/* En Estadísticas: el promedio general y el de cada limpiador con notas. */
-function estGeneral() {
-  var C = document.getElementById('adm-est'), l = estNotas(), v = {}; C.textContent = ''; if (!l) return;
-  var fila = function (t, n) { var d = admEl('div'); d.appendChild(admEl('strong', t)); d.appendChild(estResumen(n)); C.appendChild(d); };
-  fila('Calificación general', l);
-  LG.admSv.servicios.forEach(function (s) { if (s.est > 0) [s.limpiador, s.limpiador2].forEach(function (n) { if (n) v[admYo(n) ? 'martin' : admNorm(n)] = n; }); });
-  Object.keys(v).sort().forEach(function (k) { fila(admYo(v[k]) ? 'Yo' : v[k], estNotas(v[k])); });
+/* Ingresos recibidos: solo las limpiezas con la casilla "Pago recibido" marcada en Historial (regla de Martin, 25-12-2026). */
+function recPintar() {
+  var V = document.getElementById('adm-rec'), j = LG.admSv; if (!V || !j) return;
+  var si = 0, com = 0, falta = 0; (j.servicios || []).forEach(function (s) { if (s.cobrado) { si += s.monto; com += s.comision; } else if (srvHecha(s)) falta += s.monto; });
+  var C = admTorta(si, com, 'Ingresos recibidos'); C.id = 'adm-rec';
+  C.appendChild(admEl('p', j.ok ? 'Solo los que marcas como "Pago recibido" en Historial.' + (falta ? ' Por cobrar de limpiezas ya realizadas: ' + admPesos(falta) + '.' : '') : 'No se pudieron cargar los pagos.', 'adm-rec')); V.replaceWith(C);
 }
 function admPagoFila(a) {
   var C = admEl('div', null, 'pgo'), D = admPagos();
@@ -2499,7 +2473,6 @@ function admFilas(C, arr, vacio, pend) {
     if (pend) izq.appendChild(admEl('span', a.tipo === 'propietario' ? 'Propietario' : 'Limpiador', 'adm-tag' + (a.tipo === 'propietario' ? ' pro' : '')));
     var det = a.tipo === 'propietario' ? (a.correo + ' · tel. ' + telVer(a.tel)) : ((a.correo || 'sin correo') + (a.tel ? ' · tel. ' + telVer(a.tel) : '') + (a.rut ? ' · RUT ' + a.rut : '') + (pend || a.fund || a.disp ? '' : ' · ' + a.dias + ' días y ' + a.horas + ' h de disponibilidad'));
     izq.appendChild(admEl('small', det + (a.creada ? ' · creada ' + a.creada : '')));
-    if (!pend && a.tipo !== 'propietario') izq.appendChild(estResumen(estNotas(a.nombre)));
     var acc = admEl('span', null, 'adm-acc'), ed = admEl('button', 'Editar', 'linkbtn'), edita = LG.admEd && LG.admEd.id === a.id; ed.type = 'button'; ed.hidden = !!edita;
     ed.addEventListener('click', function () { LG.admEd = { id: a.id, f: admEditar(a) }; admCuentas(); document.getElementById('ed-nom').focus(); });
     acc.appendChild(ed);
@@ -2609,7 +2582,7 @@ function admUtilidad(j) {
   C.appendChild(nota);
 }
 function admStatsPintar(j) {
-  var r = j.reservas, c = j.cuentas, nu = LG.admNum || j.num || { l: '–', p: '–' }, g = document.getElementById('adm-stats'); g.textContent = ''; var tt = admEl('div', null, 'adm-tortas'); tt.appendChild(admTorta(r.ingresos, r.comision, 'Ingresos totales')); tt.appendChild(admTorta(r.ingresosProx, r.comisionProx, 'Ingresos próximos')); tt.appendChild(admTorta(r.ingresos - r.ingresosProx, r.comision - r.comisionProx, 'Ingresos recibidos')); g.appendChild(tt);
+  var r = j.reservas, c = j.cuentas, nu = LG.admNum || j.num || { l: '–', p: '–' }, g = document.getElementById('adm-stats'); g.textContent = ''; var tt = admEl('div', null, 'adm-tortas'); tt.appendChild(admTorta(r.ingresos, r.comision, 'Ingresos totales')); tt.appendChild(admTorta(r.ingresosProx, r.comisionProx, 'Ingresos próximos')); var rec = admEl('div', null, 'adm-torta'); rec.id = 'adm-rec'; rec.appendChild(admEl('h3', 'Ingresos recibidos')); rec.appendChild(admEl('p', 'Cargando…', 'adm-rec')); tt.appendChild(rec); g.appendChild(tt); recPintar();
   [['Reservas totales', r.total], ['Realizadas', r.pasadas], ['Próximas', r.proximas], ['Próx. 30 días', r.prox30], ['Horas de limpieza', r.horas], ['Limpiadores', nu.l, 'adm-st-l'], ['Propietarios', nu.p, 'adm-st-p'], ['Cuentas', c.total], ['Con disponibilidad', c.conDisp], ['Horas de equipo (14 días)', c.horasProx14]].forEach(function (x) { var s = admEl('div', null, 'adm-s'), b = admEl('b', String(x[1])); if (x[2]) b.id = x[2]; s.appendChild(b); s.appendChild(admEl('span', x[0])); g.appendChild(s); });
   var M = document.getElementById('adm-meses'); M.textContent = '';
   if (!j.meses.length) M.appendChild(admEl('p', 'Aún no hay reservas.', 'hint'));
@@ -2740,31 +2713,14 @@ function prHistorial() {
   var L = document.getElementById('pr-lista'); L.textContent = '';
   var hechos = (PR.serv || []).filter(function (x) { return x.pasado; });
   L.appendChild(admEl('h3', 'Historial', 'adm-h'));
-  if (!hechos.length) { L.appendChild(admEl('p', 'Todavía no hay limpiezas realizadas. Cuando se complete una, aparecerá aquí y podrás calificarla.', 'hint')); return; }
+  if (!hechos.length) { L.appendChild(admEl('p', 'Todavía no hay limpiezas realizadas. Cuando se complete una, aparecerá aquí.', 'hint')); return; }
   hechos.forEach(function (x) {
-    var row = admEl('div', null, 'adm-row'), izq = admEl('div'), der = admEl('div');
+    var row = admEl('div', null, 'adm-row'), izq = admEl('div');
     izq.appendChild(admEl('strong', x.depto));
     izq.appendChild(admEl('small', prFecha(x.fecha) + ' · ' + x.hora));
-    var es = admEl('div', null, 'pr-estrellas'); es.setAttribute('role', 'group'); es.setAttribute('aria-label', 'Calificación de 1 a 5 estrellas');
-    for (var n = 1; n <= 5; n++) {
-      var b = admEl('button', n <= (x.cal || 0) ? '\u2605' : '\u2606', 'pr-star' + (n <= (x.cal || 0) ? ' on' : ''));
-      b.type = 'button'; b.setAttribute('data-id', x.id); b.setAttribute('data-n', String(n)); b.setAttribute('aria-label', n + (n === 1 ? ' estrella' : ' estrellas'));
-      es.appendChild(b);
-    }
-    der.appendChild(es); der.appendChild(admEl('span', x.cal ? 'Tu calificación' : 'Calificar (opcional)', 'pr-cal-et'));
-    row.appendChild(izq); row.appendChild(der); L.appendChild(row);
+    row.appendChild(izq); L.appendChild(row);
   });
 }
-document.getElementById('pr-lista').addEventListener('click', function (e) {
-  var b = e.target.closest ? e.target.closest('.pr-star') : null; if (!b) return;
-  var id = b.getAttribute('data-id'), n = Number(b.getAttribute('data-n')), x = (PR.serv || []).filter(function (s) { return s.id === id; })[0]; if (!x) return;
-  var antes = x.cal || 0, nuevo = antes === n ? 0 : n;
-  x.cal = nuevo; PR.servV = (PR.servV || 0) + 1; prHistorial();
-  lgPost({ accion: 'propCalificar', token: PR.token, id: id, estrellas: nuevo }).then(function (j) {
-    if (!(j && j.ok)) { x.cal = antes; prHistorial(); lgMsg('pr-msg2', 'No se pudo guardar la calificación. Intenta de nuevo.', false); }
-    else { lgMsg('pr-msg2', '', true); prCache(); }
-  });
-});
 (function () { var base = prPintar; prPintar = function () { base.apply(this, arguments); prHistorial(); prCalPintar(); }; })();
 var ADM_SECS = ['est', 'per', 'cal', 'his'];
 function admSeccion(s) {
@@ -3145,13 +3101,13 @@ function certAbrir(s) {
 (function () { var D = document.getElementById('cd'); document.getElementById('cd-x').addEventListener('click', function () { D.close(); }); window.addEventListener('hashchange', function () { if (D.open) D.close(); }); })();
 function admServ() {
   var j = LG.admSv; if (!j || !LG.admCu) return;
-  admCalPintar(); estGeneral();
+  admCalPintar(); recPintar();
   var S = document.getElementById('adm-serv'); S.textContent = '';
   if (!j.ok || !j.servicios.length) { S.appendChild(admEl('p', j.ok ? 'No hay servicios recientes.' : 'No se pudieron cargar los servicios.', 'hint')); return; }
   j.servicios.forEach(function (s) {
     var ya = Date.now(), hecha = srvHecha(s);
     var row = admEl('div', null, 'adm-row his ' + (hecha ? 'si' : 'no')), izq = admEl('div'); izq.appendChild(admEl('small', hecha ? '✓ Realizada' : s.t <= ya ? 'En curso' : 'Por realizar', 'his-e')); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision))); if (s.huesped) izq.appendChild(admEl('small', 'Último huésped: ' + s.huesped)); if ('cert' in s) izq.appendChild(certFila(s)); if ('cobrado' in s) izq.appendChild(cobroFila(s));
-    var asg = admEl('div', null, 'his-asg'); asg.appendChild(admSelLimp(s)); if (s.personas > 1) asg.appendChild(admSelLimp(s, true)); if (s.est > 0) { var nt = admEl('span', null, 'est'); nt.appendChild(estPinta(s.est)); nt.appendChild(admEl('span', 'Calificación del propietario')); izq.appendChild(nt); } row.appendChild(izq); row.appendChild(asg); S.appendChild(row);
+    var asg = admEl('div', null, 'his-asg'); asg.appendChild(admSelLimp(s)); if (s.personas > 1) asg.appendChild(admSelLimp(s, true)); row.appendChild(izq); row.appendChild(asg); S.appendChild(row);
   });
 }
 /* Accesos rápidos de prueba: solo aparecen si este navegador tiene 'limpia_dev' guardado. Quitar al terminar las pruebas. */
