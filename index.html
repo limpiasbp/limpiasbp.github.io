@@ -548,6 +548,12 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .pgo-l li b { flex: none; white-space: nowrap; }
 .pgo-l.dep li { display: block; } .pgo-l.dep small { display: block; }
 .pgo-u { flex: 1 0 100%; }
+.dsem-t { flex: 1 1 140px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; } .dsem-n { display: flex; gap: 6px; }
+.dsem-n button { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--accent-text); font: inherit; font-size: 18px; cursor: pointer; } .dsem-n button:disabled { opacity: .35; cursor: default; }
+.dsem-g { flex: 1 0 100%; display: grid; gap: 4px; }
+.dsem-d { display: grid; grid-template-columns: 58px 1fr; gap: 8px; align-items: baseline; padding: 6px 10px; border-radius: 8px; background: #fff; } .dsem-d.hay { background: #E6F4EF; } .dsem-d.pasado { opacity: .55; } .dsem-d.pasado.vac { display: none; }
+.dsem-d > div { display: flex; flex-wrap: wrap; gap: 2px 12px; min-width: 0; } .dsem-d span { white-space: nowrap; font-variant-numeric: tabular-nums; } .dsem-d .nada { color: var(--muted); } .dsem-d .lim { color: #9A4A12; font-weight: 600; }
+@media (min-width: 900px) { .dsem-g { grid-template-columns: repeat(7, minmax(0, 1fr)); } .dsem-d, .dsem-d.pasado.vac { display: block; padding: 8px 6px; } .dsem-d > div { display: grid; margin-top: 4px; font-size: 12px; } .dsem-d .lim, .dsem-d .nada { white-space: normal; } }
 .pgo-s { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 12px 0; }
 .pgo-s small { flex: 1 0 100%; }
 .pgo-s:empty { display: none; }
@@ -1710,7 +1716,7 @@ function cargarDisp(silencioso) {
   fetch(API_URL, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.ok) throw new Error('disp');
     OCUPADO = j.ocupado || {}; LUBRICAR = j.lubricar || {}; DISP_ACTIVA = !!j.dispActiva; DISP_EQ = j.disp || {}; CUPO = j.cupo || {}; CUPO2 = j.cupo2 || {}; DISP_ESTADO = 'ok'; DISP_TS = Date.now();
-  }).catch(function () { if (!OCUPADO) DISP_ESTADO = 'error'; }).then(function () { DISP_CARGANDO = false; pintarDisp(); actualizar(); });
+  }).catch(function () { if (!OCUPADO) DISP_ESTADO = 'error'; }).then(function () { DISP_CARGANDO = false; pintarDisp(); actualizar(); document.querySelectorAll('.dsem').forEach(function (e) { e.pinta(); }); });
 }
 document.addEventListener('click', function (e) { if (e.target.id === 'disp-retry') cargarDisp(); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - DISP_TS > 60000) cargarDisp(true); });
@@ -2400,6 +2406,39 @@ function admPagoFila(a) {
   }
   return C;
 }
+/* Disponibilidad de un limpiador, semana a semana. La de Martín sale de su calendario: horario de atención menos sus propios eventos, sin contar limpiezas. */
+function dsemRangos(a, k, sv) {
+  if (!a.fund) return (a.disp && a.disp[k]) || [];
+  if (!OCUPADO) return null;
+  var oc = (OCUPADO[k] || []).slice(), r = [], ini = CONFIG.horario.abre, fin = CONFIG.horario.cierra;
+  sv.forEach(function (s) { var i = oc.findIndex(function (o) { return hhmm(o[0]) === s.fecha.slice(11) && hhmm(o[1]) === s.fin; }); if (i >= 0) oc.splice(i, 1); });
+  oc.concat(LUBRICAR[k] || []).sort(function (x, y) { return x[0] - y[0]; }).forEach(function (o) { if (o[0] > ini) r.push([ini, Math.min(o[0], fin)]); ini = Math.max(ini, o[1]); });
+  if (ini < fin) r.push([ini, fin]);
+  return r.filter(function (x) { return x[1] - x[0] >= 30; });
+}
+function dsemHora(a, b) { return a.replace(/^0/, '') + (b ? '\u2060–\u2060' + b.replace(/^0/, '') : ''); }
+function admSemana(a) {
+  var C = admEl('div', null, 'pgo dsem'), T = admEl('div', null, 'dsem-t'), et = admEl('b'), tot = admEl('span'), ant = admEl('button', '‹'), sig = admEl('button', '›'), N = admEl('span', null, 'dsem-n'), G = admEl('div', null, 'dsem-g');
+  LG.dsem = LG.dsem || {}; ant.type = sig.type = 'button'; ant.setAttribute('aria-label', 'Semana anterior de ' + a.nombre); sig.setAttribute('aria-label', 'Semana siguiente de ' + a.nombre);
+  T.appendChild(admEl('span', 'Disponibilidad')); T.appendChild(et); T.appendChild(tot); N.appendChild(ant); N.appendChild(sig); C.appendChild(T); C.appendChild(N); C.appendChild(G);
+  C.pinta = function () {
+    var w = LG.dsem[a.id] || 0, lun = lgLunes(w), dom = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + 6), hoy = clave(hoy0()), min = 0, carga = false, S = (LG.admSv && LG.admSv.servicios) || [], yo = admNorm(a.nombre);
+    et.textContent = lun.getDate() + (lun.getMonth() === dom.getMonth() ? '' : ' ' + MESES[lun.getMonth()].slice(0, 3)) + ' al ' + dom.getDate() + ' ' + MESES[dom.getMonth()].slice(0, 3);
+    ant.disabled = w <= 0; sig.disabled = w >= 7; G.textContent = '';
+    for (var i = 0; i < 7; i++) {
+      var f = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i), k = clave(f), pas = k < hoy, dia = S.filter(function (s) { return s.fecha.slice(0, 10) === k; }), rs = pas ? [] : dsemRangos(a, k, dia), D = admEl('div', null, 'dsem-d' + (pas ? ' pasado' : '') + (rs && rs.length ? ' hay' : '') + (dia.length ? '' : ' vac')), R = admEl('div');
+      D.appendChild(admEl('b', DIAS[f.getDay()].slice(0, 3) + ' ' + f.getDate())); D.appendChild(R); G.appendChild(D);
+      if (!rs) { carga = true; R.appendChild(admEl('span', DISP_ESTADO === 'error' ? 'No cargó' : 'Cargando…', 'nada')); }
+      else if (!rs.length) R.appendChild(admEl('span', pas ? 'Pasado' : 'No disponible', 'nada'));
+      else rs.forEach(function (r) { min += r[1] - r[0]; R.appendChild(admEl('span', dsemHora(hhmm(r[0]), hhmm(r[1])))); });
+      dia.filter(function (s) { return [s.limpiador, s.personas > 1 ? s.limpiador2 : ''].some(function (n) { return n && (a.fund ? admYo(n) : admNorm(n) === yo); }); }).sort(function (x, y) { return x.t - y.t; }).forEach(function (s) { R.appendChild(admEl('span', 'Limpieza ' + dsemHora(s.fecha.slice(11), s.fin), 'lim')); });
+    }
+    tot.textContent = carga ? '' : min ? String(Math.round(min / 6) / 10).replace('.', ',') + ' h' : 'Sin horas';
+  };
+  var mueve = function (d) { LG.dsem[a.id] = Math.min(7, Math.max(0, (LG.dsem[a.id] || 0) + d)); C.pinta(); };
+  ant.addEventListener('click', function () { mueve(-1); }); sig.addEventListener('click', function () { mueve(1); });
+  C.pinta(); return C;
+}
 /* Deptos guardados en la cuenta de un propietario. */
 function admDeptos(a) {
   var C = admEl('div', null, 'pgo'), L = a.props.slice().sort(function (p, q) { return propClave(p).localeCompare(propClave(q), 'es', { numeric: true }); });
@@ -2458,7 +2497,7 @@ function admFilas(C, arr, vacio, pend) {
   arr.forEach(function (a) {
     var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', a.nombre));
     if (pend) izq.appendChild(admEl('span', a.tipo === 'propietario' ? 'Propietario' : 'Limpiador', 'adm-tag' + (a.tipo === 'propietario' ? ' pro' : '')));
-    var det = a.tipo === 'propietario' ? (a.correo + ' · tel. ' + telVer(a.tel)) : ((a.correo || 'sin correo') + (a.tel ? ' · tel. ' + telVer(a.tel) : '') + (a.rut ? ' · RUT ' + a.rut : '') + (pend ? '' : ' · ' + a.dias + ' días y ' + a.horas + ' h de disponibilidad'));
+    var det = a.tipo === 'propietario' ? (a.correo + ' · tel. ' + telVer(a.tel)) : ((a.correo || 'sin correo') + (a.tel ? ' · tel. ' + telVer(a.tel) : '') + (a.rut ? ' · RUT ' + a.rut : '') + (pend || a.fund || a.disp ? '' : ' · ' + a.dias + ' días y ' + a.horas + ' h de disponibilidad'));
     izq.appendChild(admEl('small', det + (a.creada ? ' · creada ' + a.creada : '')));
     if (!pend && a.tipo !== 'propietario') izq.appendChild(estResumen(estNotas(a.nombre)));
     var acc = admEl('span', null, 'adm-acc'), ed = admEl('button', 'Editar', 'linkbtn'), edita = LG.admEd && LG.admEd.id === a.id; ed.type = 'button'; ed.hidden = !!edita;
@@ -2478,7 +2517,7 @@ function admFilas(C, arr, vacio, pend) {
       acc.appendChild(si); acc.appendChild(no);
     });
     if (!pend && a.tipo !== 'propietario' && a.banco != null) acc.insertBefore(admBanco(a, row), acc.firstChild);
-    acc.appendChild(b); row.appendChild(izq); row.appendChild(acc); if (edita) row.appendChild(LG.admEd.f); if (!pend && a.tipo !== 'propietario') row.appendChild(admPagoFila(a)); if (!pend && a.props) row.appendChild(admDeptos(a)); C.appendChild(row);
+    acc.appendChild(b); row.appendChild(izq); row.appendChild(acc); if (edita) row.appendChild(LG.admEd.f); if (!pend && a.tipo !== 'propietario') { if (a.fund || a.disp) row.appendChild(admSemana(a)); row.appendChild(admPagoFila(a)); } if (!pend && a.props) row.appendChild(admDeptos(a)); C.appendChild(row);
   });
 }
 /* parcial: después de aprobar, crear o eliminar una cuenta no hace falta volver a pedir los servicios. */
