@@ -92,6 +92,7 @@ button, input, select { font: inherit; color: inherit; }
 .lg-limp small { color: var(--muted); }
 .hist-mes { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-bottom: 4px; font-size: 14px; border-bottom: 1px solid var(--line); }
 .hist-mes span { color: var(--muted); }
+#adm-stats .sem { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 48px; } #adm-stats .sem b.sube { color: #11806F; } #adm-stats .sem b.baja { color: #A8432A; }
 .adm-rec { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .pr-dia { display: none; }
 .pr-dia.sel { display: block; }
@@ -2354,6 +2355,16 @@ function recPintar() {
   var C = admTorta(si, com, 'Ingresos recibidos'); C.id = 'adm-rec';
   C.appendChild(admEl('p', j.ok ? 'Solo los que marcas como "Pago recibido" en Historial.' + (falta ? ' Por cobrar de limpiezas ya realizadas: ' + admPesos(falta) + '.' : '') : 'No se pudieron cargar los pagos.', 'adm-rec')); V.replaceWith(C);
 }
+/* Limpiezas de esta semana (lunes a domingo, hechas y agendadas) frente a las de la semana anterior completa. */
+function semPintar() {
+  var V = document.getElementById('adm-sem'), j = LG.admSv; if (!V || !j) return; V.textContent = '';
+  if (!j.ok) { V.appendChild(admEl('span', 'No se pudieron cargar las limpiezas de la semana.')); return; }
+  var cu = function (w) { var a = clave(lgLunes(w)), b = clave(lgLunes(w + 1)); return j.servicios.filter(function (s) { var k = s.fecha.slice(0, 10); return k >= a && k < b; }).length; };
+  var n = cu(0), a = cu(-1), p = a ? Math.round((n - a) / a * 100) : null, T = admEl('div');
+  T.appendChild(admEl('b', String(n))); T.appendChild(admEl('span', n === 1 ? 'Limpieza esta semana' : 'Limpiezas esta semana')); V.appendChild(T);
+  var R = admEl('div'); R.appendChild(admEl('b', p === null ? '–' : p > 0 ? '▲ ' + p + '%' : p < 0 ? '▼ ' + -p + '%' : '= 0%', p > 0 ? 'sube' : p < 0 ? 'baja' : ''));
+  R.appendChild(admEl('span', a ? (p > 0 ? 'más que' : p < 0 ? 'menos que' : 'igual que') + ' la semana anterior (' + a + ')' : 'La semana anterior no tuvo limpiezas')); V.appendChild(R);
+}
 function admPagoFila(a) {
   var C = admEl('div', null, 'pgo'), D = admPagos();
   if (a.fund) { C.appendChild(admEl('small', 'Tu perfil: tus limpiezas no se suman a las transferencias.')); return C; }
@@ -2582,7 +2593,7 @@ function admUtilidad(j) {
   C.appendChild(nota);
 }
 function admStatsPintar(j) {
-  var r = j.reservas, c = j.cuentas, nu = LG.admNum || j.num || { l: '–', p: '–' }, g = document.getElementById('adm-stats'); g.textContent = ''; var tt = admEl('div', null, 'adm-tortas'); tt.appendChild(admTorta(r.ingresos, r.comision, 'Ingresos totales')); tt.appendChild(admTorta(r.ingresosProx, r.comisionProx, 'Ingresos próximos')); var rec = admEl('div', null, 'adm-torta'); rec.id = 'adm-rec'; rec.appendChild(admEl('h3', 'Ingresos recibidos')); rec.appendChild(admEl('p', 'Cargando…', 'adm-rec')); tt.appendChild(rec); g.appendChild(tt); recPintar();
+  var r = j.reservas, c = j.cuentas, nu = LG.admNum || j.num || { l: '–', p: '–' }, g = document.getElementById('adm-stats'); g.textContent = ''; var tt = admEl('div', null, 'adm-tortas'); tt.appendChild(admTorta(r.ingresos, r.comision, 'Ingresos totales')); tt.appendChild(admTorta(r.ingresosProx, r.comisionProx, 'Ingresos próximos')); var rec = admEl('div', null, 'adm-torta'); rec.id = 'adm-rec'; rec.appendChild(admEl('h3', 'Ingresos recibidos')); rec.appendChild(admEl('p', 'Cargando…', 'adm-rec')); tt.appendChild(rec); g.appendChild(tt); recPintar(); var sm = admEl('div', null, 'adm-s sem'); sm.id = 'adm-sem'; sm.appendChild(admEl('span', 'Cargando…')); g.appendChild(sm); semPintar();
   [['Reservas totales', r.total], ['Realizadas', r.pasadas], ['Próximas', r.proximas], ['Próx. 30 días', r.prox30], ['Horas de limpieza', r.horas], ['Limpiadores', nu.l, 'adm-st-l'], ['Propietarios', nu.p, 'adm-st-p'], ['Cuentas', c.total], ['Con disponibilidad', c.conDisp], ['Horas de equipo (14 días)', c.horasProx14]].forEach(function (x) { var s = admEl('div', null, 'adm-s'), b = admEl('b', String(x[1])); if (x[2]) b.id = x[2]; s.appendChild(b); s.appendChild(admEl('span', x[0])); g.appendChild(s); });
   var M = document.getElementById('adm-meses'); M.textContent = '';
   if (!j.meses.length) M.appendChild(admEl('p', 'Aún no hay reservas.', 'hint'));
@@ -3101,7 +3112,7 @@ function certAbrir(s) {
 (function () { var D = document.getElementById('cd'); document.getElementById('cd-x').addEventListener('click', function () { D.close(); }); window.addEventListener('hashchange', function () { if (D.open) D.close(); }); })();
 function admServ() {
   var j = LG.admSv; if (!j || !LG.admCu) return;
-  admCalPintar(); recPintar();
+  admCalPintar(); recPintar(); semPintar();
   var S = document.getElementById('adm-serv'); S.textContent = '';
   if (!j.ok || !j.servicios.length) { S.appendChild(admEl('p', j.ok ? 'No hay servicios recientes.' : 'No se pudieron cargar los servicios.', 'hint')); return; }
   j.servicios.forEach(function (s) {
