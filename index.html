@@ -889,7 +889,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <div id="adm-sec-cal" hidden>
         <div class="lg-semana"><button type="button" class="lg-nav" id="ac-prev" aria-label="Mes anterior">‹</button><strong id="ac-mes"></strong><button type="button" class="lg-nav" id="ac-next" aria-label="Mes siguiente">›</button></div>
         <div class="ac-grid" id="ac-grid"></div>
-        <div class="cal-leg"><span><i class="d-disp"></i>Con limpiador</span><span><i class="d-limp"></i>Sin asignar</span></div>
+        <div class="cal-leg"><span><i class="d-disp"></i>Con limpiador y llave o clave</span><span><i class="d-limp"></i>Falta alguna de las dos</span></div>
         <div id="ac-lista"></div>
       </div>
       <div id="adm-sec-his" hidden>
@@ -2974,6 +2974,9 @@ function admSelLimp(s, dos) {
 }
 /* Calendario del admin: todas las limpiezas del mes, o las del día elegido. */
 var AC = { mes: 0, dia: null };
+/* Punto verde solo con limpiador asignado y con la llave o la clave. En las que ya pasaron, la llave no se exige. */
+function admLista(s) { return admCompleta(s) && (!!s.llave || !('llave' in s) || s.t < Date.now()); }
+function admPunto(s) { document.querySelectorAll('#adm-sec-cal [data-srv]').forEach(function (e) { if (e.dataset.srv === s.id) e.classList.toggle('sin', !admLista(s)); }); }
 function admCalPintar() {
   var j = LG.admSv, G = document.getElementById('ac-grid'), L = document.getElementById('ac-lista'), h0 = hoy0(), hoy = clave(h0), ref = new Date(h0.getFullYear(), h0.getMonth() + AC.mes, 1), pre = clave(ref).slice(0, 7);
   document.getElementById('ac-mes').textContent = MESES[ref.getMonth()] + ' ' + ref.getFullYear();
@@ -2986,7 +2989,7 @@ function admCalPintar() {
   for (i = 1; i <= n; i++) (function (k, d) {
     var sv = mes.filter(function (s) { return s.fecha.slice(0, 10) === k; }), b = admEl('button', String(d), 'ac-d' + (sv.length ? ' con' : '') + (k === hoy ? ' hoy' : '') + (k === AC.dia ? ' sel' : '')), p = admEl('span');
     b.type = 'button'; b.disabled = !sv.length; b.setAttribute('aria-pressed', String(k === AC.dia)); b.setAttribute('aria-label', d + ' de ' + MESES[ref.getMonth()] + ': ' + (sv.length ? sv.length + (sv.length === 1 ? ' limpieza' : ' limpiezas') : 'sin limpiezas'));
-    sv.slice(0, 4).forEach(function (s) { p.appendChild(admEl('i', null, admCompleta(s) ? '' : 'sin')); }); b.appendChild(p);
+    sv.slice(0, 4).forEach(function (s) { var o = admEl('i', null, admLista(s) ? '' : 'sin'); o.dataset.srv = s.id; p.appendChild(o); }); b.appendChild(p);
     b.addEventListener('click', function () { AC.dia = AC.dia === k ? null : k; admCalPintar(); }); G.appendChild(b);
   })(pre + '-' + pad(i), i);
   var ver = AC.dia ? mes.filter(function (s) { return s.fecha.slice(0, 10) === AC.dia; }) : mes, T = admEl('div', null, 'ac-top');
@@ -2995,7 +2998,7 @@ function admCalPintar() {
   L.appendChild(T);
   if (!ver.length) L.appendChild(admEl('p', 'No hay limpiezas agendadas este mes.', 'hint'));
   ver.forEach(function (s) {
-    var f = deClave(s.fecha.slice(0, 10)), c = admEl('div', null, 'ac-l' + (admCompleta(s) ? '' : ' sin') + (s.t < Date.now() ? ' pasado' : '')), D = admEl('dl', null, 'bco');
+    var f = deClave(s.fecha.slice(0, 10)), c = admEl('div', null, 'ac-l' + (admLista(s) ? '' : ' sin') + (s.t < Date.now() ? ' pasado' : '')), D = admEl('dl', null, 'bco'); c.dataset.srv = s.id;
     var dato = function (et, v) { if (!v) return; var dd = admEl('dd'); if (v.nodeType) dd.appendChild(v); else dd.textContent = v; D.appendChild(admEl('dt', et)); D.appendChild(dd); };
     var link = function (txt, url) { if (!txt) return ''; var a = admEl('a', txt, 'lg-mapa'); a.href = url; return a; };
     c.appendChild(admEl('small', DIAS[f.getDay()].slice(0, 3) + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + ' · ' + s.fecha.slice(11) + (s.fin ? ' a ' + s.fin : ''))); c.appendChild(admEl('strong', s.titulo));
@@ -3256,7 +3259,7 @@ function admLlave(s) {
   e.value = s.llave; e.setAttribute('aria-label', 'Llave o clave de ' + s.titulo); pinta(); w.appendChild(e); w.appendChild(av);
   e.addEventListener('change', function () {
     var v = e.value; e.disabled = true; av.textContent = 'Guardando…';
-    var fin = function (r) { e.disabled = false; if (r && r.ok) { s.llave = v; av.textContent = 'Guardado'; setTimeout(function () { av.textContent = ''; }, 1800); } else { e.value = s.llave; av.textContent = 'No se pudo guardar'; } pinta(); };
+    var fin = function (r) { e.disabled = false; if (r && r.ok) { s.llave = v; admPunto(s); av.textContent = 'Guardado'; setTimeout(function () { av.textContent = ''; }, 1800); } else { e.value = s.llave; av.textContent = 'No se pudo guardar'; } pinta(); };
     admPost({ accion: 'adminLlave', id: s.id, llave: v }).then(fin, function () { fin(null); });
   });
   return w;
