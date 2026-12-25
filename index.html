@@ -98,7 +98,7 @@ button, input, select { font: inherit; color: inherit; }
 .pr-dia.sel { display: block; }
 .pr-dia-top { margin-top: 8px; }
 .pr-dia .lg-vacio { color: var(--muted); margin: 12px 4px; }
-#view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select, #cd select { appearance: none; -webkit-appearance: none; background-color: #F6F2E9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2311806F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; border: 1px solid var(--line); border-radius: 10px; padding-right: 34px; cursor: pointer; max-width: 100%; }
+#view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select, #cota select, #cd select { appearance: none; -webkit-appearance: none; background-color: #F6F2E9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2311806F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; border: 1px solid var(--line); border-radius: 10px; padding-right: 34px; cursor: pointer; max-width: 100%; }
 #view-login select:not(.input), #mio-wrap select:not(.input) { padding-top: 9px; padding-bottom: 9px; padding-left: 12px; min-height: 40px; }
 .sel-pop { position: fixed; z-index: 1000; max-height: 260px; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 28px rgba(43, 81, 70, .16); padding: 6px; animation: selIn .14s ease; }
 @keyframes selIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -642,14 +642,14 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-tag { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 600; vertical-align: middle; }
 .adm-tag.pro { background: var(--warn-soft); color: var(--warn); }
 /* Efectos sutiles en los botones de Iniciar sesión */
-#view-login button, #view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease; }
+#view-login button, #view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select, #cota select { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease; }
 #view-login button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,.12); }
 #view-login button:not(:disabled):active { transform: translateY(0) scale(.97); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
-#view-login button:focus-visible, #view-login select:focus-visible, #mio-wrap select:focus-visible, #estadia-wrap select:focus-visible, #acceso-wrap select:focus-visible, #herr-wrap select:focus-visible { outline: 2px solid var(--accent-text, #1f6f5c); outline-offset: 2px; }
+#view-login button:focus-visible, #view-login select:focus-visible, #mio-wrap select:focus-visible, #estadia-wrap select:focus-visible, #acceso-wrap select:focus-visible, #herr-wrap select:focus-visible, #cota select:focus-visible { outline: 2px solid var(--accent-text, #1f6f5c); outline-offset: 2px; }
 #view-login button:disabled { opacity: .6; cursor: not-allowed; }
 #view-login .linkbtn:not(:disabled):hover { box-shadow: none; transform: none; opacity: .75; }
 #view-login .linkbtn:not(:disabled):active { transform: scale(.97); }
-#view-login select:hover, #mio-wrap select:hover, #estadia-wrap select:hover, #acceso-wrap select:hover, #herr-wrap select:hover { border-color: var(--accent-text, #1f6f5c); }
+#view-login select:hover, #mio-wrap select:hover, #estadia-wrap select:hover, #acceso-wrap select:hover, #herr-wrap select:hover, #cota select:hover { border-color: var(--accent-text, #1f6f5c); }
 @media (prefers-reduced-motion: reduce) { #view-login button, #view-login select { transition: none; } #view-login button:not(:disabled):hover, #view-login button:not(:disabled):active { transform: none; } }
 .lg-card { max-width: 520px; margin: 22px auto 0; }
 .lg-card h2 { font-size: 24px; }
@@ -685,6 +685,10 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .ac-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .ac-p { margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; } .ac-p[hidden], .ac-p .field[hidden] { display: none; } .ac-p h3 { margin: 0; font-size: 18px; }
 .ac-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ac-2 > .field:only-child, .ac-2 > .field[hidden] + .field { grid-column: 1 / -1; }
 .ac-d.blq { background-image: repeating-linear-gradient(135deg, rgba(22,58,45,.12) 0 2px, transparent 2px 7px); } .cal-leg i.d-blq { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); background-image: repeating-linear-gradient(135deg, rgba(22,58,45,.3) 0 2px, transparent 2px 5px); } .cal-leg span[hidden] { display: none; }
+.cam { display: flex; flex-wrap: wrap; gap: 0 18px; } .cam-p { flex: 1 1 100%; margin: 6px 0 4px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); } .cam-p[hidden] { display: none; } .cam-p h4 { margin: 0 0 8px; font-size: 16px; } .cam-p .btn { margin-top: 12px; } .cam-p .his-p { margin-top: 10px; } .cam .hint { margin: 4px 0 0; } @media (max-width: 480px) { .cam-p .ac-2 { grid-template-columns: 1fr; } }
+.btn.peligro { background: #B4461A; color: #fff; }
+.ac-av { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; } .ac-av[hidden] { display: none; } .ac-av p { margin: 0; } .ac-av div { display: flex; flex-wrap: wrap; gap: 0 18px; } .ac-av.no { background: #FDE6D6; color: #A8430F; }
+#cota { margin-bottom: 16px; border: 2px solid var(--accent); } #cota .field { max-width: 460px; margin-top: 10px; } .hour.sin { border-style: dashed; border-color: #e8833a; color: #A8430F; } .hour.sin[aria-pressed="true"] { background: #e8833a; color: #fff; } #cota-av { margin-top: 12px; } #cota-av[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -802,7 +806,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
         <div class="cond-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M10 14l4 4M14 14l-4 4"/></svg></div>
         <div>
           <h3>Cancelación</h3>
-          <p>Puedes cancelar gratis hasta 24 horas antes del servicio.</p>
+          <p>Puedes cancelar gratis hasta 24 horas antes del servicio. Si tienes cuenta, puedes hacerlo tú mismo, o cambiar la fecha, en tu calendario.</p>
           <div class="cond-reglas">
             <div class="cond-regla ok"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><strong>Con más de 24 horas</strong>Cancelación gratis.</span></div>
             <div class="cond-regla no"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M10 14l4 4M14 14l-4 4"/></svg><span><strong>Con menos de 24 horas</strong>Tu departamento queda bloqueado del sistema de reservas.</span></div>
@@ -866,8 +870,9 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <p class="lg-msg" id="pr-msg2" role="status"></p>
       </div>
       <div id="pr-sec-cal" hidden>
-      <p class="hint">Tus próximas limpiezas agendadas.</p>
+      <p class="hint">Tus próximas limpiezas agendadas. Puedes cambiar la fecha o cancelar gratis hasta 24 horas antes.</p>
       <div class="lg-semana"><button type="button" class="lg-nav" id="pr-prev" aria-label="Semana anterior">‹</button><strong id="pr-sem-tit"></strong><button type="button" class="lg-nav" id="pr-next" aria-label="Semana siguiente">›</button></div>
+      <p class="lg-msg" id="pr-cal-msg" role="status"></p>
       <div id="pr-cal-dias"></div>
       </div>
     </div>
@@ -899,8 +904,9 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
         <div class="lg-semana"><button type="button" class="lg-nav" id="ac-prev" aria-label="Mes anterior">‹</button><strong id="ac-mes"></strong><button type="button" class="lg-nav" id="ac-next" aria-label="Mes siguiente">›</button></div>
         <div class="ac-grid" id="ac-grid"></div>
         <div class="cal-leg"><span><i class="d-disp"></i>Con limpiador y llave o clave</span><span><i class="d-limp"></i>Falta alguna de las dos</span><span id="ac-leg-b" hidden><i class="d-blq"></i>Bloqueado para todos</span></div>
-        <div class="ac-acc"><button type="button" class="seg-b" id="ac-blq-go" aria-expanded="false" aria-controls="ac-blq">Bloquear días</button></div>
+        <div class="ac-acc"><button type="button" class="seg-b" id="ac-blq-go" aria-expanded="false" aria-controls="ac-blq">Bloquear días</button><button type="button" class="seg-b" id="ac-nueva">Nueva limpieza</button></div>
         <div class="ac-p" id="ac-blq" hidden></div>
+        <div class="ac-av" id="ac-av" role="status" hidden></div>
         <div id="ac-lista"></div>
       </div>
       <div id="adm-sec-his" hidden>
@@ -971,13 +977,18 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
   </div>
 
   <div id="view-cotizar" hidden>
+  <section class="card" id="cota" hidden>
+    <div class="lg-top"><h2>Nueva limpieza</h2><button type="button" class="linkbtn" id="cota-x">Volver al calendario</button></div>
+    <p class="hint">La agendas tú como Admin: puedes usar cualquier hora y queda confirmada de inmediato.</p>
+    <div class="field"><label for="cota-u">Cliente</label><select class="input" id="cota-u"></select></div>
+  </section>
   <div class="layout">
     <main>
       <section class="card" aria-labelledby="h-depto">
         <div class="step-head"><span class="step-n" aria-hidden="true">1</span><h2 id="h-depto">Tu departamento</h2></div>
         <p class="hint">Con estos datos fijamos tu precio base y armamos las casillas de cada espacio.</p>
         <div class="field" id="mio-wrap" style="margin-bottom:14px" hidden>
-          <label for="in-mio">Tus deptos guardados</label>
+          <label for="in-mio" id="mio-lab">Tus deptos guardados</label>
           <select class="input" id="in-mio"></select>
           <p class="hint" id="mio-msg" style="margin:0" role="status"></p>
         </div>
@@ -1163,6 +1174,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
           <p class="hint" style="margin:8px 0 0;font-size:12px">Referencia de mercado estimada para un departamento de este tamaño, como un rango y no como un dato publicado. La de limpieza general se apoya en 2x3.cl y Cronoshare, que dan entre $30.000 y $60.000 para departamentos pequeños y medianos. La de limpieza profunda, en precios publicados por empresas chilenas. Es un precio provisorio de temporada baja y podría subir en enero y febrero.</p>
         </details>
 
+        <label class="his-p" id="cota-av" hidden><input type="checkbox" id="cota-avisar" checked><span></span></label>
         <button type="button" class="btn" id="copy">Reservar limpieza</button>
         <p class="copied" id="copied" role="status"></p>
         <p class="copied" id="reserva-res" role="status" hidden></p>
@@ -1680,6 +1692,7 @@ function textoResumen() {
 var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 S.mes = 0; S.dia = null; S.hora = null;
+var COTA = null; /* Modo Admin del cotizador: { u: cuenta del cliente }. */
 
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function clave(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -1706,6 +1719,7 @@ function pintarDisp() {
   if (!el) return;
   if (DISP_ESTADO === 'cargando') el.textContent = 'Cargando la disponibilidad real…';
   else if (DISP_ESTADO === 'error') el.innerHTML = 'No pudimos cargar la disponibilidad. <button type="button" class="linkbtn" id="disp-retry">Reintentar</button>';
+  else if (COTA) el.textContent = 'Ves todas las horas. En naranjo, las que no tienen ' + (S.personas > 1 ? '2 personas libres.' : 'a nadie libre.');
   else if (S.personas > 1) el.textContent = 'Disponibilidad al día. Solo ves horarios con 2 personas libres. Si no encuentras el tuyo, prueba con 1 persona.';
   else el.textContent = 'Disponibilidad al día. Un horario se cierra cuando ya no queda personal libre.';
 }
@@ -1733,7 +1747,7 @@ function bloque(min) { var p = CONFIG.horario.paso; return Math.ceil(min / p) * 
 function horariosDia(k, min) {
   var H = CONFIG.horario, blq = bloque(min), res = [];
   if (!OCUPADO) return res;
-  var lead = new Date(Date.now() + (S.rec.urgente ? H.avisoUrgenteHoras : H.avisoHoras) * 3600000);
+  var lead = new Date(Date.now() + (COTA ? 0 : S.rec.urgente ? H.avisoUrgenteHoras : H.avisoHoras) * 3600000);
   var ocup = reservasDe(k).map(function (r) { return [r[0] - H.buffer, r[1] + H.buffer]; });
   var base = deClave(k);
   for (var t = H.abre; t + blq <= H.cierra; t += H.paso) {
@@ -1754,7 +1768,7 @@ function renderCal(c) {
 
   var hoy = hoy0(), ref = new Date(hoy.getFullYear(), hoy.getMonth() + S.mes, 1);
   document.getElementById('cal-mes').textContent = MESES[ref.getMonth()] + ' ' + ref.getFullYear();
-  document.getElementById('cal-prev').disabled = S.mes <= 0;
+  document.getElementById('cal-prev').disabled = S.mes <= (COTA ? -1 : 0);
   document.getElementById('cal-next').disabled = S.mes >= H.meses - 1;
   var dias = new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate();
   var primero = (ref.getDay() + 6) % 7;
@@ -1762,20 +1776,20 @@ function renderCal(c) {
   for (var i = 0; i < primero; i++) h += '<div class="day blank"></div>';
   for (var d = 1; d <= dias; d++) {
     var f = new Date(ref.getFullYear(), ref.getMonth(), d), k = clave(f);
-    var n = f < hoy ? [] : horariosDia(k, c.max);
-    var libre = n.length > 0, sel = S.dia === k;
-    h += '<button type="button" class="day' + (libre ? ' free' : '') + '" data-dia="' + k + '"' + (libre ? '' : ' disabled') + ' aria-pressed="' + sel + '" aria-label="' + DIAS[f.getDay()] + ' ' + d + ' de ' + MESES[f.getMonth()] + (libre ? ', ' + horasLibresTxt(n, bloque(c.max)) : ', no disponible') + '">' + d + (libre ? '<small>' + horasLibresTxt(n, bloque(c.max)) + '</small>' : '') + '</button>';
+    var n = f < hoy ? [] : horariosDia(k, c.max), todas = COTA ? cotaHoras(k, c.max) : n;
+    var libre = todas.length > 0, sel = S.dia === k, det = COTA && !n.length ? (f < hoy ? '' : 'sin cupo') : horasLibresTxt(n, bloque(c.max));
+    h += '<button type="button" class="day' + (libre ? ' free' : '') + '" data-dia="' + k + '"' + (libre ? '' : ' disabled') + ' aria-pressed="' + sel + '" aria-label="' + DIAS[f.getDay()] + ' ' + d + ' de ' + MESES[f.getMonth()] + (libre ? ', ' + det : ', no disponible') + '">' + d + (libre ? '<small>' + det + '</small>' : '') + '</button>';
   }
   document.getElementById('cal-grid').innerHTML = h;
 
   var wrap = document.getElementById('cal-horas-wrap');
   if (S.dia) {
-    var hs = horariosDia(S.dia, c.max);
+    var hs = COTA ? cotaHoras(S.dia, c.max) : horariosDia(S.dia, c.max), lib = COTA && S.dia >= clave(hoy) ? horariosDia(S.dia, c.max) : hs;
     if (S.hora !== null && hs.indexOf(S.hora) < 0) S.hora = null;
     var fd = deClave(S.dia);
     wrap.hidden = false;
     document.getElementById('cal-horas-titulo').textContent = hs.length ? 'Horas de llegada, ' + DIAS[fd.getDay()] + ' ' + fd.getDate() + ' de ' + MESES[fd.getMonth()] : 'Ya no quedan horarios este día con tu limpieza';
-    document.getElementById('cal-horas').innerHTML = hs.map(function (t) { return '<button type="button" class="hour" data-hora="' + t + '" aria-pressed="' + (S.hora === t) + '">' + hhmm(t) + '</button>'; }).join('');
+    document.getElementById('cal-horas').innerHTML = hs.map(function (t) { var no = lib.indexOf(t) < 0; return '<button type="button" class="hour' + (no ? ' sin" title="Nadie libre a esa hora' : '') + '" data-hora="' + t + '" aria-pressed="' + (S.hora === t) + '">' + hhmm(t) + '</button>'; }).join('');
   } else { wrap.hidden = true; }
   var cita = document.getElementById('cita');
   var tc = citaTexto(c.max);
@@ -1842,7 +1856,8 @@ function estadoCopia() {
   it.setAttribute('aria-invalid', String(!!S.tel && !tv));
   id.setAttribute('aria-invalid', String(!!S.dir && !dv));
   var btn = document.getElementById('copy'), out = document.getElementById('copied');
-  var listo = ok3 && nv && tv && dv && pv && !!accesoTxt() && !!herrTxt() && !!S.estadia;
+  var listo = ok3 && nv && tv && dv && pv && !!S.estadia && (!!COTA || (!!accesoTxt() && !!herrTxt()));
+  cotaAviso();
   btn.disabled = !listo || !!S.enviando;
   document.getElementById('cal-add').disabled = !pasosListos();
   if (ok3) S.reservado = false;
@@ -1853,7 +1868,7 @@ function estadoCopia() {
     var f = [];
     if (!S.estadia) f.push('el tiempo que estuvo el último huésped');
     if (!ok3) f.push('fecha y hora');
-    else { if (!nv) f.push('nombre'); if (!tv) f.push('teléfono'); if (!dv) f.push('dirección'); if (!pv) f.push('número de departamento'); if (!accesoTxt()) f.push('cómo se entra al departamento'); if (!herrTxt()) f.push(S.herr ? 'qué hay que sacar o desarmar' : 'si hay que llevar herramientas'); }
+    else { if (!nv) f.push('nombre'); if (!tv) f.push('teléfono'); if (!dv) f.push('dirección'); if (!pv) f.push('número de departamento'); if (!accesoTxt() && !COTA) f.push('cómo se entra al departamento'); if (!herrTxt() && !COTA) f.push(S.herr ? 'qué hay que sacar o desarmar' : 'si hay que llevar herramientas'); }
     out.classList.remove('ok'); out.classList.add('bloq');
     out.textContent = 'No se puede reservar todavía porque falta ' + (f.length > 2 ? f.slice(0, -1).join(', ') + ' y ' + f[f.length - 1] : f.join(' y ')) + '.';
     document.getElementById('sample').hidden = true;
@@ -1871,7 +1886,7 @@ document.addEventListener('click', function (e) {
   var hr = e.target.closest('button[data-hora]');
   if (hr) { S.hora = +hr.dataset.hora; actualizar(); }
 });
-document.getElementById('cal-prev').addEventListener('click', function () { S.mes = Math.max(0, S.mes - 1); actualizar(); });
+document.getElementById('cal-prev').addEventListener('click', function () { S.mes = Math.max(COTA ? -1 : 0, S.mes - 1); actualizar(); });
 document.getElementById('cal-next').addEventListener('click', function () { S.mes = Math.min(CONFIG.horario.meses - 1, S.mes + 1); actualizar(); });
 
 function rehacer() { construirEspacios(); actualizar(); }
@@ -1949,6 +1964,7 @@ function cuentaError(tel, rut, clave) {
     if (id === 'in-tel') { S.tel = r ? el.value : ''; estadoCopia(); }
   });
   el.addEventListener('focus', function () { setTimeout(function () { var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} }, 0); });
+  el.addEventListener('paste', function (e) { var r = restoTel(((e.clipboardData || window.clipboardData).getData('text') || '').trim()); if (r.length !== 8) return; e.preventDefault(); el.value = formatoTel(r); el.dispatchEvent(new Event('input', { bubbles: true })); });
   el.addEventListener('keydown', function (e) {
     if (e.key === 'Backspace' && el.value.length <= 6 && el.selectionStart <= 6) e.preventDefault();
   });
@@ -2022,20 +2038,22 @@ function copiarTexto(t) {
 }
 document.getElementById('copy').addEventListener('click', function () {
   estadoCopia();
-  if (S.enviando || !(pasosListos() && nomValido(S.nom) && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto) && accesoTxt() && herrTxt() && S.estadia)) return;
+  if (S.enviando || !(pasosListos() && nomValido(S.nom) && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto) && (COTA || (accesoTxt() && herrTxt())) && S.estadia)) return;
   var c = calcular(), btn = this, ct = citaTexto(c.max);
-  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, personas: S.personas, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), estac: S.estac.trim(), acceso: accesoTxt(), sinAm: S.sinAm ? 1 : 0, token: (typeof PR !== 'undefined' && PR.token) || '', nombre: S.nom.trim(), tel: S.tel.trim(), correo: ((document.getElementById('in-mail') || {}).value || '').trim() || (typeof PR !== 'undefined' && PR.correo) || '', total: c.total,
+  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, personas: S.personas, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), estac: S.estac.trim(), acceso: accesoTxt(), sinAm: S.sinAm ? 1 : 0, token: COTA ? LG.admin : (typeof PR !== 'undefined' && PR.token) || '', nombre: S.nom.trim(), tel: S.tel.trim(), correo: ((document.getElementById('in-mail') || {}).value || '').trim() || (!COTA && typeof PR !== 'undefined' && PR.correo) || '', total: c.total,
     extras: c.lineas.filter(function (l) { return !l.base; }).map(function (l) { return l.n + (l.c || ''); }), texto: textoResumen(), web: '' };
-  var copiado = copiarTexto(payload.texto);
-  S.enviando = true; btn.disabled = true; btn.textContent = 'Reservando…';
+  if (COTA) { payload.adm = 1; payload.avisar = document.getElementById('cota-av').hidden || !document.getElementById('cota-avisar').checked ? 0 : 1; }
+  var copiado = !COTA && copiarTexto(payload.texto);
+  S.enviando = true; btn.disabled = true; btn.textContent = COTA ? 'Agendando…' : 'Reservando…';
   document.getElementById('reserva-res').hidden = true;
   fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
     .then(function (r) { return r.json(); })
     .then(function (j) {
-      if (j && j.ok) {
+      if (COTA && payload.adm) { cotaListo(j, payload); return; }
+      if (j && j.ok && j.confirmada) {
+        mostrarRes('✓ Tu limpieza quedó confirmada para el ' + ct + (j.correo ? ' Te enviamos a ' + payload.correo + ' el detalle y un enlace para decirnos cómo entrar; si no lo ves, revisa spam.' : ' Te contactaremos para coordinar el acceso y las llaves.') + ' Hasta 24 horas antes puedes cambiarla o cancelarla en el calendario de tu cuenta.', true);
+      } else if (j && j.ok) {
         mostrarRes('✓ Reserva enviada para el ' + ct + ' Bloqueamos tu horario y te contactaremos al teléfono que indicaste para coordinar el acceso y las llaves.' + (copiado ? ' Copiamos el resumen de tu cotización para que lo puedas pegar en Notas o en un mensaje de WhatsApp.' : '') + (j.correo ? ' También te enviamos el detalle a ' + payload.correo + '; si no lo ves, revisa spam.' : ''), true);
-        S.dia = null; S.hora = null; S.reservado = true; S.personas = 1; estadiaPoner('');
-        if (PR.token) prPropsCargar();
       } else if (j && j.error === 'ocupado') {
         mostrarRes('Ese horario se acaba de ocupar. Elige otro, por favor.', false);
       } else if (j && j.error === 'limite') {
@@ -2043,9 +2061,10 @@ document.getElementById('copy').addEventListener('click', function () {
       } else {
         mostrarRes('No pudimos enviar tu reserva. Inténtalo de nuevo o escríbenos por WhatsApp.', false);
       }
+      if (j && j.ok) { S.dia = null; S.hora = null; S.reservado = true; S.personas = 1; estadiaPoner(''); if (PR.token) { PR.fresco = false; prPropsCargar(); } }
     })
     .catch(function () { mostrarRes('No pudimos enviar tu reserva. Revisa tu conexión e inténtalo de nuevo.', false); })
-    .then(function () { S.enviando = false; btn.textContent = 'Reservar limpieza'; cargarDisp(true); actualizar(); });
+    .then(function () { S.enviando = false; btn.textContent = COTA ? 'Agendar limpieza' : 'Reservar limpieza'; cargarDisp(true); actualizar(); });
 });
 
 /* Total con las tareas típicas de un recambio marcadas, para los ejemplos de la portada. */
@@ -2805,13 +2824,14 @@ function prCalPintar() {
     st += '<button type="button" class="cal-c' + (pas ? ' pasado' : '') + (k === clave(hoy) ? ' hoy' : '') + (k === PR.dsel ? ' sel' : '') + (sv.length ? ' limp' : '') + '" data-sel="' + k + '" aria-pressed="' + (k === PR.dsel) + '" aria-label="' + DIAS[f.getDay()] + ' ' + f.getDate() + '"><small>' + DIAS[f.getDay()].slice(0, 3) + '</small><b>' + f.getDate() + '</b><span class="cal-d"><i class="d-limp"></i></span></button>';
     h += '<div class="pr-dia' + (k === PR.dsel ? ' sel' : '') + '"><div class="pr-dia-top"><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + '</b></div>';
     sv.forEach(function (s) {
-      h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong><small>Incluye: ' + lgEsc(s.tipo || 'limpieza') + (s.extras ? ' + ' + lgEsc(s.extras) : '') + '</small><small>Limpiador: ' + lgEsc(s.limpiador || 'por asignar') + '</small></div><b>' + admPesos(s.monto) + '</b></div>';
+      h += '<div class="lg-limp" data-serv="' + lgEsc(s.id) + '"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong><small>Incluye: ' + lgEsc(s.tipo || 'limpieza') + (s.extras ? ' + ' + lgEsc(s.extras) : '') + '</small><small>Limpiador: ' + lgEsc(s.limpiador || 'por asignar') + '</small></div><b>' + admPesos(s.monto) + '</b></div>';
     });
     if (!sv.length) h += '<p class="lg-vacio">' + (pas ? 'Día pasado.' : 'Sin limpiezas agendadas este día.') + '</p>';
     h += '</div>';
   }
   var vacio = prox.length ? '' : '<p class="hint">Todavía no tienes limpiezas agendadas. Cuando reserves con el correo de tu cuenta, aparecerán aquí.</p>';
   document.getElementById('pr-cal-dias').innerHTML = '<div class="cal-strip">' + st + '</div><div class="cal-leg"><span><i class="d-limp"></i>Limpieza agendada</span></div>' + h + vacio;
+  document.querySelectorAll('#pr-cal-dias [data-serv]').forEach(function (e) { var s = prox.filter(function (x) { return x.id === e.dataset.serv; })[0]; if (s) e.insertAdjacentElement('afterend', camAcciones(s, false)); });
 }
 document.getElementById('pr-prev').addEventListener('click', function () { if (PR.sem > 0) { PR.sem--; prCalPintar(); } });
 document.getElementById('pr-next').addEventListener('click', function () { if (PR.sem < 15) { PR.sem++; prCalPintar(); } });
@@ -2874,14 +2894,14 @@ ADM_SECS.forEach(function (n) { document.getElementById('adm-s-' + n).addEventLi
     document.addEventListener('keydown', tecla, true);
   }
   document.addEventListener('mousedown', function (e) {
-    var t = e.target, s = t.closest ? t.closest('#view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select, #cd select') : null;
+    var t = e.target, s = t.closest ? t.closest('#view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select, #cota select, #cd select') : null;
     if (s && !s.disabled) { e.preventDefault(); if (cur === s) cerrar(); else { abrir(s); s.focus(); } return; }
     var it = t.closest ? t.closest('.sel-it') : null;
     if (it && pop) { e.preventDefault(); elegir(it); return; }
     if (pop && !(t.closest && t.closest('.sel-pop'))) cerrar();
   }, true);
   document.addEventListener('keydown', function (e) {
-    var s = e.target; if (pop || !s || s.tagName !== 'SELECT' || !s.closest('#view-login, #mio-wrap, #estadia-wrap, #acceso-wrap, #herr-wrap, #cd')) return;
+    var s = e.target; if (pop || !s || s.tagName !== 'SELECT' || !s.closest('#view-login, #mio-wrap, #estadia-wrap, #acceso-wrap, #herr-wrap, #cota, #cd')) return;
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); abrir(s); }
   });
   window.addEventListener('scroll', function (e) { if (pop && e.target !== pop) cerrar(); }, true);
@@ -2934,7 +2954,7 @@ lgPintar = function () {
   return r;
 };
 function cotAutorrellenar() {
-  if (typeof PR === 'undefined' || !PR.nombre) return;
+  if (COTA || typeof PR === 'undefined' || !PR.nombre) return;
   var n = document.getElementById('in-nom'), t = document.getElementById('in-tel'), m = document.getElementById('in-mail');
   if (n && !n.value.trim()) { n.value = PR.nombre; S.nom = PR.nombre; }
   var r = restoTel(PR.telefono || '');
@@ -2954,7 +2974,7 @@ function prPropsCargar() {
 /* Deptos guardados: al elegir uno en el cotizador se rellenan sus datos. */
 function propDetalle(p) { return [p.torre ? 'Torre ' + p.torre : '', 'Depto ' + p.depto, p.estac ? 'Estacionamiento ' + p.estac : '', p.acceso ? 'Acceso: ' + p.acceso : '', p.dorm && p.banos ? p.dorm + 'D' + p.banos + 'B' : '', p.sinAm ? 'Sin amoblar' : ''].filter(Boolean).join(' · '); }
 function misDeptosPintar() {
-  var w = document.getElementById('mio-wrap'), sel = document.getElementById('in-mio'), L = (PR.token && PR.props) || [];
+  var w = document.getElementById('mio-wrap'), sel = document.getElementById('in-mio'), L = cotProps(); document.getElementById('mio-lab').textContent = COTA ? 'Deptos guardados del cliente' : 'Tus deptos guardados';
   if (!L.some(function (p) { return p.id === S.mio; })) S.mio = '';
   w.hidden = !L.length; sel.textContent = '';
   if (!L.length) { document.getElementById('mio-msg').textContent = ''; return; }
@@ -2962,7 +2982,7 @@ function misDeptosPintar() {
   sel.value = S.mio || '';
 }
 function usarDepto(id) {
-  var p = (PR.props || []).filter(function (x) { return x.id === id; })[0], v = p || {};
+  var p = cotProps().filter(function (x) { return x.id === id; })[0], v = p || {};
   S.mio = p ? id : '';
   [['in-dir', 'dir'], ['in-torre', 'torre'], ['in-depto', 'depto'], ['in-estac', 'estac']].forEach(function (c) { S[c[1]] = v[c[1]] || ''; document.getElementById(c[0]).value = S[c[1]]; }); estadiaPoner(''); accesoPoner(v.acceso || ''); herrPoner('');
   if (p && p.dorm && p.banos) { S.dorm = p.dorm; S.banos = p.banos; }
@@ -3122,6 +3142,97 @@ function blqLista() {
   });
 }
 document.getElementById('ac-blq-go').addEventListener('click', function () { var C = document.getElementById('ac-blq'); if (C.hidden) blqAbrir(); else { C.hidden = true; this.setAttribute('aria-expanded', 'false'); } });
+/* Mover o cancelar una limpieza. Lo usan el Admin, con cualquiera, y el propietario, con las suyas y hasta 24 horas antes. */
+var CAM_ERR = { plazo: 'Faltan menos de 24 horas, así que ya no se puede desde aquí. Escríbenos por WhatsApp.', ocupado: 'Esa hora se acaba de ocupar. Elige otra.', fecha: 'Elige una fecha y una hora que no hayan pasado.', noexiste: 'Esa limpieza ya no está en el calendario. Actualiza la página.', limite: 'Hiciste varios cambios seguidos. Espera un rato o escríbenos por WhatsApp.', pagada: 'Tiene un pago marcado. Desmárcalo primero en Historial.', pasada: 'Esta limpieza ya pasó.', sesion: 'Tu sesión venció. Entra de nuevo.', red: 'No pudimos conectar. Revisa tu internet y reintenta.' };
+function camCuando(s) { var f = deClave(s.fecha.slice(0, 10)); return DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + ' a las ' + (s.hora || s.fecha.slice(11)); }
+function camLugar(s) { return s.depto || s.titulo.replace(/\s*\([^()]*\)\s*$/, ''); }
+/* Mensaje de WhatsApp ya escrito, para que Martín lo revise y lo mande. */
+function camWsp(s, txt) { var d = String(s.tel || '').replace(/\D/g, ''), n = String(s.nombre || '').trim().split(/\s+/)[0]; if (d.length === 9) d = '56' + d; return d.length < 11 ? '' : 'https://wa.me/' + d + '?text=' + encodeURIComponent('Hola' + (n ? ' ' + n : '') + ', ¿cómo estás? ' + txt + ' ¡Gracias!'); }
+function acAviso(txt, wsp, mal) {
+  var C = document.getElementById('ac-av'), F = admEl('div'), x = admEl('button', 'Cerrar', 'linkbtn'); C.textContent = ''; C.hidden = !txt; C.classList.toggle('no', !!mal); if (!txt) return;
+  C.appendChild(admEl('p', txt)); if (wsp) { var a = admEl('a', 'Avisar al cliente por WhatsApp', 'linkbtn'); a.href = wsp; a.target = '_blank'; a.rel = 'noopener'; F.appendChild(a); }
+  x.type = 'button'; x.addEventListener('click', function () { acAviso(''); }); F.appendChild(x); C.appendChild(F); if (C.scrollIntoView) C.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function acIr(k) { var h = hoy0(), f = deClave(k); AC.mes = (f.getFullYear() - h.getFullYear()) * 12 + f.getMonth() - h.getMonth(); AC.dia = k; }
+/* Deja la lista del Admin al día sin volver a pedirla. */
+function acPoner(id, s) { var j = LG.admSv; if (!j || !j.servicios) return; j.servicios = j.servicios.filter(function (x) { return x.id !== id; }).concat(s ? [s] : []).sort(function (a, b) { return b.t - a.t; }); admServ(); admCuentas(); lgAdminCargar(true); cargarDisp(true); }
+function camAcciones(s, adm) {
+  var B = admEl('div', null, 'cam'), P = admEl('div', null, 'cam-p'), M = admEl('p', '', 'lg-msg'), noYo = adm ? [s.limpiador, s.limpiador2].filter(function (n) { return n && !admYo(n); }) : [], av = null; P.hidden = true; M.setAttribute('role', 'status');
+  if (!adm && s.t - Date.now() < 86400000) { var h = admEl('p', 'Faltan menos de 24 horas. Para cambiarla, ', 'hint'), w = admEl('a', 'escríbenos por WhatsApp'); w.href = 'https://wa.me/56944100640'; w.target = '_blank'; w.rel = 'noopener'; h.appendChild(w); h.appendChild(document.createTextNode('.')); B.appendChild(h); return B; }
+  var pide = function (a, d) { d.accion = (adm ? 'admin' : 'prop') + a; d.id = s.id; if (!adm) d.token = PR.token; return adm ? admPost(d) : lgPost(d); };
+  var dice = function (t, ok) { M.classList.toggle('ok', !!ok); M.textContent = t; }, error = function (j) { dice(CAM_ERR[j && j.error] || 'No se pudo. Reintenta en un momento.'); };
+  var boton = function (txt, fn) { var b = admEl('button', txt, 'linkbtn'); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', function () { var ya = b.getAttribute('aria-expanded') === 'true'; B.querySelectorAll('[aria-expanded]').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); }); P.hidden = ya; P.textContent = ''; dice(''); if (ya) return; b.setAttribute('aria-expanded', 'true'); fn(); P.appendChild(M); P.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); B.appendChild(b); };
+  var avisar = function () { av = null; if (!noYo.length) return; var l = admEl('label', null, 'his-p'); av = document.createElement('input'); av.type = 'checkbox'; av.checked = true; l.appendChild(av); l.appendChild(admEl('span', 'Avisar a ' + noYo.join(' y '))); P.appendChild(l); };
+  var avisados = function (j) { return !av || !av.checked ? '' : j.avisados ? ' Le avisamos a ' + noYo.join(' y ') + '.' : ' No pudimos avisar a ' + noYo.join(' y ') + '.'; }, hoja = function (j) { return j.fila ? '' : ' Ojo: no se encontró su fila en la planilla de operaciones, revísala.'; };
+  boton(adm ? 'Mover' : 'Cambiar fecha', function () {
+    var dos = admEl('div', null, 'ac-2'), d = document.createElement('input'), h = document.createElement('select'), ok = admEl('button', adm ? 'Mover limpieza' : 'Cambiar fecha', 'btn'), n = 0, act = s.fecha.slice(0, 10), nota = admEl('p', '', 'hint'), H = [];
+    var campo = function (et, i, id) { var c = admEl('div', null, 'field'), l = admEl('label', et); l.htmlFor = i.id = id; i.className = 'input'; c.appendChild(l); c.appendChild(i); dos.appendChild(c); }, op = function (v, t) { var o = admEl('option', t); o.value = v; h.appendChild(o); };
+    d.type = 'date'; d.min = clave(hoy0()); d.value = act; ok.type = 'button'; P.appendChild(admEl('h4', 'Ahora: ' + camCuando(s))); campo('Nuevo día', d, 'cam-d'); campo('Hora de llegada', h, 'cam-h'); P.appendChild(dos); P.appendChild(nota); avisar(); P.appendChild(ok);
+    var carga = function () {
+      var v = ++n, k = d.value; h.textContent = ''; h.disabled = ok.disabled = true; dice(''); nota.textContent = ''; if (!k) return; op('', 'Cargando…');
+      pide('Horas', { dia: k }).then(function (j) {
+        if (v !== n || !j) return; h.textContent = ''; if (!j.ok) { op('', 'Sin horas'); error(j); return; }
+        H = j.horas.map(function (x) { return adm ? x : [x, [], 1]; }).filter(function (x) { return k !== act || hhmm(x[0]) !== (s.hora || s.fecha.slice(11)); });
+        if (!H.length) { op('', 'Sin horas'); dice('Ese día no quedan horas. Prueba con otro.'); return; }
+        op('', 'Elige la hora'); H.forEach(function (x) { op(x[0], hhmm(x[0]) + (x[1].length ? ' · ' + x[1].map(function (y) { return admYo(y) ? 'tú no puedes' : y + ' no puede'; }).join(', ') : x[2] ? '' : ' · nadie libre')); }); h.disabled = false;
+      });
+    };
+    d.addEventListener('change', carga); carga();
+    h.addEventListener('change', function () { var x = H.filter(function (y) { return String(y[0]) === h.value; })[0]; ok.disabled = !x; nota.textContent = x && x[1].length ? 'A esa hora ' + x[1].map(function (y) { return admYo(y) ? 'tú no estás disponible' : y + ' no está disponible'; }).join(' y ') + '. Quedará igual a su nombre hasta que lo cambies.' : ''; });
+    ok.addEventListener('click', function () {
+      var antes = camCuando(s); ok.disabled = h.disabled = d.disabled = true; dice(adm ? 'Moviendo…' : 'Cambiando…', true);
+      pide('Mover', { dia: d.value, inicio: Number(h.value), avisar: av && av.checked ? 1 : 0 }).then(function (j) {
+        if (!j) return; if (!j.ok) { ok.disabled = h.disabled = d.disabled = false; error(j); return; }
+        var q = j.servicio, k = q.fecha.slice(0, 10);
+        if (adm) { acIr(k); acPoner(s.id, q); acAviso('✓ Movida del ' + antes + ' al ' + camCuando(q) + '.' + avisados(j) + hoja(j), camWsp(q, 'Te confirmo que la limpieza de ' + camLugar(q) + ' quedó para el ' + camCuando(q) + '.'), !j.fila); }
+        else prCambio(s.id, q, '✓ Listo. Tu limpieza quedó para el ' + camCuando(q) + '.');
+      });
+    });
+  });
+  boton(adm ? 'Cancelar limpieza' : 'Cancelar', function () {
+    var si = admEl('button', 'Sí, cancelar la limpieza', 'btn peligro'); si.type = 'button'; P.appendChild(admEl('h4', '¿Cancelar la limpieza del ' + camCuando(s) + '?')); P.appendChild(admEl('p', adm ? 'Se borra del calendario y de la planilla de operaciones. No se puede deshacer.' : 'No tiene costo. Si te arrepientes, tendrás que reservar de nuevo.', 'hint')); avisar(); P.appendChild(si);
+    si.addEventListener('click', function () {
+      si.disabled = true; dice('Cancelando…', true);
+      pide('Cancelar', { avisar: av && av.checked ? 1 : 0 }).then(function (j) {
+        if (!j) return; if (!j.ok) { si.disabled = false; error(j); return; }
+        if (adm) { acPoner(s.id, null); if (AC.dia && !LG.admSv.servicios.some(function (x) { return x.fecha.slice(0, 10) === AC.dia; })) { AC.dia = null; admCalPintar(); } acAviso('✓ Cancelada la limpieza del ' + camCuando(s) + '.' + avisados(j) + hoja(j), camWsp(s, 'Te confirmo que cancelamos la limpieza de ' + camLugar(s) + ' del ' + camCuando(s) + '.'), !j.fila); }
+        else prCambio(s.id, null, '✓ Listo. Cancelamos tu limpieza del ' + camCuando(s) + ', sin costo.');
+      });
+    });
+  });
+  B.appendChild(P); return B;
+}
+function prCambio(id, s, txt) {
+  PR.serv = (PR.serv || []).filter(function (x) { return x.id !== id; }).concat(s ? [s] : []).sort(function (a, b) { return b.t - a.t; }); PR.servV = (PR.servV || 0) + 1; prCache();
+  if (s) { PR.dsel = s.fecha; PR.sem = Math.max(0, Math.min(15, Math.floor((deClave(s.fecha) - lgLunes(0)) / 604800000 + .1))); }
+  prPintar(); lgMsg('pr-cal-msg', txt, true); cargarDisp(true);
+}
+/* Nueva limpieza desde Admin: el mismo cotizador con todas las horas y los datos del cliente elegido. COTA es null en una reserva normal. */
+function cotaHoras(k, min) { var H = CONFIG.horario, r = [], blq = bloque(min), h = new Date(), ya = k === clave(h) ? h.getHours() * 60 + h.getMinutes() : -1; for (var t = H.abre; t < H.cierra && t + blq <= 1380; t += H.paso) if (t > ya) r.push(t); return r; }
+function cotaCliente() { return ((LG.admCu && LG.admCu.cuentas) || []).filter(function (a) { return a.tipo === 'propietario' && a.id === COTA.u; })[0] || null; }
+function cotProps() { if (!COTA) return (PR.token && PR.props) || []; var u = cotaCliente(); return (u && u.props) || []; }
+function cotaAviso() { var L = document.getElementById('cota-av'), m = document.getElementById('in-mail').value.trim(); L.hidden = !COTA || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m) || (S.dia && S.dia < clave(hoy0())); L.lastChild.textContent = 'Enviar el correo de reserva confirmada a ' + m; }
+function cotaDatos(u) {
+  var r = u ? restoTel(u.tel) : ''; S.nom = u ? u.nombre : ''; S.tel = r.length === 8 ? formatoTel(r) : '';
+  document.getElementById('in-nom').value = S.nom; document.getElementById('in-tel').value = S.tel || formatoTel(''); document.getElementById('in-mail').value = u ? u.mail : ''; usarDepto('');
+}
+function cotaModo(si) {
+  COTA = si ? { u: '' } : null; S.mio = ''; S.dia = null; S.hora = null; S.mes = 0; S.personas = 1; S.reservado = false; S.on = {}; S.qty = {};
+  document.getElementById('cota').hidden = !si; document.getElementById('copy').textContent = si ? 'Agendar limpieza' : 'Reservar limpieza'; document.getElementById('reserva-res').hidden = true;
+  if (si) { var U = document.getElementById('cota-u'); U.textContent = ''; [['', 'Cliente sin cuenta']].concat(((LG.admCu && LG.admCu.cuentas) || []).filter(function (a) { return a.tipo === 'propietario' && a.estado !== 'pendiente'; }).map(function (a) { return [a.id, a.nombre]; })).forEach(function (x) { var o = admEl('option', x[1]); o.value = x[0]; U.appendChild(o); }); U.value = ''; if (AC.dia && AC.dia >= clave(hoy0())) { S.dia = AC.dia; S.mes = AC.mes; } }
+  cotaDatos(null); misDeptosPintar(); actualizar();
+}
+function cotaListo(j, p) {
+  if (!j || !j.ok) { mostrarRes(j && j.error === 'repetida' ? 'Ya hay una limpieza de ese depto a esa hora.' : j && j.error === 'sesion' ? 'Tu sesión de Admin venció. Vuelve a entrar.' : 'No se pudo agendar. Revisa los datos y reintenta.', false); return; }
+  var s = j.servicio, pas = s && s.t < Date.now(); cotaModo(false); if (s) { acIr(s.fecha.slice(0, 10)); acPoner(s.id, s); }
+  acAviso('✓ Limpieza agendada' + (s ? ' para el ' + camCuando(s) : '') + '.' + (j.confirmada ? '' : ' Ojo: no quedó confirmada en la planilla de operaciones, revísala.') + (j.correo ? ' Le enviamos la confirmación a ' + p.correo + '.' : '') + ' Falta indicar quién la ' + (pas ? 'hizo.' : 'hace.'), s && !pas ? camWsp(s, 'Te confirmo la limpieza de ' + camLugar(s) + ' para el ' + camCuando(s) + ', por ' + admPesos(s.monto) + '.') : '', !j.confirmada);
+  location.hash = '#login';
+}
+document.getElementById('ac-nueva').addEventListener('click', function () { if (!LG.admCu) return; cotaModo(true); location.hash = '#cotizar'; });
+document.getElementById('cota-x').addEventListener('click', function () { location.hash = '#login'; });
+document.getElementById('cota-u').addEventListener('change', function () { COTA.u = this.value; S.mio = ''; cotaDatos(cotaCliente()); misDeptosPintar(); });
+document.getElementById('in-mail').addEventListener('input', cotaAviso);
+window.addEventListener('hashchange', function () { if (COTA && !S.enviando && location.hash !== '#cotizar') cotaModo(false); });
 /* Calendario del admin: todas las limpiezas del mes, o las del día elegido. */
 var AC = { mes: 0, dia: null };
 /* Punto verde solo con limpiador asignado y con la llave o la clave. En las que ya pasaron, la llave no se exige. */
@@ -3157,7 +3268,7 @@ function admCalPintar() {
     if (s.personas > 1) { dato('Personas', '2'); dato('Limpiador 1', admSelLimp(s)); dato('Limpiador 2', admSelLimp(s, true)); } else dato('Limpiador', admSelLimp(s)); dato('Cliente', s.nombre); dato('Teléfono', link(s.tel, 'tel:' + String(s.tel).replace(/[^\d+]/g, ''))); dato('Correo', link(s.correo, 'mailto:' + s.correo)); dato('Estacionamiento', s.estac); dato('Acceso', s.acceso); if ('llave' in s) dato('Llave o clave', admLlave(s)); if ('ent' in s) dato(s.ent ? entradaEt(s.ent.t) : 'Clave o retiro', entradaFila(s)); dato('Herramientas', s.herr); dato('Último huésped', s.huesped); dato('Extras', s.extras);
     dato('Total', admPesos(s.monto)); dato('Tu comisión', admPesos(s.comision)); dato('Pago limpiador', admPesos(s.monto - s.comision) + (s.personas > 1 ? ' entre los dos' : ''));
     var m = link('Ver en Google Maps', lgMapaUrl(s.titulo.replace(/\s*\([^()]*\)\s*$/, ''))); m.target = '_blank'; m.rel = 'noopener'; dato('Mapa', m);
-    c.appendChild(D); var lt = admEl('button', 'Ver lista de tareas', 'linkbtn'); lt.type = 'button'; lt.addEventListener('click', function () { pautaAdmin(s); }); c.appendChild(lt); L.appendChild(c);
+    c.appendChild(D); var lt = admEl('button', 'Ver lista de tareas', 'linkbtn'); lt.type = 'button'; lt.addEventListener('click', function () { pautaAdmin(s); }); if (s.tf > Date.now()) { var ca = camAcciones(s, true); ca.insertBefore(lt, ca.firstChild); c.appendChild(ca); } else c.appendChild(lt); L.appendChild(c);
   });
 }
 document.getElementById('ac-prev').addEventListener('click', function () { AC.mes--; AC.dia = null; admCalPintar(); });
