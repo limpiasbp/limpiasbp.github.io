@@ -101,7 +101,7 @@ button, input, select { font: inherit; color: inherit; }
 .pr-dia.sel { display: block; }
 .pr-dia-top { margin-top: 8px; }
 .pr-dia .lg-vacio { color: var(--muted); margin: 12px 4px; }
-#view-login select, #mio-wrap select { appearance: none; -webkit-appearance: none; background-color: #F6F2E9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2311806F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; border: 1px solid var(--line); border-radius: 10px; padding-right: 34px; cursor: pointer; max-width: 100%; }
+#view-login select, #mio-wrap select, #estadia-wrap select { appearance: none; -webkit-appearance: none; background-color: #F6F2E9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2311806F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; border: 1px solid var(--line); border-radius: 10px; padding-right: 34px; cursor: pointer; max-width: 100%; }
 #view-login select:not(.input), #mio-wrap select:not(.input) { padding-top: 9px; padding-bottom: 9px; padding-left: 12px; min-height: 40px; }
 .sel-pop { position: fixed; z-index: 1000; max-height: 260px; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 28px rgba(43, 81, 70, .16); padding: 6px; animation: selIn .14s ease; }
 @keyframes selIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -613,14 +613,14 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-tag { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 600; vertical-align: middle; }
 .adm-tag.pro { background: var(--warn-soft); color: var(--warn); }
 /* Efectos sutiles en los botones de Iniciar sesión */
-#view-login button, #view-login select, #mio-wrap select { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease; }
+#view-login button, #view-login select, #mio-wrap select, #estadia-wrap select { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease; }
 #view-login button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,.12); }
 #view-login button:not(:disabled):active { transform: translateY(0) scale(.97); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
-#view-login button:focus-visible, #view-login select:focus-visible, #mio-wrap select:focus-visible { outline: 2px solid var(--accent-text, #1f6f5c); outline-offset: 2px; }
+#view-login button:focus-visible, #view-login select:focus-visible, #mio-wrap select:focus-visible, #estadia-wrap select:focus-visible { outline: 2px solid var(--accent-text, #1f6f5c); outline-offset: 2px; }
 #view-login button:disabled { opacity: .6; cursor: not-allowed; }
 #view-login .linkbtn:not(:disabled):hover { box-shadow: none; transform: none; opacity: .75; }
 #view-login .linkbtn:not(:disabled):active { transform: scale(.97); }
-#view-login select:hover, #mio-wrap select:hover { border-color: var(--accent-text, #1f6f5c); }
+#view-login select:hover, #mio-wrap select:hover, #estadia-wrap select:hover { border-color: var(--accent-text, #1f6f5c); }
 @media (prefers-reduced-motion: reduce) { #view-login button, #view-login select { transition: none; } #view-login button:not(:disabled):hover, #view-login button:not(:disabled):active { transform: none; } }
 .lg-card { max-width: 520px; margin: 22px auto 0; }
 .lg-card h2 { font-size: 24px; }
@@ -969,9 +969,9 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
               <button type="button" class="seg-b" data-act="terraza" data-val="1" id="terraza-si">Sí, limpiarlo</button>
             </div>
           </div>
-          <div class="field wide">
+          <div class="field wide" id="estadia-wrap">
             <label for="in-estadia">¿Cuánto tiempo se quedó el último huésped?</label>
-            <select class="input" id="in-estadia"><option value="">Elige una opción</option><option>Menos de 1 semana</option><option>1 a 4 semanas</option><option>1 a 3 meses</option><option>3 a 6 meses</option><option>6 meses o más</option><option>No lo sé</option></select>
+            <select class="input" id="in-estadia"><option value="" disabled hidden selected>Elige una opción</option><option>Menos de 3 meses</option><option>3 a 6 meses</option><option>6 meses o más</option></select>
             <span class="sub" id="estadia-nota" role="status"></span>
           </div>
           <ul class="opts wide" id="op-sinam"></ul>
@@ -2567,7 +2567,7 @@ ADM_SECS.forEach(function (n) { document.getElementById('adm-s-' + n).addEventLi
   function abrir(s) {
     cerrar(); cur = s; var r = s.getBoundingClientRect();
     pop = document.createElement('div'); pop.className = 'sel-pop'; pop.setAttribute('role', 'listbox');
-    [].forEach.call(s.options, function (o) { var it = document.createElement('div'); it.className = 'sel-it' + (o.selected ? ' on' : ''); it.setAttribute('role', 'option'); it.setAttribute('data-v', o.value); it.textContent = o.text; pop.appendChild(it); });
+    [].forEach.call(s.options, function (o) { if (o.hidden) return; var it = document.createElement('div'); it.className = 'sel-it' + (o.selected ? ' on' : ''); it.setAttribute('role', 'option'); it.setAttribute('data-v', o.value); it.textContent = o.text; pop.appendChild(it); });
     pop.style.minWidth = r.width + 'px'; pop.style.maxWidth = Math.max(r.width, Math.min(460, window.innerWidth - 16)) + 'px'; document.body.appendChild(pop);
     var h = pop.offsetHeight, abajo = window.innerHeight - r.bottom;
     pop.style.top = ((abajo < h + 8 && r.top > abajo) ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
@@ -2576,14 +2576,14 @@ ADM_SECS.forEach(function (n) { document.getElementById('adm-s-' + n).addEventLi
     document.addEventListener('keydown', tecla, true);
   }
   document.addEventListener('mousedown', function (e) {
-    var t = e.target, s = t.closest ? t.closest('#view-login select, #mio-wrap select') : null;
+    var t = e.target, s = t.closest ? t.closest('#view-login select, #mio-wrap select, #estadia-wrap select') : null;
     if (s && !s.disabled) { e.preventDefault(); if (cur === s) cerrar(); else { abrir(s); s.focus(); } return; }
     var it = t.closest ? t.closest('.sel-it') : null;
     if (it && pop) { e.preventDefault(); elegir(it); return; }
     if (pop && !(t.closest && t.closest('.sel-pop'))) cerrar();
   }, true);
   document.addEventListener('keydown', function (e) {
-    var s = e.target; if (pop || !s || s.tagName !== 'SELECT' || !s.closest('#view-login, #mio-wrap')) return;
+    var s = e.target; if (pop || !s || s.tagName !== 'SELECT' || !s.closest('#view-login, #mio-wrap, #estadia-wrap')) return;
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); abrir(s); }
   });
   window.addEventListener('scroll', function (e) { if (pop && e.target !== pop) cerrar(); }, true);
