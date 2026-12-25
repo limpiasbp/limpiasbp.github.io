@@ -205,7 +205,12 @@ button, input, select { font: inherit; color: inherit; }
 .chip { font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); }
 
 .mas { margin-top: 10px; font-size: 13px; }
-.mas summary { cursor: pointer; font-weight: 600; color: var(--accent-text); padding: 4px 0; }
+.mas summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; transition: border-color .15s ease; }
+.mas summary::-webkit-details-marker { display: none; }
+.mas summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: -3px 3px 0 0; border: solid var(--accent-text); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s ease; }
+.mas[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+.mas summary:hover { border-color: var(--accent-text); }
+.mas summary:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .mas p { margin-top: 8px; }
 /* Disposición */
 .layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
@@ -1100,7 +1105,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
         </div>
 
         <details class="mas">
-          <summary>Ver cómo calculamos</summary>
+          <summary>Ver cómo calculamos el precio de referencia</summary>
           <p class="time-hint" id="time-hint"></p>
           <p class="ref-just" id="ref-just"></p>
           <p class="hint" style="margin:8px 0 0;font-size:12px">Referencia de mercado estimada para un departamento de este tamaño, como un rango y no como un dato publicado. La de limpieza general se apoya en 2x3.cl y Cronoshare, que dan entre $30.000 y $60.000 para departamentos pequeños y medianos. La de limpieza profunda, en precios publicados por empresas chilenas. Es un precio provisorio de temporada baja y podría subir en enero y febrero.</p>
