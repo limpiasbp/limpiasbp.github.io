@@ -104,7 +104,7 @@ button, input, select { font: inherit; color: inherit; }
 .pr-dia.sel { display: block; }
 .pr-dia-top { margin-top: 8px; }
 .pr-dia .lg-vacio { color: var(--muted); margin: 12px 4px; }
-#view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select { appearance: none; -webkit-appearance: none; background-color: #F6F2E9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2311806F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; border: 1px solid var(--line); border-radius: 10px; padding-right: 34px; cursor: pointer; max-width: 100%; }
+#view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select, #cd select { appearance: none; -webkit-appearance: none; background-color: #F6F2E9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2311806F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; border: 1px solid var(--line); border-radius: 10px; padding-right: 34px; cursor: pointer; max-width: 100%; }
 #view-login select:not(.input), #mio-wrap select:not(.input) { padding-top: 9px; padding-bottom: 9px; padding-left: 12px; min-height: 40px; }
 .sel-pop { position: fixed; z-index: 1000; max-height: 260px; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 28px rgba(43, 81, 70, .16); padding: 6px; animation: selIn .14s ease; }
 @keyframes selIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -2737,7 +2737,7 @@ ADM_SECS.forEach(function (n) { document.getElementById('adm-s-' + n).addEventLi
     cerrar(); cur = s; var r = s.getBoundingClientRect();
     pop = document.createElement('div'); pop.className = 'sel-pop'; pop.setAttribute('role', 'listbox');
     [].forEach.call(s.options, function (o) { if (o.hidden) return; var it = document.createElement('div'); it.className = 'sel-it' + (o.selected ? ' on' : ''); it.setAttribute('role', 'option'); it.setAttribute('data-v', o.value); it.textContent = o.text; pop.appendChild(it); });
-    pop.style.minWidth = r.width + 'px'; pop.style.maxWidth = Math.max(r.width, Math.min(460, window.innerWidth - 16)) + 'px'; document.body.appendChild(pop);
+    pop.style.minWidth = r.width + 'px'; pop.style.maxWidth = Math.max(r.width, Math.min(460, window.innerWidth - 16)) + 'px'; (s.closest('dialog') || document.body).appendChild(pop); // en una ventana modal, lo que está fuera no se ve
     var h = pop.offsetHeight, abajo = window.innerHeight - r.bottom;
     pop.style.top = ((abajo < h + 8 && r.top > abajo) ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
     pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + 'px';
@@ -2745,14 +2745,14 @@ ADM_SECS.forEach(function (n) { document.getElementById('adm-s-' + n).addEventLi
     document.addEventListener('keydown', tecla, true);
   }
   document.addEventListener('mousedown', function (e) {
-    var t = e.target, s = t.closest ? t.closest('#view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select') : null;
+    var t = e.target, s = t.closest ? t.closest('#view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select, #cd select') : null;
     if (s && !s.disabled) { e.preventDefault(); if (cur === s) cerrar(); else { abrir(s); s.focus(); } return; }
     var it = t.closest ? t.closest('.sel-it') : null;
     if (it && pop) { e.preventDefault(); elegir(it); return; }
     if (pop && !(t.closest && t.closest('.sel-pop'))) cerrar();
   }, true);
   document.addEventListener('keydown', function (e) {
-    var s = e.target; if (pop || !s || s.tagName !== 'SELECT' || !s.closest('#view-login, #mio-wrap, #estadia-wrap, #acceso-wrap, #herr-wrap')) return;
+    var s = e.target; if (pop || !s || s.tagName !== 'SELECT' || !s.closest('#view-login, #mio-wrap, #estadia-wrap, #acceso-wrap, #herr-wrap, #cd')) return;
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); abrir(s); }
   });
   window.addEventListener('scroll', function (e) { if (pop && e.target !== pop) cerrar(); }, true);
