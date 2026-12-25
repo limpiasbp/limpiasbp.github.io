@@ -966,7 +966,15 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
             <span class="lbl" id="l-terraza">¿Tiene terraza o balcón?</span>
             <div class="seg" role="group" aria-labelledby="l-terraza">
               <button type="button" class="seg-b" data-act="terraza" data-val="0">No</button>
-              <button type="button" class="seg-b" data-act="terraza" data-val="1" id="terraza-si">Sí, limpiarlo</button>
+              <button type="button" class="seg-b" data-act="terraza" data-val="1" id="terraza-si">Sí, limpiarla</button>
+            </div>
+          </div>
+          <div class="field wide" id="terraza-n" hidden>
+            <span class="lbl" id="l-terraza-n">¿Cuántas terrazas o balcones hay?</span>
+            <div class="stepper" role="group" aria-labelledby="l-terraza-n">
+              <button type="button" class="sb" data-act="qdec" data-id="terraza_terraza" aria-label="Una terraza menos">−</button>
+              <output id="o-terraza" aria-live="polite">1</output>
+              <button type="button" class="sb" data-act="qinc" data-id="terraza_terraza" aria-label="Una terraza más">+</button>
             </div>
           </div>
           <div class="field wide" id="estadia-wrap">
@@ -1190,7 +1198,7 @@ var CONFIG = {
       { id: 'tapiz', min: 6, nombre: 'Limpiar manchas de los cojines del sillón', det: 'Por si prefieres limpiarlos en vez de cambiarlos. Aspirar el sillón completo, con sus cojines, ya está en el precio base', precio: 2000 }
     ] },
     { key: 'terraza', titulo: 'Terraza o balcón', oculto: true, items: [
-      { id: 'terraza', min: 9, nombre: 'Barrer y limpiar muebles y baranda de la terraza o balcón', det: 'Piso y mobiliario exterior. El precio sube con el tamaño del departamento', precio: 2500, escala: 'm2' }
+      { id: 'terraza', min: 9, nombre: 'Barrer y limpiar muebles y baranda de la terraza o balcón', det: 'Piso y mobiliario exterior. El precio sube con el tamaño del departamento', precio: 2500, escala: 'm2', q: { unidad: 'terrazas', def: 1, max: 4 } }
     ] },
     { key: 'ropa', titulo: 'Ropa blanca y cierre', items: [
       { id: 'toallas', min: 1, nombre: 'Lavar las toallas usadas', det: 'Por persona. Lavado y secado de las toallas usadas', precio: 1000, std: true, corto: 'toallas', q: { unidad: 'personas', def: 4 } },
@@ -1362,7 +1370,7 @@ function calcular() {
       if (!S.on[it.uid]) return;
       var m = montoItem(it); sub += m;
       subs[g.gid] = (subs[g.gid] || 0) + m;
-      lineas.push({ n: it.nombre, d: g.titulo + (it.modos ? ' · ' + modoDe(it).nombre.toLowerCase() + (modoDe(it).id === 'compra' ? ' (valor estimado)' : '') : '') + (it.q ? ' · ' + unidadQ(it) + ' × ' + clp(precioUnit(it)) : ''), m: m });
+      lineas.push({ n: it.nombre, d: g.titulo + (it.modos ? ' · ' + modoDe(it).nombre.toLowerCase() + (modoDe(it).id === 'compra' ? ' (valor estimado)' : '') : '') + (it.q ? ' · ' + unidadQ(it) + ' × ' + clp(precioUnit(it)) : ''), m: m, c: it.id === 'terraza' && qtyDe(it) > 1 ? ' (' + unidadQ(it) + ')' : '' });
     });
   });
   var recs = [], recTotal = 0;
@@ -1399,7 +1407,12 @@ function actualizar() {
   var m2 = m2Est(S.dorm, S.banos);
   document.getElementById('o-dorm').textContent = S.dorm;
   document.getElementById('o-banos').textContent = S.banos;
-  document.getElementById('terraza-si').textContent = 'Sí, limpiarlo (+' + clp(itemPorUid('terraza_terraza').precio) + ')';
+  document.getElementById('terraza-si').textContent = 'Sí, limpiarla (+' + clp(itemPorUid('terraza_terraza').precio) + ' c/u)';
+  var nt = qtyDe(itemPorUid('terraza_terraza'));
+  document.getElementById('terraza-n').hidden = !S.on.terraza_terraza;
+  document.getElementById('o-terraza').textContent = nt;
+  document.querySelector('[data-id="terraza_terraza"][data-act="qdec"]').disabled = nt <= 1;
+  document.querySelector('[data-id="terraza_terraza"][data-act="qinc"]').disabled = nt >= 4;
   document.querySelectorAll('.seg-b[data-act="terraza"]').forEach(function (bt) { bt.setAttribute('aria-pressed', String(!!S.on.terraza_terraza === (bt.dataset.val === '1'))); });
   document.querySelector('[data-id="dorm"][data-act="dec"]').disabled = S.dorm <= 1;
   document.querySelector('[data-id="dorm"][data-act="inc"]').disabled = S.dorm >= 4;
@@ -1763,7 +1776,7 @@ document.addEventListener('click', function (e) {
     conTope(function () { S[id] = nv; }, function () { S[id] = ant; }, rehacer);
   } else {
     var it = itemPorUid(id), q0 = qtyDe(it);
-    var q1 = Math.min(12, Math.max(1, q0 + (act === 'qinc' ? 1 : -1)));
+    var q1 = Math.min(it.q.max || 12, Math.max(1, q0 + (act === 'qinc' ? 1 : -1)));
     conTope(function () { S.qty[id] = q1; }, function () { S.qty[id] = q0; });
   }
 });
@@ -1895,7 +1908,7 @@ document.getElementById('copy').addEventListener('click', function () {
   if (S.enviando || !(pasosListos() && nomValido(S.nom) && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto) && S.estadia)) return;
   var c = calcular(), btn = this, ct = citaTexto(c.max);
   var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), estac: S.estac.trim(), sinAm: S.sinAm ? 1 : 0, token: (typeof PR !== 'undefined' && PR.token) || '', nombre: S.nom.trim(), tel: S.tel.trim(), correo: ((document.getElementById('in-mail') || {}).value || '').trim() || (typeof PR !== 'undefined' && PR.correo) || '', total: c.total, comision: reparto(c.total).comision, pagoLimpiador: reparto(c.total).pago,
-    extras: c.lineas.filter(function (l) { return !l.base; }).map(function (l) { return l.n; }), texto: textoResumen(), web: '' };
+    extras: c.lineas.filter(function (l) { return !l.base; }).map(function (l) { return l.n + (l.c || ''); }), texto: textoResumen(), web: '' };
   var copiado = copiarTexto(payload.texto);
   S.enviando = true; btn.disabled = true; btn.textContent = 'Reservando…';
   document.getElementById('reserva-res').hidden = true;
