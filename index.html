@@ -2364,7 +2364,7 @@ function propClave(p) { return [p.dir, p.torre, p.depto].join(' '); }
 function admPagoTotal(apr) {
   var D = admPagos(), C = admEl('div', null, 'pgo-s'); if (!D) return C;
   var con = {}, fuera = []; apr.forEach(function (a) { con[admNorm(a.nombre)] = a; });
-  var tot = Object.keys(D.de).reduce(function (n, k) { if (con[k] && con[k].fund) return n; if (!con[k] && D.de[k].pend.length) fuera.push(D.de[k].nombre + ' (' + admPesos(admSumaPago(D.de[k].pend)) + ')'); return n + admSumaPago(D.de[k].pend); }, 0);
+  var tot = Object.keys(D.de).reduce(function (n, k) { if (admYo(k)) return n; if (!con[k] && D.de[k].pend.length) fuera.push(D.de[k].nombre + ' (' + admPesos(admSumaPago(D.de[k].pend)) + ')'); return n + admSumaPago(D.de[k].pend); }, 0);
   C.appendChild(admEl('span', 'Total por transferir')); C.appendChild(admEl('b', admPesos(tot)));
   if (fuera.length) C.appendChild(admEl('small', 'Incluye a quienes ya no tienen perfil: ' + fuera.join(', ') + '.'));
   if (D.sin) C.appendChild(admEl('small', admLimp(D.sin) + (D.sin === 1 ? ' realizada no tiene' : ' realizadas no tienen') + ' limpiador asignado y no se ' + (D.sin === 1 ? 'suma' : 'suman') + '. Asígnalo en Historial.'));
@@ -2897,6 +2897,7 @@ function prInit() {
 }
 /* Dice si el limpiador recibió el aviso, para saber cuándo hay que avisarle a mano. */
 function admAviso(nm, a) {
+  if (admYo(nm)) return 'Asignado a ti.';
   if (!nm || !a) return 'Asignado.';
   var push = a.push === 'ok';
   if (push && a.correo) return 'Asignado. Le avisamos a ' + nm + ' con una notificación y un correo.';
@@ -2906,14 +2907,16 @@ function admAviso(nm, a) {
 }
 /* Los servicios y las cuentas se piden a la vez: se dibuja cuando están los dos. */
 /* Selector para asignar una limpieza. Lo usan Calendario e Historial. */
+/* Martín se guarda con su nombre (es el que ven los propietarios), pero en Admin se muestra como 'Yo'. */
+function admYo(n) { return /^martin( marin)?$/.test(admNorm(n)); }
 function admSelLimp(s, dos) {
   var cl = dos ? 'limpiador2' : 'limpiador', cp = dos ? 'pagado2' : 'pagado';
-  var lista = ['', 'Martín']; ((LG.admCu && LG.admCu.cuentas) || []).forEach(function (a) { if (a.tipo !== 'propietario' && a.estado !== 'pendiente' && lista.indexOf(a.nombre) < 0) lista.push(a.nombre); });
-  if (s[cl] && lista.indexOf(s[cl]) < 0) lista.push(s[cl]);
+  var lista = ['', 'Martín']; ((LG.admCu && LG.admCu.cuentas) || []).forEach(function (a) { if (a.tipo !== 'propietario' && a.estado !== 'pendiente' && !admYo(a.nombre) && lista.indexOf(a.nombre) < 0) lista.push(a.nombre); });
+  if (s[cl] && !admYo(s[cl]) && lista.indexOf(s[cl]) < 0) lista.push(s[cl]);
   var sel = document.createElement('select'); sel.setAttribute('aria-label', s.personas > 1 ? 'Limpiador ' + (dos ? 2 : 1) + ' de 2' : 'Limpiador asignado');
-  lista.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n || (s.personas > 1 ? 'Sin asignar (' + (dos ? 2 : 1) + ' de 2)' : 'Sin asignar'); sel.appendChild(o); });
-  sel.value = s[cl] || '';
-  sel.addEventListener('change', function () { var v = sel.value; sel.disabled = true; admPost({ accion: 'adminAsignar', id: s.id, limpiador: v, puesto: dos ? 2 : 1 }).then(function (r) { if (!r) return; if (r.ok) { if (admNorm(v) !== admNorm(s[cl])) s[cp] = null; s[cl] = v; } admServ(); admCuentas(); lgMsg('adm-msg', r.ok ? admAviso(v, r.aviso) : r.error === 'repetido' ? v + ' ya está en esta limpieza. Elige a otra persona.' : 'No se pudo asignar.', !!r.ok); }); });
+  lista.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = admYo(n) ? 'Yo' : n || (s.personas > 1 ? 'Sin asignar (' + (dos ? 2 : 1) + ' de 2)' : 'Sin asignar'); sel.appendChild(o); });
+  sel.value = admYo(s[cl]) ? 'Martín' : s[cl] || '';
+  sel.addEventListener('change', function () { var v = sel.value; sel.disabled = true; admPost({ accion: 'adminAsignar', id: s.id, limpiador: v, puesto: dos ? 2 : 1 }).then(function (r) { if (!r) return; if (r.ok) { if (admNorm(v) !== admNorm(s[cl])) s[cp] = null; s[cl] = v; } admServ(); admCuentas(); lgMsg('adm-msg', r.ok ? admAviso(v, r.aviso) : r.error === 'repetido' ? (admYo(v) ? 'Ya estás' : v + ' ya está') + ' en esta limpieza. Elige a otra persona.' : 'No se pudo asignar.', !!r.ok); }); });
   return sel;
 }
 /* Calendario del admin: todas las limpiezas del mes, o las del día elegido. */
