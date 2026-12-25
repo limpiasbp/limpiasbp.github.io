@@ -3012,7 +3012,7 @@ function certPdf(s) {
   txt('Comprobante de servicio N° ' + certNum(c.n), X, y - 16, 19, true, 'v'); txt('LimpIA · Martín Marín · limpia.sbp@gmail.com · +56 9 4410 0640', X, y - 34, 11, false, 'g'); y -= 54;
   dato('Cliente', [c.cliente]); dato('Propiedad', i > 0 ? [tit.slice(0, i), tit.slice(i + 1).trim()] : [tit]);
   if (tp) dato('Tipo', [tp[1] + (tp[1] === '1' ? ' dormitorio, ' : ' dormitorios, ') + tp[2] + (tp[2] === '1' ? ' baño' : ' baños')]);
-  dato('Servicio', ['Limpieza de recambio']); dato('Fecha', [f + ', ' + s.fecha.slice(11) + (s.fin ? ' a ' + s.fin : '')]); y -= 16;
+  dato('Servicio', ['Limpieza de recambio']); dato('Fecha', [f + ', ' + s.fecha.slice(11) + (s.fin ? ' a ' + s.fin : '')]); dato('Estado del servicio', [srvHecha(s) ? 'Realizado' : 'Agendado, por realizar']); y -= 16;
   var D = certDetalle(s), M = 130; fila([{ w: W - M, l: ['Detalle'], b: true, f: verde }, { w: M, l: ['Valor'], b: true, f: verde, d: true }]);
   D.forEach(function (d) { fila([{ w: W - M, l: pdfLineas(d[0], 11, false, W - M - 16) }, { w: M, l: [certPesos(d[1])], d: true }]); });
   fila([{ w: W - M, l: ['Total'], b: true, f: '.933 .961 .937' }, { w: M, l: [certPesos(s.monto)], b: true, f: '.933 .961 .937', d: true }]); y -= 16;
@@ -3031,6 +3031,8 @@ function certDetalle(s) {
   var V = s.valores || [], t = V.reduce(function (a, v) { return a + v[1]; }, 0);
   return V.length && t === s.monto ? V.map(function (v) { return [/^Precio base/.test(v[0]) ? 'Limpieza base' : v[0].replace(/\s*\([^()]*\)$/, ''), v[1]]; }) : [['Limpieza de recambio', s.monto]];
 }
+/* ¿Ya terminó la limpieza? */
+function srvHecha(s) { var min = function (h) { return Number(h.slice(0, 2)) * 60 + Number(h.slice(3)); }; return s.t + (min(s.fin) - min(s.fecha.slice(11))) * 60000 <= Date.now(); }
 function certFila(s) {
   var b = admEl('button', s.cert ? 'Certificado N° ' + certNum(s.cert.n) : 'Emitir certificado', 'linkbtn his-c'); b.type = 'button';
   b.addEventListener('click', function () { certAbrir(s); });
@@ -3082,8 +3084,8 @@ function admServ() {
   var S = document.getElementById('adm-serv'); S.textContent = '';
   if (!j.ok || !j.servicios.length) { S.appendChild(admEl('p', j.ok ? 'No hay servicios recientes.' : 'No se pudieron cargar los servicios.', 'hint')); return; }
   j.servicios.forEach(function (s) {
-    var min = function (h) { return Number(h.slice(0, 2)) * 60 + Number(h.slice(3)); }, fin = s.t + (min(s.fin) - min(s.fecha.slice(11))) * 60000, ya = Date.now(), hecha = fin <= ya;
-    var row = admEl('div', null, 'adm-row his ' + (hecha ? 'si' : 'no')), izq = admEl('div'); izq.appendChild(admEl('small', hecha ? '✓ Realizada' : s.t <= ya ? 'En curso' : 'Por realizar', 'his-e')); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision))); if (s.huesped) izq.appendChild(admEl('small', 'Último huésped: ' + s.huesped)); if (hecha && 'cert' in s) izq.appendChild(certFila(s)); if ('cobrado' in s) izq.appendChild(cobroFila(s));
+    var ya = Date.now(), hecha = srvHecha(s);
+    var row = admEl('div', null, 'adm-row his ' + (hecha ? 'si' : 'no')), izq = admEl('div'); izq.appendChild(admEl('small', hecha ? '✓ Realizada' : s.t <= ya ? 'En curso' : 'Por realizar', 'his-e')); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision))); if (s.huesped) izq.appendChild(admEl('small', 'Último huésped: ' + s.huesped)); if ('cert' in s) izq.appendChild(certFila(s)); if ('cobrado' in s) izq.appendChild(cobroFila(s));
     var asg = admEl('div', null, 'his-asg'); asg.appendChild(admSelLimp(s)); if (s.personas > 1) asg.appendChild(admSelLimp(s, true)); if (s.est > 0) { var nt = admEl('span', null, 'est'); nt.appendChild(estPinta(s.est)); nt.appendChild(admEl('span', 'Calificación del propietario')); izq.appendChild(nt); } row.appendChild(izq); row.appendChild(asg); S.appendChild(row);
   });
 }
