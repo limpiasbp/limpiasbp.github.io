@@ -430,11 +430,6 @@ select.input { appearance: auto; }
 .empty { color: var(--muted); font-size: 14px; }
 .total-row { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
 .total-row span:first-child { font-weight: 600; }
-.reparto { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; font-size: 14px; }
-.reparto-t { margin: 0 0 6px; font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-.reparto-f { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
-.reparto-n { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
-.reparto-n:empty { display: none; }
 .total { font-family: var(--font-display); font-size: 36px; font-weight: 700; letter-spacing: -0.02em; }
 
 .meter { margin-top: 16px; }
@@ -1078,12 +1073,6 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
         <p class="tope" id="tope" role="alert" hidden></p>
         <div class="time-row"><span>Tiempo de limpieza</span><span><span class="time" id="time">0 min</span><span class="delta" id="time-delta" aria-hidden="true"></span></span></div>
         <div class="total-row"><span>Total</span><span><span class="total" id="total">$0</span><span class="delta" id="delta" aria-hidden="true"></span></span></div>
-        <div class="reparto" id="reparto" hidden>
-          <p class="reparto-t">Reparto interno (solo equipo)</p>
-          <div class="reparto-f"><span>Pago al limpiador</span><b id="rep-pago">$0</b></div>
-          <div class="reparto-f"><span>Comisión LimpIA <span id="rep-pct"></span></span><b id="rep-com">$0</b></div>
-          <p class="reparto-n" id="rep-nota"></p>
-        </div>
 
         <div class="meter" id="meter">
           <div class="meter-track" role="img" aria-label="Tu total frente al promedio de mercado">
@@ -1222,8 +1211,6 @@ function reparto(total) {
   if (pago < R.pagoMinimo) { pago = Math.min(R.pagoMinimo, total); com = total - pago; minimo = true; }
   return { pct: t.pct, comision: com, pago: pago, minimo: minimo };
 }
-/* La vista interna del reparto solo aparece al abrir la página con ?equipo en la dirección. */
-var VISTA_EQUIPO = /[?&#]equipo\b/.test(location.search + location.hash);
 function m2Est(d, b) { var t = CONFIG.tamano; return Math.round(t.base + t.porDorm * d + t.porBano * b + (d >= 4 ? t.extra4 : 0)); }
 var JUSTIF = {
   "1-1": "Los m² estimados son 41, y los avisos de arriendo nuevos en La Serena rondan los 36, entre 34 y 43. Cronoshare da $30.000 a $40.000 para 1 o 2 habitaciones y un proveedor de 2x3 publica $38.000 para un 1D1B. La referencia es un rango de $30.000 a $38.000, que sale directo de esos dos datos. Se compara contra el extremo superior.",
@@ -1480,14 +1467,6 @@ function actualizar() {
   }).join('');
   document.getElementById('total').textContent = clp(c.total);
   document.getElementById('bar-total').textContent = clp(c.total);
-  var rp = reparto(c.total), repEl = document.getElementById('reparto');
-  repEl.hidden = !VISTA_EQUIPO;
-  if (VISTA_EQUIPO) {
-    document.getElementById('rep-pago').textContent = clp(rp.pago);
-    document.getElementById('rep-com').textContent = clp(rp.comision);
-    document.getElementById('rep-pct').textContent = rp.minimo ? '(menos del ' + rp.pct + '%)' : '(' + rp.pct + '%)';
-    document.getElementById('rep-nota').textContent = rp.minimo ? 'Se aplica el pago mínimo de ' + clp(CONFIG.reparto.pagoMinimo) + ' para el limpiador.' : '';
-  }
   document.getElementById('time').textContent = durTxt(c.max);
   document.getElementById('time-hint').textContent = 'Tiempo estimado para una persona. Depende del tamaño del departamento y de cuánto se quedó el último huésped.';
   document.getElementById('bar-time').textContent = 'Tiempo: ' + durTxt(c.max);
