@@ -588,6 +588,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-h { margin: 18px 0 4px; font-size: 17px; }
 .adm-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid rgba(0,0,0,.1); }
 .adm-row small { display: block; opacity: .75; }
+.adm-row .adm-ed { flex: 1 0 100%; margin: 4px 0 8px; } .adm-ed .sub { display: block; } .adm-ed .ed-b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .adm-row.his { border: 0; border-left: 4px solid var(--h); border-radius: 10px; background: var(--hs); padding: 10px 12px; margin-top: 8px; }
 .adm-row.his.si { --h: var(--accent); --hs: var(--accent-soft); }
 .adm-row.his.no { --h: #D9B56A; --hs: #FBF5E6; }
@@ -2369,6 +2370,37 @@ function admPagoTotal(apr) {
   if (D.sin) C.appendChild(admEl('small', admLimp(D.sin) + (D.sin === 1 ? ' realizada no tiene' : ' realizadas no tienen') + ' limpiador asignado y no se ' + (D.sin === 1 ? 'suma' : 'suman') + '. Asígnalo en Historial.'));
   return C;
 }
+/* Editar una cuenta. El formulario se guarda en LG.admEd para no perder lo escrito si la lista se vuelve a pintar. */
+var ED_ERR = { existe: 'Ya hay un limpiador con ese nombre.', correo_usado: 'Ese correo ya está en uso.', correo: 'Revisa el correo.', rut: 'El RUT no es válido. Revísalo, con dígito verificador.', rut_usado: 'Ya existe una cuenta con ese RUT.', telefono: 'El teléfono no es válido.', clave_corta: 'La clave debe tener al menos 6 caracteres, 1 mayúscula y 3 números.', fundador: 'El nombre "Martin Marin" es el que la app usa para tus propios horarios: no se puede cambiar ni dar a otra persona.', noexiste: 'Esa cuenta ya no existe.', datos: 'Faltan datos.' };
+function admEditar(a) {
+  var F = admEl('form', null, 'lg-form adm-ed'), pro = a.tipo === 'propietario', C = {}; F.autocomplete = 'off'; F.noValidate = true;
+  function campo(k, lab, val, max, nota) {
+    var w = admEl('div', null, 'field'), l = admEl('label', lab), i = admEl('input', null, 'input'); l.htmlFor = i.id = 'ed-' + k; i.type = 'text'; i.maxLength = max; i.value = val || '';
+    w.appendChild(l); w.appendChild(i); if (nota) w.appendChild(admEl('span', nota, 'sub')); F.appendChild(w); return C[k] = i;
+  }
+  campo('nom', 'Nombre', a.nombre, pro ? 60 : 30, pro ? '' : 'Es también su usuario para entrar.');
+  campo('mail', pro ? 'Correo' : 'Correo (opcional)', a.mail != null ? a.mail : pro ? a.correo.split(' · ')[0] : a.correo, 80, pro ? 'Es también su usuario para entrar.' : '').inputMode = 'email';
+  if (!pro) campo('rut', 'RUT', a.rut, 12).addEventListener('input', function () { this.value = formatoRut(this.value); });
+  var T = campo('tel', 'Teléfono', formatoTel(restoTel(a.tel || '')), 16); T.inputMode = 'tel'; T.addEventListener('input', function () { T.value = formatoTel(restoTel(T.value)); });
+  T.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && T.value.length <= 6 && T.selectionStart <= 6) e.preventDefault(); });
+  campo('pass', 'Clave nueva (opcional)', '', 64, 'Déjala vacía para mantener la actual.');
+  var B = admEl('div', null, 'ed-b'), go = admEl('button', 'Guardar cambios', 'btn'), no = admEl('button', 'Cancelar', 'linkbtn'), M = admEl('p', '', 'lg-msg'); go.type = 'submit'; no.type = 'button'; M.setAttribute('role', 'status');
+  B.appendChild(go); B.appendChild(no); F.appendChild(B); F.appendChild(M);
+  no.addEventListener('click', function () { LG.admEd = null; admCuentas(); });
+  F.addEventListener('submit', function (e) {
+    e.preventDefault(); var nom = C.nom.value.trim(), mail = C.mail.value.trim(), pass = C.pass.value;
+    var mal = nom.length < 2 ? 'Escribe el nombre.' : pro && !mail ? 'Un propietario necesita correo.' : cuentaError(T.value, pro ? null : C.rut.value, pass || 'Aaa111'); M.textContent = mal; if (mal) return;
+    go.disabled = no.disabled = true; go.textContent = 'Guardando…';
+    var falla = function (t) { go.disabled = no.disabled = false; go.textContent = 'Guardar cambios'; M.textContent = t; };
+    admPost({ accion: 'adminEditar', id: a.id, nombre: nom, correo: mail, telefono: T.value.trim(), rut: pro ? '' : C.rut.value.trim(), clave: pass }).then(function (j) {
+      if (!j) { LG.admEd = null; return; }
+      if (!j.ok) { falla(ED_ERR[j.error] || 'No se pudieron guardar los cambios.'); return; }
+      LG.admEd = null; lgAdminCargar(true); admPost({ accion: 'adminServicios' }).then(function (x) { if (x && x.ok) { LG.admSv = x; admServ(); admCuentas(); } });
+      lgMsg('adm-msg', 'Cambios guardados.' + (j.usuario ? ' Ahora entra con ' + (pro ? 'el correo ' : 'el nombre ') + j.usuario + '.' : '') + (j.fallas ? ' Ojo: ' + admLimp(j.fallas) + ' quedó con el dato anterior.' : ''), true);
+    }, function () { falla('No hay conexión. Reintenta.'); });
+  });
+  return F;
+}
 function admFilas(C, arr, vacio, pend) {
   if (!arr.length) C.appendChild(admEl('p', vacio, 'hint'));
   arr.forEach(function (a) {
@@ -2376,7 +2408,9 @@ function admFilas(C, arr, vacio, pend) {
     if (pend) izq.appendChild(admEl('span', a.tipo === 'propietario' ? 'Propietario' : 'Limpiador', 'adm-tag' + (a.tipo === 'propietario' ? ' pro' : '')));
     var det = a.tipo === 'propietario' ? (a.correo + ' · tel. ' + telVer(a.tel)) : ((a.correo || 'sin correo') + (a.tel ? ' · tel. ' + telVer(a.tel) : '') + (a.rut ? ' · RUT ' + a.rut : '') + (pend ? '' : ' · ' + a.dias + ' días y ' + a.horas + ' h de disponibilidad'));
     izq.appendChild(admEl('small', det + (a.creada ? ' · creada ' + a.creada : '')));
-    var acc = admEl('span', null, 'adm-acc');
+    var acc = admEl('span', null, 'adm-acc'), ed = admEl('button', 'Editar', 'linkbtn'), edita = LG.admEd && LG.admEd.id === a.id; ed.type = 'button'; ed.hidden = !!edita;
+    ed.addEventListener('click', function () { LG.admEd = { id: a.id, f: admEditar(a) }; admCuentas(); document.getElementById('ed-nom').focus(); });
+    acc.appendChild(ed);
     if (pend) {
       var ap = admEl('button', 'Aprobar', 'linkbtn'); ap.type = 'button';
       ap.addEventListener('click', function () { ap.disabled = true; admPost({ accion: 'adminAprobar', id: a.id }).then(function (r) { if (!r) return; if (r.ok) { lgMsg('adm-msg', 'Perfil aprobado.' + (r.correo ? ' Le avisamos por correo.' : ' No se le pudo avisar por correo.'), true); lgAdminCargar(true); } else { ap.disabled = false; lgMsg('adm-msg', 'No se pudo aprobar.'); } }); });
@@ -2391,7 +2425,7 @@ function admFilas(C, arr, vacio, pend) {
       acc.appendChild(si); acc.appendChild(no);
     });
     if (!pend && a.tipo !== 'propietario' && a.banco != null) acc.insertBefore(admBanco(a, row), acc.firstChild);
-    acc.appendChild(b); row.appendChild(izq); row.appendChild(acc); if (!pend && a.tipo !== 'propietario') row.appendChild(admPagoFila(a)); if (!pend && a.props) row.appendChild(admDeptos(a)); C.appendChild(row);
+    acc.appendChild(b); row.appendChild(izq); row.appendChild(acc); if (edita) row.appendChild(LG.admEd.f); if (!pend && a.tipo !== 'propietario') row.appendChild(admPagoFila(a)); if (!pend && a.props) row.appendChild(admDeptos(a)); C.appendChild(row);
   });
 }
 /* parcial: después de aprobar, crear o eliminar una cuenta no hace falta volver a pedir los servicios. */
@@ -2493,7 +2527,7 @@ function admStatsPintar(j) {
   j.tipos.forEach(function (t) { var row = admEl('div', null, 'adm-row'); row.appendChild(admEl('span', t.t)); row.appendChild(admEl('span', String(t.n))); T.appendChild(row); });
 }
 function admCuentas() {
-  var j = LG.admCu; if (!j) return;
+  var j = LG.admCu; if (!j) return; var foco = LG.admEd && LG.admEd.f.contains(document.activeElement) ? document.activeElement : null;
   var L = document.getElementById('adm-cuentas'), P = document.getElementById('adm-pend'), O = document.getElementById('adm-props'); L.textContent = ''; P.textContent = ''; O.textContent = '';
   if (!j.ok) { L.appendChild(admEl('p', 'No se pudieron cargar las cuentas.', 'hint')); return; }
   var pend = j.cuentas.filter(function (a) { return a.estado === 'pendiente'; }), apr = j.cuentas.filter(function (a) { return a.tipo !== 'propietario' && a.estado !== 'pendiente'; }), pro = j.cuentas.filter(function (a) { return a.tipo === 'propietario' && a.estado !== 'pendiente'; });
@@ -2502,7 +2536,7 @@ function admCuentas() {
   LG.admNum = { l: apr.length, p: pro.length };
   ['l', 'p'].forEach(function (k) { var e = document.getElementById('adm-st-' + k); if (e) e.textContent = LG.admNum[k]; });
   var cg = cacheLeer('a', LG.admin); if (cg) { cg.num = LG.admNum; cacheGuardar('a', LG.admin, cg); }
-  admFilas(P, pend, 'No hay perfiles pendientes.', true); L.appendChild(admPagoTotal(apr)); admFilas(L, apr, 'No hay limpiadores aprobados.', false); admFilas(O, pro, 'No hay propietarios aprobados.', false);
+  admFilas(P, pend, 'No hay perfiles pendientes.', true); L.appendChild(admPagoTotal(apr)); admFilas(L, apr, 'No hay limpiadores aprobados.', false); admFilas(O, pro, 'No hay propietarios aprobados.', false); if (foco) foco.focus();
 }
 function lgAdminInit() {
   var tp = document.getElementById('adm-c-tipo');
