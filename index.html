@@ -1211,7 +1211,7 @@ var CONFIG = {
   precio: { fijo: 8200, porM2: 220 }, /* precio base = fijo + porM2 × m² estimados */
   tiempo: { dosPersonas: 0.58, experiencia: 1.15, fijo: 60, porM2: 1.2, imprevistos: 30, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras suman los minutos de su campo 'min'. */
   /* std: tarea típica de un recambio. rep: el espacio se repite por baño o por dormitorio. q: se cobra por cantidad. */
-  /* min: minutos de trabajo de una persona, por unidad si lleva q. Se usa el mínimo de cada rango publicado, porque el depto ya se está limpiando: sarro 10 a 25 y hongos 15 a 30 (cleaningbro.com), manchas de tapiz 20 a 45 (purehomescleaning.com), terraza 15 (rapideyeinspections.com, boringhost.ai), ropa unos 26 por carga (guelphlaundry.ca), con 2 camas o 4 a 5 personas por carga, reposición 10 por depto (rapideyeinspections.com). El óxido no tiene fuente: se usa lo mismo que el sarro. */
+  /* min: minutos de trabajo de una persona, por unidad si lleva q. Se usa el mínimo de cada rango publicado, porque el depto ya se está limpiando: sarro 10 a 25 y hongos 15 a 30 (cleaningbro.com), terraza 15 (rapideyeinspections.com, boringhost.ai), ropa unos 26 por carga (guelphlaundry.ca), con 2 camas o 4 a 5 personas por carga, reposición 10 por depto (rapideyeinspections.com). El óxido no tiene fuente: se usa lo mismo que el sarro. */
   espacios: [
     { key: 'sarro', titulo: 'Baños', items: [
       { id: 'sarro', min: 10, nombre: 'Sacar sarro en todos los baños', det: 'Ducha, tina y grifería de cada baño, con producto especial. Se cobra por baño', precio: 2000, q: { unidad: 'baños', def: 'banos', fija: true } },
@@ -1222,7 +1222,6 @@ var CONFIG = {
       { id: 'sabanas', min: 15, nombre: 'Lavar las sábanas usadas', det: '2 sábanas por cama, a $1.000 cada una. Lavado y secado', precio: 2000, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', cu: 'por cama' } }
     ] },
     { key: 'living', titulo: 'Living y comedor', items: [
-      { id: 'tapiz', min: 20, nombre: 'Limpiar manchas de los cojines del sillón', det: 'Por si prefieres limpiarlos en vez de cambiarlos. Aspirar el sillón completo, con sus cojines, ya está en el precio base', precio: 2000 }
     ] },
     { key: 'terraza', titulo: 'Terraza o balcón', oculto: true, items: [
       { id: 'terraza', min: 15, nombre: 'Barrer y limpiar muebles y baranda de la terraza o balcón', det: 'Piso y mobiliario exterior. El precio sube con el tamaño del departamento', precio: 2500, escala: 'm2', q: { unidad: 'terrazas', def: 1, max: 4 } }
@@ -1237,7 +1236,7 @@ var CONFIG = {
   profunda: { '3 a 6 meses': { nombre: 'semiprofunda', pct: 15, tiempo: 1.5, ref: 60000 }, '6 meses o más': { nombre: 'profunda', pct: 50, tiempo: 2, ref: 75000 } },
   /* Departamento sin amoblar: se descuenta un porcentaje del precio base y no se ofrecen los extras que necesitan muebles o ropa blanca. */
   /* tiempo: un depto vacío toma cerca de 20% menos (minthandover.com, 2 dormitorios: 8 a 11 h vacío y 10 a 14 h amoblado). */
-  sinAmoblar: { pct: 25, tiempo: 0.8, piso: 15500, quita: ['sabanas', 'toallas', 'tapiz'] }, /* 25%, elegido por Martin: un depto amoblado cuesta 15 a 40% más (construiaapp.com, soluxecleaning.co.uk, cleanflo.io, magicprocleaning.co.uk), o sea, vacío baja 13 a 29%. 'piso': el precio base con descuento no baja de ahí, para cubrir el pago mínimo del limpiador. */
+  sinAmoblar: { pct: 25, tiempo: 0.8, piso: 15500, quita: ['sabanas', 'toallas'] }, /* 25%, elegido por Martin: un depto amoblado cuesta 15 a 40% más (construiaapp.com, soluxecleaning.co.uk, cleanflo.io, magicprocleaning.co.uk), o sea, vacío baja 13 a 29%. 'piso': el precio base con descuento no baja de ahí, para cubrir el pago mínimo del limpiador. */
 };
 
 var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', nom: '', dir: '', torre: '', depto: '', estac: '', acceso: '', accesoOtro: '', herr: '', herrQue: '', estadia: '', personas: 1, sector: '', sinAm: false };
@@ -1584,7 +1583,7 @@ var BASE_TAREAS = {
   cocina: ['Mesón, cocina y lavaplatos', 'Superficie de la campana', 'Electrodomésticos por fuera', 'Microondas por dentro', 'Refrigerador por dentro (repisas, cajones y gomas)', 'Horno por dentro (desengrasado interior)'],
   banos: ['Limpiar y desinfectar inodoro, lavamanos y espejo', 'Limpiar y desinfectar ducha o tina', 'Limpiar el piso', 'Cambiar las toallas por el juego de repuesto que provee el propietario'],
   dorm: ['Cambiar las sábanas por el juego de repuesto que provee el propietario', 'Tender la cama', 'Sacar el polvo', 'Clóset por fuera y por dentro'],
-  living: ['Sacar el polvo y limpiar superficies y muebles', 'Aspirar el sillón completo, con sus cojines', 'Limpiar manchas del tapiz del marco del sillón (las manchas de los cojines son un extra)', 'Ordenar cojines y objetos']
+  living: ['Sacar el polvo y limpiar superficies y muebles', 'Aspirar el sillón completo, con sus cojines', 'Limpiar manchas del tapiz del marco del sillón (las manchas de los cojines no están incluidas)', 'Ordenar cojines y objetos']
 };
 function unidadQ(it) { var n = qtyDe(it); return n + ' ' + (n === 1 ? it.q.unidad.replace(/s$/, '') : it.q.unidad); }
 function textoRepo() {
