@@ -1269,6 +1269,27 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 <dialog class="ld" id="bj" aria-labelledby="bj-tit"><div class="lg-top"><h2 id="bj-tit">Correos de LimpIA</h2><button type="button" class="linkbtn" id="bj-x">Cerrar</button></div><div id="bj-cuerpo"></div></dialog>
 <dialog class="ld" id="cd" aria-labelledby="cd-tit"><div class="lg-top"><h2 id="cd-tit">Emitir certificado</h2><button type="button" class="linkbtn" id="cd-x">Cerrar</button></div><div id="cd-cuerpo"></div></dialog>
 <script>
+/* Si algo falla en la app, le avisa al servidor sin datos personales: qué falló, en qué pantalla, qué equipo y qué versión. Va aparte y primero, para enterarse aunque lo de abajo no alcance a cargar. */
+var API_URL = 'https://script.google.com/macros/s/AKfycbzygnuvy6mNtv2gOvdq6-xVDxXArPTLZvlOGu13tJE-iqZYWr9_iKCh3jNg0_QDwiXQxg/exec';
+var FALLAS = {}, FALLAS_N = 0;
+function avisaFalla(donde, que, red) {
+  try {
+    var m = String(que && que.message || que || 'sin detalle'), u = navigator.userAgent, v = window._rutaPrev || 'inicio', k;
+    if (/JSON/.test(m)) m = m.replace(/"[^"]*"/g, '"…"'); // puede traer parte de lo guardado en el equipo
+    k = donde + m; if (FALLAS[k] || FALLAS_N >= 5) return; FALLAS[k] = 1; FALLAS_N++;
+    if (v === 'login') try { v = LG.admin ? 'admin' : LG.token ? 'limpiador' : PR.token ? 'propietario' : v; } catch (x) {}
+    setTimeout(function () {
+      if (red && (!navigator.onLine || document.hidden)) return; // sin señal o con la app cerrada no es una falla nuestra
+      fetch(API_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'errorApp', d: donde, m: m.slice(0, 110), v: v, a: (/iPhone|iPad/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : 'Computador') + ' ' + (/CriOS|FxiOS|SamsungBrowser|Edg|OPR|Firefox|Chrome|Safari/.exec(u) || [''])[0], f: document.lastModified.slice(0, 16) }) }).catch(function () {});
+    }, red ? 4000 : 0);
+  } catch (x) {}
+}
+/* Lee la respuesta del servidor. Si Google contesta con una página de error en vez de datos, el aviso dice cuál. */
+function leeJson(r) { return r.text().then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('respuesta ' + r.status + ': ' + t.replace(/<(style|script)[\s\S]*?<\/\1>|<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()); } }); }
+window.addEventListener('error', function (e) { if (String(e.filename).indexOf(location.origin) === 0) avisaFalla('Página', e.message + ' (línea ' + e.lineno + ':' + e.colno + ')'); });
+window.addEventListener('unhandledrejection', function (e) { var x = e.reason; if (x && String(x.stack).indexOf(location.origin) >= 0 && !/Abort|NotAllowed/.test(x.name)) avisaFalla('Promesa', x); });
+</script>
+<script>
 /* Precios editables. Todo en pesos chilenos. */
 var CONFIG = {
   /* Referencia de mercado propia, por tamaño. Se fija en $45.000 para un 2D2B (unos 65 m²) y se escala por los m² estimados. Ver el estudio de respaldo. Precio provisorio de temporada baja. */
@@ -1792,7 +1813,6 @@ function horasLibresTxt(starts, blq) {
 function hoy0() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
 
 /* Disponibilidad real: viene del calendario de LimpIA (servicio web). */
-var API_URL = 'https://script.google.com/macros/s/AKfycbzygnuvy6mNtv2gOvdq6-xVDxXArPTLZvlOGu13tJE-iqZYWr9_iKCh3jNg0_QDwiXQxg/exec';
 /* CUPO: días con limpiadores disponibles. Para cada hora de llegada, hasta qué hora queda al menos un limpiador libre. */
 var DISP_ACTIVA = false, DISP_EQ = {}, CUPO = {}, CUPO2 = {}; /* CUPO2: lo mismo, con dos limpiadores libres a la vez. */
 var OCUPADO = null, LUBRICAR = {}, DISP_ESTADO = 'cargando', DISP_TS = 0, DISP_CARGANDO = false;
@@ -1810,11 +1830,11 @@ function cargarDisp(silencioso) {
   if (DISP_CARGANDO) return;
   DISP_CARGANDO = true;
   if (!silencioso && !OCUPADO) { DISP_ESTADO = 'cargando'; pintarDisp(); }
-  fetch(API_URL, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+  fetch(API_URL, { cache: 'no-store' }).then(leeJson).then(function (j) {
     if (!j || !j.ok) throw new Error('disp');
     if (j.precios !== undefined && ponPrecios(j.precios)) { pintarPrecios(); if (!OCUPADO) prevTotal = null; } // en la primera carga no se avisa como un cambio
     OCUPADO = j.ocupado || {}; LUBRICAR = j.lubricar || {}; DISP_ACTIVA = !!j.dispActiva; DISP_EQ = j.disp || {}; CUPO = j.cupo || {}; CUPO2 = j.cupo2 || {}; DISP_ESTADO = 'ok'; DISP_TS = Date.now();
-  }).catch(function () { if (!OCUPADO) DISP_ESTADO = 'error'; }).then(function () { DISP_CARGANDO = false; pintarDisp(); actualizar(); document.querySelectorAll('.dsem').forEach(function (e) { e.pinta(); }); });
+  }).catch(function (e) { if (!OCUPADO) DISP_ESTADO = 'error'; if (e.message !== 'disp') avisaFalla('Disponibilidad', e, 1); }).then(function () { DISP_CARGANDO = false; pintarDisp(); actualizar(); document.querySelectorAll('.dsem').forEach(function (e) { e.pinta(); }); });
 }
 document.addEventListener('click', function (e) { if (e.target.id === 'disp-retry') cargarDisp(); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - DISP_TS > 60000) cargarDisp(true); });
@@ -2131,7 +2151,7 @@ document.getElementById('copy').addEventListener('click', function () {
   S.enviando = true; btn.disabled = true; btn.textContent = COTA ? 'Agendando…' : 'Reservando…';
   document.getElementById('reserva-res').hidden = true;
   fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
-    .then(function (r) { return r.json(); })
+    .then(leeJson)
     .then(function (j) {
       if (COTA && payload.adm) { cotaListo(j, payload); return; }
       if (j && j.ok && j.confirmada) {
@@ -2147,7 +2167,7 @@ document.getElementById('copy').addEventListener('click', function () {
       }
       if (j && j.ok) { S.dia = null; S.hora = null; S.reservado = true; S.personas = 1; estadiaPoner(''); LINK = null; salNota(''); if (PR.token) { PR.fresco = false; prPropsCargar(); } }
     })
-    .catch(function () { mostrarRes('No pudimos enviar tu reserva. Revisa tu conexión e inténtalo de nuevo.', false); })
+    .catch(function (e) { avisaFalla('Reserva', e, 1); mostrarRes('No pudimos enviar tu reserva. Revisa tu conexión e inténtalo de nuevo.', false); })
     .then(function () { S.enviando = false; btn.textContent = COTA ? 'Agendar limpieza' : 'Reservar limpieza'; cargarDisp(true); actualizar(); });
 });
 
@@ -2234,7 +2254,7 @@ try { LG.token = localStorage.getItem('limpia_tok') || null; } catch (e) {}
 try { LG.admin = localStorage.getItem('limpia_adm') || null; } catch (e) {}
 var LG_ERR = { aprobacion: 'Tu cuenta está pendiente de aprobación. Cuando el administrador la apruebe, podrás entrar.', rut: 'El RUT no es válido. Revísalo, con dígito verificador.', rut_usado: 'Ya existe una cuenta con ese RUT.', telefono: 'Escribe el teléfono completo: los 8 números que siguen al +56 9.', credenciales: 'Nombre o clave incorrectos.', intentos: 'Demasiados intentos. Espera unos minutos y vuelve a probar.', codigo: 'El código de equipo no es correcto.', existe: 'Ese nombre ya tiene cuenta. Entra con tu clave.', clave_corta: 'La clave debe tener al menos 6 caracteres, 1 mayúscula y 3 números.', datos: 'Revisa los datos.', limite: 'Hay muchas cuentas nuevas ahora. Avísale a Martín.', sesion: 'Tu sesión venció. Entra de nuevo.', red: 'No pudimos conectar. Revisa tu internet y reintenta.', correo: 'Escribe un correo válido.', correo_usado: 'Ese correo ya tiene una cuenta.', correo_fallo: 'No pudimos enviar el correo. Revisa que esté bien escrito y reintenta.', vencido: 'El código venció. Vuelve a crear la cuenta para recibir uno nuevo.', codigo_mail: 'El código no es correcto. Revísalo en tu correo.' };
 function lgPost(obj) {
-  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'red' }; });
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) }).then(leeJson).catch(function (e) { avisaFalla('Acción ' + obj.accion, e, 1); return { ok: false, error: 'red' }; });
 }
 /* Copia local de lo último que se vio en cada panel: se muestra al tiro y se actualiza por detrás. Se borra al cerrar sesión. */
 function cacheLeer(k, tok) { try { var c = JSON.parse(localStorage.getItem('limpia_c2_' + k) || 'null'); return c && tok && c.t === String(tok).slice(-12) ? c.d : null; } catch (e) { return null; } }
@@ -3662,7 +3682,7 @@ function pagMio(editar) {
 }
 document.getElementById('pag-av-go').addEventListener('click', function () { var x = document.getElementById('mio-titular'); if (x) { x.scrollIntoView({ block: 'center' }); x.focus(); } });
 function ajPintar() {
-  var a = LG.aj, pl = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'], L = { 'aj-pro': [['cobro', 'Cobro semanal', 'Los ' + pl[(a && a.dia || 1) - 1] + ' a las 18:00, un solo correo por cliente con todo lo hecho hasta el día anterior y sin pagar, los comprobantes y tus datos para transferir.'], ['entrada', 'Pedir la llave o la clave', 'Un día antes, solo si todavía falta.'], ['salidas', 'Proponer una limpieza cuando se va un huésped', 'Tres días antes, si el depto tiene conectado su calendario de Airbnb o Booking y esa salida no tiene limpieza.'], ['resena', 'Pedir una reseña en Google', 'Un solo correo por cliente, dos semanas después de su primera limpieza. También le ofrece reservar de nuevo con sus datos puestos. Si reservó sin correo, te llega a ti el mensaje listo para WhatsApp.']], 'aj-equ': [['asignar', 'Asignar solo', 'Una limpieza sin nadie asignado se le ofrece por correo a quien tenga ese horario libre, de a una persona. Si no puede, o no responde en 4 horas (menos si queda poco), pasa a la siguiente. Si nadie la toma, te llega a ti.']], 'aj-mio': [['pago', 'Avisarme antes de cobrar y si no pagan', 'El día del cobro a las 9:00, la lista de a quién se cobra. Tres días después, quién sigue debiendo. Y si una limpieza terminó sin nadie asignado, quién la hizo.'], ['entrega', 'Recordarme entregar una llave', 'Un día antes, si la tiene alguien que no es quien limpia.'], ['viernes', 'Cuentas de la semana', 'Los viernes desde las 18:00: a quién transferir, quién te debe y qué boletas faltan.'], ['insumos', 'Cuándo comprar insumos', 'Desde las 9:00, si algo no alcanza para las limpiezas de los próximos 7 días.'], ['nadie', 'Limpieza sin nadie asignado', 'Un día antes.']] };
+  var a = LG.aj, pl = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'], L = { 'aj-pro': [['cobro', 'Cobro semanal', 'Los ' + pl[(a && a.dia || 1) - 1] + ' a las 18:00, un solo correo por cliente con todo lo hecho hasta el día anterior y sin pagar, los comprobantes y tus datos para transferir.'], ['entrada', 'Pedir la llave o la clave', 'Un día antes, solo si todavía falta.'], ['salidas', 'Proponer una limpieza cuando se va un huésped', 'Tres días antes, si el depto tiene conectado su calendario de Airbnb o Booking y esa salida no tiene limpieza.'], ['resena', 'Pedir una reseña en Google', 'Un solo correo por cliente, dos semanas después de su primera limpieza. También le ofrece reservar de nuevo con sus datos puestos. Si reservó sin correo, te llega a ti el mensaje listo para WhatsApp.']], 'aj-equ': [['asignar', 'Asignar solo', 'Una limpieza sin nadie asignado se le ofrece por correo a quien tenga ese horario libre, de a una persona: primero a quien acumula más horas trabajadas con LimpIA. Si no puede, o no responde en 4 horas (menos si queda poco), pasa a la siguiente. Si nadie la toma, te llega a ti.']], 'aj-mio': [['pago', 'Avisarme antes de cobrar y si no pagan', 'El día del cobro a las 9:00, la lista de a quién se cobra. Tres días después, quién sigue debiendo. Y si una limpieza terminó sin nadie asignado, quién la hizo.'], ['entrega', 'Recordarme entregar una llave', 'Un día antes, si la tiene alguien que no es quien limpia.'], ['viernes', 'Cuentas de la semana', 'Los viernes desde las 18:00: a quién transferir, quién te debe y qué boletas faltan.'], ['insumos', 'Cuándo comprar insumos', 'Desde las 9:00, si algo no alcanza para las limpiezas de los próximos 7 días.'], ['nadie', 'Limpieza sin nadie asignado', 'Un día antes.']] };
   if (a) Object.keys(L).forEach(function (id) { L[id] = L[id].filter(function (x) { return x[0] in a.on; }); }); // un servidor anterior no conoce los más nuevos
   Object.keys(L).forEach(function (id) {
     var C = document.getElementById(id); C.textContent = ''; if (!a) { C.appendChild(admEl('p', 'Cargando…', 'pag-m')); return; }
