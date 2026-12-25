@@ -425,7 +425,8 @@ select.input { appearance: auto; }
 .lines li { display: flex; justify-content: space-between; gap: 12px; }
 .lines .l-det { display: block; font-size: 12px; color: var(--muted); }
 .lines .l-amt { font-weight: 600; white-space: nowrap; text-align: right; }
-.lines .l-min { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.opt-price .opt-min { text-align: right; }
+.lines .l-min, .opt-price .opt-min { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
 .time-row { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
 .time-row > span:first-child { font-weight: 600; }
 .tope { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 600; }
@@ -1195,26 +1196,27 @@ var CONFIG = {
      superficies, refrigerador y horno de la cocina y del living y comedor, aspirado del sillón, limpieza y desinfección de los baños, basura y una revisión rápida. */
   tamano: { base: 18, porDorm: 8.4, porBano: 15, extra4: 35 }, /* m² = base + porDorm × dormitorios + porBano × baños, y +extra4 con 4 dormitorios */
   precio: { fijo: 8200, porM2: 220 }, /* precio base = fijo + porM2 × m² estimados */
-  tiempo: { dosPersonas: 0.58, experiencia: 1.15, fijo: 60, porM2: 1.2, imprevistos: 45, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras no suman tiempo porque no hay datos que los respalden. */
+  tiempo: { dosPersonas: 0.58, experiencia: 1.15, fijo: 60, porM2: 1.2, imprevistos: 45, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras suman los minutos de su campo 'min'. */
   /* std: tarea típica de un recambio. rep: el espacio se repite por baño o por dormitorio. q: se cobra por cantidad. */
+  /* min: minutos de trabajo de una persona, por unidad si lleva q. Se usa el mínimo de cada rango publicado, porque el depto ya se está limpiando: sarro 10 a 25 y hongos 15 a 30 (cleaningbro.com), manchas de tapiz 20 a 45 (purehomescleaning.com), terraza 15 (rapideyeinspections.com, boringhost.ai), ropa unos 26 por carga (guelphlaundry.ca), con 2 camas o 4 a 5 personas por carga, reposición 10 por depto (rapideyeinspections.com). El óxido no tiene fuente: se usa lo mismo que el sarro. */
   espacios: [
     { key: 'sarro', titulo: 'Baños', items: [
-      { id: 'sarro', min: 9, nombre: 'Sacar sarro en todos los baños', det: 'Ducha, tina y grifería de cada baño, con producto especial. Se cobra por baño', precio: 1500, q: { unidad: 'baños', def: 'banos', fija: true } },
-      { id: 'oxido', min: 9, nombre: 'Quitar óxido en todos los baños', det: 'Manchas de óxido en grifería, accesorios y sanitarios, con producto especial. Se cobra por baño', precio: 1000, q: { unidad: 'baños', def: 'banos', fija: true } },
-      { id: 'hongos', min: 9, nombre: 'Quitar hongos (moho) en todos los baños', det: 'Manchas de humedad en techo, paredes, silicona y juntas, con producto especial. Hasta 1 m² por baño. Si la pintura está dañada, puede quedar marca. Se cobra por baño', precio: 3000, q: { unidad: 'baños', def: 'banos', fija: true } }
+      { id: 'sarro', min: 10, nombre: 'Sacar sarro en todos los baños', det: 'Ducha, tina y grifería de cada baño, con producto especial. Se cobra por baño', precio: 1500, q: { unidad: 'baños', def: 'banos', fija: true } },
+      { id: 'oxido', min: 10, nombre: 'Quitar óxido en todos los baños', det: 'Manchas de óxido en grifería, accesorios y sanitarios, con producto especial. Se cobra por baño', precio: 1000, q: { unidad: 'baños', def: 'banos', fija: true } },
+      { id: 'hongos', min: 15, nombre: 'Quitar hongos (moho) en todos los baños', det: 'Manchas de humedad en techo, paredes, silicona y juntas, con producto especial. Hasta 1 m² por baño. Si la pintura está dañada, puede quedar marca. Se cobra por baño', precio: 3000, q: { unidad: 'baños', def: 'banos', fija: true } }
     ] },
     { key: 'sabanas', titulo: 'Dormitorios', items: [
-      { id: 'sabanas', min: 6, nombre: 'Lavar las sábanas usadas', det: '2 sábanas por cama, a $1.000 cada una. Lavado y secado', precio: 2000, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', cu: 'por cama' } }
+      { id: 'sabanas', min: 15, nombre: 'Lavar las sábanas usadas', det: '2 sábanas por cama, a $1.000 cada una. Lavado y secado', precio: 2000, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', cu: 'por cama' } }
     ] },
     { key: 'living', titulo: 'Living y comedor', items: [
-      { id: 'tapiz', min: 6, nombre: 'Limpiar manchas de los cojines del sillón', det: 'Por si prefieres limpiarlos en vez de cambiarlos. Aspirar el sillón completo, con sus cojines, ya está en el precio base', precio: 2000 }
+      { id: 'tapiz', min: 20, nombre: 'Limpiar manchas de los cojines del sillón', det: 'Por si prefieres limpiarlos en vez de cambiarlos. Aspirar el sillón completo, con sus cojines, ya está en el precio base', precio: 2000 }
     ] },
     { key: 'terraza', titulo: 'Terraza o balcón', oculto: true, items: [
-      { id: 'terraza', min: 9, nombre: 'Barrer y limpiar muebles y baranda de la terraza o balcón', det: 'Piso y mobiliario exterior. El precio sube con el tamaño del departamento', precio: 2500, escala: 'm2', q: { unidad: 'terrazas', def: 1, max: 4 } }
+      { id: 'terraza', min: 15, nombre: 'Barrer y limpiar muebles y baranda de la terraza o balcón', det: 'Piso y mobiliario exterior. El precio sube con el tamaño del departamento', precio: 2500, escala: 'm2', q: { unidad: 'terrazas', def: 1, max: 4 } }
     ] },
     { key: 'ropa', titulo: 'Ropa blanca y cierre', items: [
-      { id: 'toallas', min: 1, nombre: 'Lavar las toallas usadas', det: 'Por persona. Lavado y secado de las toallas usadas', precio: 1000, std: true, corto: 'toallas', q: { unidad: 'personas', def: 4 } },
-      { id: 'repo', min: 6, nombre: 'Reponer artículos de aseo', det: function () { return textoRepo() + '. Se cobra por baño'; }, precio: 1000, q: { unidad: 'baños', def: 'banos', fija: true } },
+      { id: 'toallas', min: 5, nombre: 'Lavar las toallas usadas', det: 'Por persona. Lavado y secado de las toallas usadas', precio: 1000, std: true, corto: 'toallas', q: { unidad: 'personas', def: 4 } },
+      { id: 'repo', min: 5, nombre: 'Reponer artículos de aseo', det: function () { return textoRepo() + '. Se cobra por baño'; }, precio: 1000, q: { unidad: 'baños', def: 'banos', fija: true } },
     ] }
   ],
   recargos: [],
@@ -1365,10 +1367,11 @@ function avisarTope(txt) {
 }
 /* Aplica un cambio; si el tiempo total pasa del máximo, lo deshace y avisa. */
 function conTope(cambiar, deshacer, rehaz) {
+  var antes = calcular().min;
   cambiar();
-  if (calcular().min > topeMin(S.dorm, S.banos)) {
+  if (calcular().min > Math.max(topeMin(), antes)) {
     deshacer();
-    avisarTope('Para este tipo de departamento una visita dura como máximo ' + durTxt(topeMin(S.dorm, S.banos)) + '. Para agregar eso, quita otra tarea o resérvalo en otra visita.');
+    avisarTope(topeTxt());
     if (rehaz) rehaz(); else actualizar();
     return false;
   }
@@ -1381,7 +1384,13 @@ function tiempoDe(d, b, prof) { return red15(baseMin(d, b) * (prof ? prof.tiempo
 /* tiempoDe() es el trabajo de una persona. Con 2 personas toma el 58%, no la mitad: se pierde tiempo en coordinarse y compartir espacio (cleanflo.io: rinden 1,7 a 1,8 veces; maidprofit.com: 58%). Antes se suma un 15% porque el equipo tiene poca experiencia (cleanspace.com: 10 a 15%; cleanflo.io: 15 a 25% hasta conocer el depto). Con 1 persona no se suma. */
 function repartirMin(m, n) { return n > 1 ? red15(red15(m * CONFIG.tiempo.experiencia) * CONFIG.tiempo.dosPersonas) : m; }
 function visitaMin(d, b, prof) { return repartirMin(tiempoDe(d, b, prof), S.personas); }
-function topeMin(d, b) { return visitaMin(d, b, CONFIG.profunda[S.estadia]); }
+/* Minutos de m minutos de extras según cuántas personas van, de 5 en 5. */
+function repartirExtra(m, n) { var T = CONFIG.tiempo; return n > 1 ? Math.max(5, Math.round(m * T.experiencia * T.dosPersonas / 5) * 5) : m; }
+function extraMin(it, n) { return repartirExtra(minUnit(it) * (it.q ? qtyDe(it) : 1), n); }
+function extrasMin(n) { var t = 0; grupos().forEach(function (g) { g.items.forEach(function (it) { if (S.on[it.uid]) t += extraMin(it, n); }); }); return t; }
+/* Una visita no puede durar más que la jornada. */
+function topeMin() { return CONFIG.horario.cierra - CONFIG.horario.abre; }
+function topeTxt() { return 'Una visita dura como máximo ' + durTxt(topeMin()) + '. ' + (S.personas > 1 ? 'Quita algún extra o resérvalo en otra visita.' : 'Elige 2 personas o quita algún extra.'); }
 function personasTxt(n) { return n + (n === 1 ? ' persona' : ' personas'); }
 
 function calcular() {
@@ -1398,9 +1407,9 @@ function calcular() {
   grupos().forEach(function (g) {
     g.items.forEach(function (it) {
       if (!S.on[it.uid]) return;
-      var m = montoItem(it); sub += m;
+      var m = montoItem(it), t = extraMin(it, S.personas); sub += m; mins += t;
       subs[g.gid] = (subs[g.gid] || 0) + m;
-      lineas.push({ n: it.nombre, d: g.titulo + (it.modos ? ' · ' + modoDe(it).nombre.toLowerCase() + (modoDe(it).id === 'compra' ? ' (valor estimado)' : '') : '') + (it.q ? ' · ' + unidadQ(it) + ' × ' + clp(precioUnit(it)) : ''), m: m, c: it.id === 'terraza' && qtyDe(it) > 1 ? ' (' + unidadQ(it) + ')' : '' });
+      lineas.push({ t: t, n: it.nombre, d: g.titulo + (it.modos ? ' · ' + modoDe(it).nombre.toLowerCase() + (modoDe(it).id === 'compra' ? ' (valor estimado)' : '') : '') + (it.q ? ' · ' + unidadQ(it) + ' × ' + clp(precioUnit(it)) : ''), m: m, c: it.id === 'terraza' && qtyDe(it) > 1 ? ' (' + unidadQ(it) + ')' : '' });
     });
   });
   var recs = [], recTotal = 0;
@@ -1437,7 +1446,7 @@ function actualizar() {
   var m2 = m2Est(S.dorm, S.banos);
   document.getElementById('o-dorm').textContent = S.dorm;
   document.getElementById('o-banos').textContent = S.banos;
-  document.getElementById('terraza-si').textContent = 'Sí, limpiarla (+' + clp(itemPorUid('terraza_terraza').precio) + ' c/u)';
+  document.getElementById('terraza-si').textContent = 'Sí, limpiarla (+' + clp(itemPorUid('terraza_terraza').precio) + ' y ' + durTxt(repartirExtra(itemPorUid('terraza_terraza').min, S.personas)) + ' c/u)';
   var nt = qtyDe(itemPorUid('terraza_terraza'));
   document.getElementById('terraza-n').hidden = !S.on.terraza_terraza;
   document.getElementById('o-terraza').textContent = nt;
@@ -1445,7 +1454,7 @@ function actualizar() {
   document.querySelector('[data-id="terraza_terraza"][data-act="qinc"]').disabled = nt >= 4;
   document.querySelectorAll('.seg-b[data-act="terraza"]').forEach(function (bt) { bt.setAttribute('aria-pressed', String(!!S.on.terraza_terraza === (bt.dataset.val === '1'))); });
   var t1 = tiempoDe(S.dorm, S.banos, CONFIG.profunda[S.estadia]);
-  document.querySelectorAll('.seg-b[data-act="personas"]').forEach(function (bt) { var n = Number(bt.dataset.val); bt.setAttribute('aria-pressed', String(S.personas === n)); bt.textContent = personasTxt(n) + ' (' + durTxt(repartirMin(t1, n)) + ')'; });
+  document.querySelectorAll('.seg-b[data-act="personas"]').forEach(function (bt) { var n = Number(bt.dataset.val); bt.setAttribute('aria-pressed', String(S.personas === n)); bt.textContent = personasTxt(n) + ' (' + durTxt(repartirMin(t1, n) + extrasMin(n)) + ')'; });
   document.getElementById('personas-nota').textContent = S.personas > 1 ? 'El precio es el mismo. Hay menos horarios, porque ambas deben estar libres a la vez.' : 'Con 2 personas el precio es el mismo y la limpieza termina antes.';
   document.querySelector('[data-id="dorm"][data-act="dec"]').disabled = S.dorm <= 1;
   document.querySelector('[data-id="dorm"][data-act="inc"]').disabled = S.dorm >= 4;
@@ -1487,6 +1496,8 @@ function actualizar() {
       } else {
         p.innerHTML = on ? '<span class="up">+' + clp(it.precio) + '</span>' : '+' + clp(it.precio);
       }
+      var cu = it.q && !it.q.fija && !on;
+      p.insertAdjacentHTML('beforeend', '<span class="opt-min">+' + durTxt(cu ? repartirExtra(minUnit(it), S.personas) : extraMin(it, S.personas)) + (cu ? ' ' + (it.q.cu || 'c/u') : '') + '</span>');
     });
   });
   CONFIG.recargos.forEach(function (it) { document.querySelector('[data-price="' + it.id + '"]').textContent = '+' + it.pct + '%'; });
@@ -1498,7 +1509,7 @@ function actualizar() {
   document.getElementById('total').textContent = clp(c.total);
   document.getElementById('bar-total').textContent = clp(c.total);
   document.getElementById('time').textContent = durTxt(c.max);
-  document.getElementById('time-hint').textContent = 'Tiempo estimado con ' + personasTxt(S.personas) + '. Depende del tamaño del departamento y de cuánto se quedó el último huésped.';
+  document.getElementById('time-hint').textContent = 'Tiempo estimado con ' + personasTxt(S.personas) + '. Depende del tamaño del departamento, de cuánto se quedó el último huésped y de los extras.';
   document.getElementById('bar-time').textContent = 'Tiempo: ' + durTxt(c.max);
   if (prevMin !== null && c.min !== prevMin) mostrarDeltaMin(c.min - prevMin);
   prevMin = c.min;
@@ -1683,7 +1694,7 @@ function horariosDia(k, min) {
 function renderCal(c) {
   var H = CONFIG.horario, blq = bloque(c.max);
   pintarDisp();
-  document.getElementById('cal-info').innerHTML = 'Tu limpieza toma <b>' + durTxt(c.max) + ' con ' + personasTxt(S.personas) + '</b><span>Reservamos un bloque de ' + durTxt(blq) + ', desde que llegamos hasta que nos vamos.</span>';
+  document.getElementById('cal-info').innerHTML = 'Tu limpieza toma <b>' + durTxt(c.max) + ' con ' + personasTxt(S.personas) + '</b><span>Reservamos un bloque de ' + durTxt(blq) + ', desde que llegamos hasta que nos vamos.</span>' + (c.max > topeMin() ? '<span>' + topeTxt() + '</span>' : '');
 
   var hoy = hoy0(), ref = new Date(hoy.getFullYear(), hoy.getMonth() + S.mes, 1);
   document.getElementById('cal-mes').textContent = MESES[ref.getMonth()] + ' ' + ref.getFullYear();
@@ -1836,9 +1847,9 @@ document.getElementById('all-on').addEventListener('click', function () {
   grupos().forEach(function (g) { if (g.oculto) return; g.items.forEach(function (it) {
     if (S.on[it.uid]) return;
     S.on[it.uid] = true;
-    if (calcular().min > topeMin(S.dorm, S.banos)) { S.on[it.uid] = false; cortado = true; }
+    if (calcular().min > topeMin()) { S.on[it.uid] = false; cortado = true; }
   }); });
-  if (cortado) avisarTope('Marcamos lo que cabe en el máximo de ' + durTxt(topeMin(S.dorm, S.banos)) + ' por visita para este tipo de departamento. El resto queda sin marcar.');
+  if (cortado) avisarTope('Marcamos lo que cabe en una visita. ' + topeTxt());
   actualizar();
 });
 document.getElementById('none-all').addEventListener('click', function () { S.on = {}; actualizar(); });
