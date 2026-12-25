@@ -1196,7 +1196,7 @@ var CONFIG = {
      superficies, refrigerador y horno de la cocina y del living y comedor, aspirado del sillón, limpieza y desinfección de los baños, basura y una revisión rápida. */
   tamano: { base: 18, porDorm: 8.4, porBano: 15, extra4: 35 }, /* m² = base + porDorm × dormitorios + porBano × baños, y +extra4 con 4 dormitorios */
   precio: { fijo: 8200, porM2: 220 }, /* precio base = fijo + porM2 × m² estimados */
-  tiempo: { dosPersonas: 0.58, experiencia: 1.15, fijo: 60, porM2: 1.2, imprevistos: 0.1, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras suman los minutos de su campo 'min'. */
+  tiempo: { dosPersonas: 0.58, experiencia: 1.15, fijo: 60, porM2: 1.2, imprevistos: 30, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras suman los minutos de su campo 'min'. */
   /* std: tarea típica de un recambio. rep: el espacio se repite por baño o por dormitorio. q: se cobra por cantidad. */
   /* min: minutos de trabajo de una persona, por unidad si lleva q. Se usa el mínimo de cada rango publicado, porque el depto ya se está limpiando: sarro 10 a 25 y hongos 15 a 30 (cleaningbro.com), manchas de tapiz 20 a 45 (purehomescleaning.com), terraza 15 (rapideyeinspections.com, boringhost.ai), ropa unos 26 por carga (guelphlaundry.ca), con 2 camas o 4 a 5 personas por carga, reposición 10 por depto (rapideyeinspections.com). El óxido no tiene fuente: se usa lo mismo que el sarro. */
   espacios: [
@@ -1380,10 +1380,10 @@ function conTope(cambiar, deshacer, rehaz) {
   return true;
 }
 
-/* Tiempo único de una visita: tiempo base, multiplicado si la limpieza es profunda, más 10% del tiempo base para imprevistos (cleanspace.com: 10 a 15%). En una general da 2 h, 2 h 30, 3 h 45 y 5 h para 1, 2, 3 y 4 dormitorios (2 baños desde el 2D2B): la mediana del tiempo máximo que publican 5 a 9 fuentes por tamaño (homerdapp.com, cleanzilla.co.nz, onefinebnb.com, sparkleclean.au y otras). */
-function tiempoDe(d, b, prof) { return red15(baseMin(d, b) * ((prof ? prof.tiempo : 1) + CONFIG.tiempo.imprevistos)); }
+/* Tiempo único de una visita: tiempo base, multiplicado si la limpieza es profunda, más 30 minutos para imprevistos (cleanzilla.co.nz: 30 a 45 min más en propiedades costeras en verano). En una general da 2 h 15, 2 h 45, 4 h y 5 h para 1, 2, 3 y 4 dormitorios (2 baños desde el 2D2B), dentro de los rangos publicados por tamaño. */
+function tiempoDe(d, b, prof) { return red15(baseMin(d, b) * (prof ? prof.tiempo : 1)) + CONFIG.tiempo.imprevistos; }
 /* tiempoDe() es el trabajo de una persona. Con 2 personas toma el 58%, no la mitad: se pierde tiempo en coordinarse y compartir espacio (cleanflo.io: rinden 1,7 a 1,8 veces; maidprofit.com: 58%). Antes se suma un 15% porque el equipo tiene poca experiencia (cleanspace.com: 10 a 15%; cleanflo.io: 15 a 25% hasta conocer el depto). Con 1 persona no se suma. */
-function repartirMin(m, n) { return n > 1 ? red15(m * CONFIG.tiempo.experiencia * CONFIG.tiempo.dosPersonas) : m; }
+function repartirMin(m, n) { return n > 1 ? Math.round(m * CONFIG.tiempo.experiencia * CONFIG.tiempo.dosPersonas / 5) * 5 : m; }
 function visitaMin(d, b, prof) { return repartirMin(tiempoDe(d, b, prof), S.personas); }
 /* Minutos que se descuentan si el departamento está sin amoblar, con n personas. */
 function sinAmMin(n) { var t = tiempoDe(S.dorm, S.banos, CONFIG.profunda[S.estadia]); return S.sinAm ? repartirMin(t, n) - repartirMin(red15(t * CONFIG.sinAmoblar.tiempo), n) : 0; }
