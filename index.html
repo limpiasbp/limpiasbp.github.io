@@ -1376,10 +1376,10 @@ function conTope(cambiar, deshacer, rehaz) {
   return true;
 }
 
-/* Tiempo único de una visita: tiempo base, multiplicado si la limpieza es profunda, más los minutos para imprevistos y un 15% porque el equipo tiene poca experiencia (3 h 30 en un 2D2B normal). Respaldo del 15%: cleanspace.com (10 a 15%) y cleanflo.io (15 a 25% hasta conocer el depto). Nunca pasa de la jornada de atención. */
-function tiempoDe(d, b, prof) { return Math.min(CONFIG.horario.cierra - CONFIG.horario.abre, red15((red15(baseMin(d, b) * (prof ? prof.tiempo : 1)) + CONFIG.tiempo.imprevistos) * CONFIG.tiempo.experiencia)); }
-/* tiempoDe() es el trabajo de una persona. Con 2 personas toma el 58%, no la mitad: se pierde tiempo en coordinarse y compartir espacio (cleanflo.io: rinden 1,7 a 1,8 veces; maidprofit.com: 58%). */
-function repartirMin(m, n) { return n > 1 ? red15(m * CONFIG.tiempo.dosPersonas) : m; }
+/* Tiempo único de una visita: tiempo base, multiplicado si la limpieza es profunda, más los minutos para imprevistos (3 h en un 2D2B normal). */
+function tiempoDe(d, b, prof) { return red15(baseMin(d, b) * (prof ? prof.tiempo : 1)) + CONFIG.tiempo.imprevistos; }
+/* tiempoDe() es el trabajo de una persona. Con 2 personas toma el 58%, no la mitad: se pierde tiempo en coordinarse y compartir espacio (cleanflo.io: rinden 1,7 a 1,8 veces; maidprofit.com: 58%). Antes se suma un 15% porque el equipo tiene poca experiencia (cleanspace.com: 10 a 15%; cleanflo.io: 15 a 25% hasta conocer el depto). Con 1 persona no se suma. */
+function repartirMin(m, n) { return n > 1 ? red15(red15(m * CONFIG.tiempo.experiencia) * CONFIG.tiempo.dosPersonas) : m; }
 function visitaMin(d, b, prof) { return repartirMin(tiempoDe(d, b, prof), S.personas); }
 function topeMin(d, b) { return visitaMin(d, b, CONFIG.profunda[S.estadia]); }
 function personasTxt(n) { return n + (n === 1 ? ' persona' : ' personas'); }
