@@ -673,8 +673,18 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .lg-rango select { min-height: 42px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 .lg-rango .x { min-width: 42px; min-height: 42px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; font-size: 16px; }
 .lg-vacio { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
-.lg-rep { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; font-size: 14px; }
-.lg-rep select { min-height: 42px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.hor { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.hor h3 { margin: 0; font-size: 18px; } .hor .hint { margin: 4px 0 0; } .hor .bco { margin: 10px 0 2px; }
+.hor-d { padding: 6px 0; border-top: 1px solid var(--line); } .hor-e { margin-top: 10px; border-bottom: 1px solid var(--line); }
+.hor-d label { display: flex; align-items: center; gap: 10px; min-height: 40px; font-weight: 600; cursor: pointer; } .hor-d:not(.si) label { color: var(--muted); }
+.hor-d input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent-text); cursor: pointer; }
+.hor-d small { color: var(--muted); font-size: 14px; } .hor-d .lg-rango { margin: 2px 0 8px 32px; flex-wrap: nowrap; }
+.hor-b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; } .hor-b .btn { flex: 1 1 200px; }
+.dia-b { display: flex; flex-wrap: wrap; gap: 0 18px; } .dia-t { margin: 8px 0 2px; font-weight: 600; font-variant-numeric: tabular-nums; } .dia-av { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: #FDE6D6; color: #A8430F; font-size: 14px; font-weight: 600; } .dia-av a { color: inherit; }
+.adm-row .pgo > .hor-f { flex: 1 1 100%; min-width: 0; } .hor-d .lg-rango { max-width: 420px; } .hor-d .lg-rango select { flex: 1 1 0; min-width: 0; } @media (max-width: 480px) { .hor-f .lg-rango { margin-left: 0; } } .dsem-r { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; } .dsem-r small { flex: 1 1 auto; }
+.ac-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .ac-p { margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; } .ac-p[hidden], .ac-p .field[hidden] { display: none; } .ac-p h3 { margin: 0; font-size: 18px; }
+.ac-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ac-2 > .field:only-child, .ac-2 > .field[hidden] + .field { grid-column: 1 / -1; }
+.ac-d.blq { background-image: repeating-linear-gradient(135deg, rgba(22,58,45,.12) 0 2px, transparent 2px 7px); } .cal-leg i.d-blq { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); background-image: repeating-linear-gradient(135deg, rgba(22,58,45,.3) 0 2px, transparent 2px 5px); } .cal-leg span[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -888,7 +898,9 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <div id="adm-sec-cal" hidden>
         <div class="lg-semana"><button type="button" class="lg-nav" id="ac-prev" aria-label="Mes anterior">‹</button><strong id="ac-mes"></strong><button type="button" class="lg-nav" id="ac-next" aria-label="Mes siguiente">›</button></div>
         <div class="ac-grid" id="ac-grid"></div>
-        <div class="cal-leg"><span><i class="d-disp"></i>Con limpiador y llave o clave</span><span><i class="d-limp"></i>Falta alguna de las dos</span></div>
+        <div class="cal-leg"><span><i class="d-disp"></i>Con limpiador y llave o clave</span><span><i class="d-limp"></i>Falta alguna de las dos</span><span id="ac-leg-b" hidden><i class="d-blq"></i>Bloqueado para todos</span></div>
+        <div class="ac-acc"><button type="button" class="seg-b" id="ac-blq-go" aria-expanded="false" aria-controls="ac-blq">Bloquear días</button></div>
+        <div class="ac-p" id="ac-blq" hidden></div>
         <div id="ac-lista"></div>
       </div>
       <div id="adm-sec-his" hidden>
@@ -937,6 +949,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
         <p class="lg-msg" id="bco-msg" role="status"></p>
       </div>
       <div id="lg-stats-box">
+  <div class="bco-av" id="hor-av" hidden><span>Aún no marcas tu horario. Sin él no te podemos ofrecer limpiezas.</span><button type="button" class="linkbtn" id="hor-av-go">Marcarlo</button></div>
   <div class="bco-av" id="bco-av" hidden><span>Faltan tus datos bancarios para transferirte tu parte.</span><button type="button" class="linkbtn" id="bco-av-go">Agregarlos</button></div>
   <div id="lg-push" style="margin:0 0 14px"><button type="button" class="btn" id="lg-push-btn" hidden>Activar notificaciones</button><p class="hint" id="lg-push-nota" style="margin-top:6px"></p></div>
   
@@ -944,21 +957,15 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
         <h3 class="adm-h">Historial</h3><div id="lg-st-ser"></div>
         <p class="hint" id="lg-st-nota" style="margin-top:14px"></p>
       </div>
-      <p class="hint">Marca los días y horarios en que puedes ir a limpiar. Los cambios se guardan cuando aprietas «Guardar disponibilidad».</p>
+      <div class="hor"><div id="lg-hor"></div><p class="lg-msg" id="hor-msg" role="status"></p></div>
+      <h3 class="adm-h" style="margin-top:22px">Tus días y limpiezas</h3>
       <div class="lg-semana">
         <button type="button" class="lg-nav" id="lg-prev" aria-label="Semana anterior">‹</button>
         <strong id="lg-sem-tit"></strong>
         <button type="button" class="lg-nav" id="lg-next" aria-label="Semana siguiente">›</button>
       </div>
       <div id="lg-dias"></div>
-      <div class="lg-rep">
-        <span>Repetir esta semana en las próximas</span>
-        <select id="lg-rep-n" aria-label="Cantidad de semanas">
-          <option value="1">1 semana</option><option value="2">2 semanas</option><option value="3" selected>3 semanas</option><option value="4">4 semanas</option><option value="7">7 semanas</option>
-        </select>
-        <button type="button" class="linkbtn" id="lg-rep">Repetir</button>
-      </div>
-      <button type="button" class="btn" id="lg-guardar">Guardar disponibilidad</button>
+      <button type="button" class="btn" id="lg-guardar" hidden>Guardar cambios</button>
       <p class="lg-msg" id="lg-msg2" role="status"></p>
     </div>
   </div>
@@ -2165,15 +2172,17 @@ function lgVista() {
   document.getElementById('lg-panel').hidden = !dentro;
   if (dentro) { document.getElementById('lg-hola').textContent = 'Hola, ' + LG.nombre; lgPintar(); lgSeccion(LG.sec || 'stats'); if (!LG.dispVieja) lgCache(); }
 }
-function lgDispTxt(d) { d = d || {}; return JSON.stringify(Object.keys(d).sort().map(function (k) { return [k, d[k]]; })); }
-function lgCache() { if (LG.token && LG.nombre && !LG.sucio) cacheGuardar('l', LG.token, { nombre: LG.nombre, disp: LG.disp, st: LG.st || null }); }
+/* 'semana' es el horario que se repite, de lunes a domingo; 'disp', solo los días distintos; 'bloq', los días en que LimpIA no agenda. */
+function lgDispTxt(j) { var d = j.disp || {}; return JSON.stringify([Object.keys(d).sort().map(function (k) { return [k, d[k]]; }), j.semana || null, j.bloq || []]); }
+function lgPonDisp(j) { LG.disp = j.disp || {}; LG.semana = j.semana || null; LG.bloq = j.bloq || []; LG.sucio = false; LG.hor = null; }
+function lgCache() { if (LG.token && LG.nombre && !LG.sucio) cacheGuardar('l', LG.token, { nombre: LG.nombre, disp: LG.disp, semana: LG.semana || null, bloq: LG.bloq || [], st: LG.st || null }); }
 function loginMostrar() {
   if (!LG.rol && PR.token && !LG.token && !LG.admin) LG.rol = 'p';
   if (LG.admin && LG.admCargado && Date.now() - LG.admTs > 120000) LG.admCargado = false;
   if (LG.token && !LG.nombre) {
     var c = cacheLeer('l', LG.token);
     if (c && c.nombre) {
-      LG.nombre = c.nombre; LG.disp = c.disp || {}; LG.sucio = false; LG.dispVieja = true; LG.dispBase = lgDispTxt(c.disp);
+      LG.nombre = c.nombre; lgPonDisp(c); LG.dispVieja = true; LG.dispBase = lgDispTxt(c);
       if (c.st) { lgStatsPintar(c.st); lgDetallePush(false); }
     }
   }
@@ -2191,11 +2200,11 @@ function lgRefrescar() {
     if (LG.token !== tok) return;
     var estaba = !!LG.nombre;
     if (j && j.ok) {
-      var cambio = !estaba || lgDispTxt(j.disp) !== LG.dispBase;
+      var cambio = !estaba || lgDispTxt(j) !== LG.dispBase;
       LG.nombre = j.nombre; LG.dispVieja = false;
       if (cambio) {
         if (LG.sucio) lgMsg('lg-msg2', 'Tu disponibilidad había cambiado en otro dispositivo. Te mostramos la vigente: vuelve a hacer tu cambio.');
-        LG.disp = j.disp || {}; LG.sucio = false;
+        lgPonDisp(j);
       }
       lgCache();
       if (!estaba) { lgMsg('lg-msg', ''); lgVista(); }
@@ -2220,18 +2229,26 @@ function lgPintar() {
   if (wk.indexOf(selK) < 0) { selK = wk.indexOf(clave(hoy)) >= 0 ? clave(hoy) : wk[0]; LG.dsel = selK; }
   for (var i = 0; i < 7; i++) {
     var f = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i), k = clave(f), pas = f < hoy;
-    var rs = LG.disp[k] || [], sv = (LG.servs || []).filter(function (x) { return x.fecha === k; });
-    st += '<button type="button" class="cal-c' + (pas ? ' pasado' : '') + (k === clave(hoy) ? ' hoy' : '') + (k === selK ? ' sel' : '') + (rs.length ? ' tiene' : '') + (sv.length ? ' limp' : '') + '" data-sel="' + k + '" aria-pressed="' + (k === selK) + '" aria-label="' + DIAS[f.getDay()] + ' ' + f.getDate() + '"><small>' + DIAS[f.getDay()].slice(0, 3) + '</small><b>' + f.getDate() + '</b><span class="cal-d"><i class="d-disp"></i><i class="d-limp"></i></span></button>';
+    var B = lgBloqDe(k), rs = lgRs(k), libre = B.reduce(function (r, b) { return horRestar(r, b[0], b[1]); }, rs), sv = (LG.servs || []).filter(function (x) { return x.fecha === k; });
+    st += '<button type="button" class="cal-c' + (pas ? ' pasado' : '') + (k === clave(hoy) ? ' hoy' : '') + (k === selK ? ' sel' : '') + (libre.length ? ' tiene' : '') + (sv.length ? ' limp' : '') + '" data-sel="' + k + '" aria-pressed="' + (k === selK) + '" aria-label="' + DIAS[f.getDay()] + ' ' + f.getDate() + '"><small>' + DIAS[f.getDay()].slice(0, 3) + '</small><b>' + f.getDate() + '</b><span class="cal-d"><i class="d-disp"></i><i class="d-limp"></i></span></button>';
     h += '<div class="lg-dia' + (pas ? ' pasado' : '') + (k === selK ? ' sel' : '') + '" data-k="' + k + '"><div class="lg-dia-top"><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + '</b></div>';
     if (sv.length) h += '<div class="lg-sub lim"><h4>' + (sv.length === 1 ? 'Limpieza agendada' : 'Limpiezas agendadas') + '</h4></div>';
     sv.forEach(function (s) { h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong>' + (s.tipo ? '<small>Depto ' + lgEsc(s.tipo) + '</small>' : '') + '' + (s.id ? '<button type="button" class="linkbtn" style="align-self:flex-start;font-size:14px;padding:6px 0 0" data-det="' + lgEsc(s.id) + '">Ver detalles</button>' : '') + '<a class="lg-mapa" href="' + lgMapaUrl(s.depto) + '" target="_blank" rel="noopener">Ver en Google Maps</a></div><b style="text-align:right"><small style="display:block;font-weight:500">Ganas</small>' + admPesos(s.monto) + '</b></div>'; });
-    h += '<div class="lg-mia"><div class="lg-sub dis"><h4>Tu disponibilidad</h4>' + (pas ? '' : '<button type="button" class="linkbtn" data-add="' + k + '">+ Agregar horario</button>') + '</div>';
-    if (!rs.length) h += '<p class="lg-vacio">' + (pas ? 'Día pasado.' : 'Sin disponibilidad este día.') + '</p>';
-    rs.forEach(function (r, j) {
+    var propio = k in LG.disp, fijo = LG.semana && !propio, todo = B.some(function (b) { return b[0] <= CONFIG.horario.abre && b[1] >= CONFIG.horario.cierra; }), lejos = Math.round((f - hoy) / 86400000) > 55;
+    h += '<div class="lg-mia"><div class="lg-sub dis"><h4>Tu disponibilidad</h4>' + (pas || todo || lejos || fijo ? '' : '<button type="button" class="linkbtn" data-add="' + k + '">+ Agregar horario</button>') + '</div>';
+    if (pas) { h += '<p class="lg-vacio">Día pasado.</p></div></div>'; continue; }
+    if (todo) { h += '<p class="lg-vacio">LimpIA no agenda limpiezas este día.</p></div></div>'; continue; }
+    if (fijo) h += rs.length ? '<p class="dia-t">' + horRs(rs) + '</p>' + (lejos ? '' : '<div class="dia-b"><button type="button" class="linkbtn" data-no="' + k + '">No puedo este día</button><button type="button" class="linkbtn" data-otro="' + k + '">Cambiar solo este día</button></div>') : '<p class="lg-vacio">En tu horario, los ' + DIAS[f.getDay()] + (/s$/.test(DIAS[f.getDay()]) ? '' : 's') + ' no puedes.</p>' + (lejos ? '' : '<div class="dia-b"><button type="button" class="linkbtn" data-otro="' + k + '">Este día sí puedo</button></div>');
+    else if (!rs.length) h += '<p class="lg-vacio">' + (LG.semana ? 'Marcaste que no puedes este día.' : 'Sin disponibilidad este día.') + '</p>';
+    if (LG.semana && propio && !rs.length && sv.length) h += '<p class="dia-av">Tienes una limpieza asignada este día y sigue agendada. Si no puedes ir, <a href="https://wa.me/56944100640" target="_blank" rel="noopener">avísale a Martín</a>.</p>';
+    if (!fijo) rs.forEach(function (r, j) {
       h += '<div class="lg-rango"><select data-k="' + k + '" data-j="' + j + '" data-p="0" aria-label="Desde">' + lgOpc(r[0]) + '</select><span>a</span><select data-k="' + k + '" data-j="' + j + '" data-p="1" aria-label="Hasta">' + lgOpc(r[1]) + '</select><button type="button" class="x" data-del="' + k + '" data-j="' + j + '" aria-label="Quitar horario">✕</button></div>';
     });
+    if (LG.semana && propio) h += '<div class="dia-b"><button type="button" class="linkbtn" data-fijo="' + k + '">Volver a mi horario de siempre</button></div>';
+    B.forEach(function (b) { h += '<p class="lg-vacio">LimpIA no agenda de ' + horRs([b]) + ' este día.</p>'; });
     h += '</div></div>';
   }
+  document.getElementById('lg-guardar').hidden = !LG.sucio; horPintar();
   document.getElementById('lg-dias').innerHTML = '<div class="cal-strip">' + st + '</div><div class="cal-leg"><span><i class="d-disp"></i>Disponibilidad</span><span><i class="d-limp"></i>Limpieza asignada</span></div>' + h;
 }
 function lgEntrar(e) {
@@ -2246,32 +2263,91 @@ function lgEntrar(e) {
     btn.disabled = false;
     if (j && j.ok && j.pendiente) { lgPaso2(o.usuario, o.correo); }
     else if (j && j.ok && j.admin) { lgGuardarCred(u, c); lgAdminToken(j.token); document.getElementById('lg-pass').value = ''; lgMsg('lg-msg', ''); lgVista(); }
-    else if (j && j.ok) { lgGuardarCred(u, c); lgGuardarToken(j.token); LG.nombre = j.nombre; LG.disp = j.disp || {}; LG.sucio = false; LG.sem = 0; document.getElementById('lg-pass').value = ''; lgMsg('lg-msg', ''); lgVista(); }
+    else if (j && j.ok) { lgGuardarCred(u, c); lgGuardarToken(j.token); LG.nombre = j.nombre; lgPonDisp(j); LG.sem = 0; document.getElementById('lg-pass').value = ''; lgMsg('lg-msg', ''); lgVista(); }
     else lgMsg('lg-msg', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo completar. Reintenta.');
   });
 }
-function lgGuardar() {
-  if (LG.dispVieja) { lgMsg('lg-msg2', 'Estamos actualizando tu disponibilidad. Espera un momento y vuelve a guardar.'); lgRefrescar(); return; }
-  var btn = document.getElementById('lg-guardar');
-  btn.disabled = true; lgMsg('lg-msg2', 'Guardando…', true);
-  lgPost({ accion: 'guardarDisp', token: LG.token, disp: LG.disp }).then(function (j) {
-    btn.disabled = false;
-    if (j && j.ok) { LG.disp = j.disp || {}; LG.sucio = false; lgCache(); lgPintar(); lgMsg('lg-msg2', '✓ Disponibilidad guardada. Ya se refleja en el cotizador.', true); cargarDisp(true); }
+function lgGuardar(texto, semana) {
+  var M = semana ? 'hor-msg' : 'lg-msg2';
+  if (LG.dispVieja) { lgMsg(M, 'Estamos actualizando tu disponibilidad. Espera un momento y vuelve a intentarlo.'); lgRefrescar(); return; }
+  var btn = document.getElementById('lg-guardar'), H = document.querySelector('#lg-hor .btn'), w = LG.hor, o = { accion: 'guardarDisp', token: LG.token, disp: LG.disp };
+  if (w && semana) { o.semana = w.w; o.disp = horSinRepetir(w.w, w.d || LG.disp); }
+  btn.disabled = true; if (H) H.disabled = true; lgMsg(M, 'Guardando…', true);
+  lgPost(o).then(function (j) {
+    btn.disabled = false; if (H) H.disabled = false;
+    if (j && j.ok) { lgPonDisp(j); if (w && !semana) LG.hor = w; lgCache(); lgPintar(); lgMsg(M, '✓ ' + (texto || 'Guardado. Ya se refleja en el cotizador.'), true); cargarDisp(true); }
     else if (j && j.error === 'sesion') { lgGuardarToken(null); LG.nombre = ''; lgVista(); lgMsg('lg-msg', LG_ERR.sesion); }
-    else lgMsg('lg-msg2', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo guardar. Reintenta.');
+    else lgMsg(M, LG_ERR[(j && j.error) || 'datos'] || 'No se pudo guardar. Reintenta.');
   });
 }
-function lgRepetir() {
-  var lun = lgLunes(LG.sem), n = Number(document.getElementById('lg-rep-n').value), hoy = hoy0(), cuenta = 0;
-  for (var s = 1; s <= n; s++) for (var i = 0; i < 7; i++) {
-    var o = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i), d = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + s * 7 + i);
-    if (d < hoy || (d - hoy) / 86400000 > 55) continue;
-    var rs = LG.disp[clave(o)] || [];
-    if (rs.length) LG.disp[clave(d)] = rs.map(function (r) { return [r[0], r[1]]; }); else delete LG.disp[clave(d)];
-    cuenta++;
+/* ----- Horario de todas las semanas: 7 listas de rangos, de lunes a domingo. Lo usan el limpiador en su Calendario y Martín en Perfiles. ----- */
+var SEMANA = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+function diaSem(k) { return (deClave(k).getDay() + 6) % 7; }
+function horHora(m) { return hhmm(m).replace(/^0/, ''); }
+function horRs(rs) { return rs.map(function (r) { return horHora(r[0]) + ' a ' + horHora(r[1]); }).join(' y '); }
+function horRestar(rs, a, b) { var o = []; rs.forEach(function (r) { if (b <= r[0] || a >= r[1]) { o.push(r); return; } if (a > r[0]) o.push([r[0], a]); if (b < r[1]) o.push([b, r[1]]); }); return o; }
+function lgRs(k) { return LG.disp[k] || (LG.semana ? LG.semana[diaSem(k)] : []); }
+function lgBloqDe(k) { return (LG.bloq || []).filter(function (b) { return b.d <= k && k <= b.h; }).map(function (b) { return [b.a, b.b]; }); }
+function horVacia() { return SEMANA.map(function () { return []; }); }
+/* Los días distintos que quedaron iguales al horario semanal ya no hace falta guardarlos. */
+function horSinRepetir(w, d) { var o = {}; Object.keys(d).forEach(function (k) { if (JSON.stringify(d[k]) !== JSON.stringify(w[diaSem(k)])) o[k] = d[k]; }); return o; }
+/* Arma el horario semanal con los días ya marcados: para cada día, las horas más repetidas. Lo que no calza queda como día distinto, y los días sin marcar siguen sin horas hasta la última fecha marcada. */
+function horDeFechas(disp) {
+  var hoy = clave(hoy0()), K = Object.keys(disp || {}).filter(function (k) { return k >= hoy && disp[k].length; }).sort(), n = SEMANA.map(function () { return {}; }), d = {};
+  if (!K.length) return null;
+  K.forEach(function (k) { var t = JSON.stringify(disp[k]), c = n[diaSem(k)]; c[t] = (c[t] || 0) + 1; });
+  var w = n.map(function (c) { var m = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; })[0]; return m ? JSON.parse(m) : []; }), fin = K[K.length - 1];
+  for (var f = hoy0(), k = hoy; k <= fin; f = new Date(f.getFullYear(), f.getMonth(), f.getDate() + 1), k = clave(f)) d[k] = disp[k] || [];
+  return { w: w, d: horSinRepetir(w, d), fin: fin };
+}
+function horResumen(w) {
+  var D = admEl('dl', null, 'bco'), L = [];
+  w.forEach(function (rs, i) { var t = horRs(rs), u = L[L.length - 1]; if (u && u.t === t) u.b = i; else L.push({ a: i, b: i, t: t }); });
+  L.forEach(function (x) { D.appendChild(admEl('dt', SEMANA[x.a] + (x.b > x.a ? (x.b === x.a + 1 ? ' y ' : ' a ') + SEMANA[x.b].toLowerCase() : ''))); D.appendChild(admEl('dd', x.t || 'No')); });
+  return D;
+}
+/* Al marcar un día se copian las horas del día marcado más cercano. Cambia la lista 'w' que recibe. */
+function horEditor(w) {
+  var C = admEl('div', null, 'hor-e'), copia = function (i) { for (var n = 1; n < 7; n++) { var x = w[i - n] && w[i - n].length ? w[i - n] : w[i + n] && w[i + n].length ? w[i + n] : null; if (x) return x.map(function (r) { return r.slice(); }); } return [[540, 1080]]; };
+  function otro(rs) {
+    var u = rs[rs.length - 1], p = rs.filter(function (r) { return r[0] <= 750 && r[1] >= 930; })[0];
+    if (p) { rs.splice(rs.indexOf(p) + 1, 0, [900, p[1]]); p[1] = 780; } else if (u[1] <= 1110) rs.push([u[1] + 60, 1200]); else if (rs[0][0] >= 570) rs.unshift([480, rs[0][0] - 60]); else return false;
+    return true;
   }
-  LG.sucio = true; lgPintar();
-  lgMsg('lg-msg2', 'Copiado a las próximas semanas. Aprieta «Guardar disponibilidad» para confirmar.', true);
+  function pinta() {
+    C.textContent = '';
+    w.forEach(function (rs, i) {
+      var D = admEl('div', null, 'hor-d' + (rs.length ? ' si' : '')), T = admEl('div', null, 'lg-dia-top'), l = admEl('label'), c = document.createElement('input');
+      c.type = 'checkbox'; c.checked = rs.length > 0; l.appendChild(c); l.appendChild(admEl('span', SEMANA[i])); T.appendChild(l); D.appendChild(T); C.appendChild(D);
+      c.addEventListener('change', function () { w[i] = c.checked ? copia(i) : []; pinta(); C.children[i].querySelector('input').focus(); });
+      if (!rs.length) { T.appendChild(admEl('small', 'No puedo')); return; }
+      if (otro(rs.map(function (r) { return r.slice(); }))) { var m = admEl('button', '+ Otro horario', 'linkbtn'); m.type = 'button'; m.style.fontSize = '14px'; m.addEventListener('click', function () { otro(rs); pinta(); }); T.appendChild(m); }
+      rs.forEach(function (r, j) {
+        var R = admEl('div', null, 'lg-rango'), sel = function (p, et) { var s = document.createElement('select'); s.innerHTML = lgOpc(r[p]); s.setAttribute('aria-label', SEMANA[i] + ', ' + et); s.addEventListener('change', function () { r[p] = Number(s.value); horAjusta(r, p); pinta(); C.children[i].querySelectorAll('.lg-rango')[j].querySelectorAll('select')[p].focus(); }); return s; }, x = admEl('button', '✕', 'x');
+        x.type = 'button'; x.setAttribute('aria-label', 'Quitar este horario del ' + SEMANA[i].toLowerCase()); x.addEventListener('click', function () { rs.splice(j, 1); pinta(); });
+        R.appendChild(sel(0, 'desde')); R.appendChild(admEl('span', 'a')); R.appendChild(sel(1, 'hasta')); R.appendChild(x); D.appendChild(R);
+      });
+    });
+  }
+  pinta(); return C;
+}
+/* Mantiene el término después del inicio al cambiar una de las dos horas. */
+function horAjusta(r, p) { if (r[1] <= r[0]) { if (p === 0) r[1] = Math.min(r[0] + 60, 1200); else r[0] = Math.max(r[1] - 60, 480); if (r[1] <= r[0]) r[1] = r[0] + 30; } }
+function horAlguno() { return !!LG.semana || !!horDeFechas(LG.disp); }
+function horAbrir() { var s = LG.semana ? { w: JSON.parse(JSON.stringify(LG.semana)) } : horDeFechas(LG.disp) || { w: horVacia() }; LG.hor = s; lgMsg('hor-msg', ''); horPintar(); }
+function horPintar() {
+  var C = document.getElementById('lg-hor'), H = LG.hor, S = horDeFechas(LG.disp), b = function (t, cl, fn) { var x = admEl('button', t, cl); x.type = 'button'; x.addEventListener('click', fn); return x; };
+  document.getElementById('hor-av').hidden = !!LG.dispVieja || horAlguno();
+  if (!H && !horAlguno()) H = LG.hor = { w: horVacia() };
+  if (H && H.el && C.contains(H.el)) return;
+  C.textContent = ''; C.appendChild(admEl('h3', 'Tu horario de todas las semanas'));
+  if (H) {
+    C.appendChild(admEl('p', H.d ? 'Lo armamos con los días que ya marcaste. Revísalo y guárdalo: se repetirá solo todas las semanas.' : 'Marca los días en que puedes y ajusta las horas. Se repite solo todas las semanas.', 'hint'));
+    C.appendChild(H.el = horEditor(H.w)); var B = admEl('div', null, 'hor-b'); B.appendChild(b('Guardar horario', 'btn', function () { lgGuardar('Horario guardado. Se repite todas las semanas.', true); }));
+    if (horAlguno()) B.appendChild(b('Cancelar', 'linkbtn', function () { LG.hor = null; lgMsg('hor-msg', ''); horPintar(); })); C.appendChild(B); return;
+  }
+  if (LG.semana) { C.appendChild(horResumen(LG.semana)); C.appendChild(b('Cambiar', 'linkbtn', horAbrir)); }
+  else { C.appendChild(admEl('p', 'Hoy tienes horas marcadas solo hasta el ' + Number(S.fin.slice(8)) + ' de ' + MESES[Number(S.fin.slice(5, 7)) - 1] + '.', 'hint')); C.appendChild(b('Repetir mi horario todas las semanas', 'linkbtn', horAbrir)); }
 }
 var LG_PEND = '';
 function lgPaso2(usuario, correo) {
@@ -2289,11 +2365,11 @@ function lgConfirmar(e) {
   lgPost({ accion: 'confirmar', usuario: LG_PEND, codigo: document.getElementById('lg-conf-cod').value.trim() }).then(function (j) {
     btn.disabled = false;
     if (j && j.ok && j.aprobacion) { document.getElementById('lg-pass').value = ''; document.getElementById('lg-conf').hidden = true; document.getElementById('lg-form').hidden = false; lgModo('entrar'); lgMsg('lg-msg', 'Tu cuenta quedó creada y está pendiente de aprobación. Cuando el administrador la apruebe, podrás iniciar sesión.', true); }
-    else if (j && j.ok) { lgGuardarToken(j.token); LG.nombre = j.nombre; LG.disp = j.disp || {}; LG.sucio = false; LG.sem = 0; document.getElementById('lg-pass').value = ''; document.getElementById('lg-conf').hidden = true; document.getElementById('lg-form').hidden = false; lgMsg('lg-msg', ''); lgVista(); }
+    else if (j && j.ok) { lgGuardarToken(j.token); LG.nombre = j.nombre; lgPonDisp(j); LG.sem = 0; document.getElementById('lg-pass').value = ''; document.getElementById('lg-conf').hidden = true; document.getElementById('lg-form').hidden = false; lgMsg('lg-msg', ''); lgVista(); }
     else lgMsg('lg-msg', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo confirmar. Reintenta.');
   });
 }
-function lgAdminToken(t) { if ((t || null) !== LG.admin) { cacheBorrar('a'); cacheBorrar('u'); LG.admCu = LG.admSv = LG.admNum = null; AC.dia = null; admCalPintar(); } LG.admin = t || null; LG.admCargado = false; try { if (t) localStorage.setItem('limpia_adm', t); else localStorage.removeItem('limpia_adm'); } catch (e) {} }
+function lgAdminToken(t) { if ((t || null) !== LG.admin) { cacheBorrar('a'); cacheBorrar('u'); LG.admCu = LG.admSv = LG.admNum = LG.admHor = null; AC.dia = null; BLQ.L = null; BLQ.ts = 0; document.getElementById('ac-blq').hidden = true; admCalPintar(); } LG.admin = t || null; LG.admCargado = false; try { if (t) localStorage.setItem('limpia_adm', t); else localStorage.removeItem('limpia_adm'); } catch (e) {} }
 function admEl(tag, txt, cls) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
 function telVer(t) { var r = restoTel(t || ''); return r.length === 8 ? formatoTel(r) : t; }
 function admPesos(n) { return '$' + Number(n || 0).toLocaleString('es-CL'); }
@@ -2422,7 +2498,30 @@ function admSemana(a) {
   };
   var mueve = function (d) { LG.dsem[a.id] = Math.min(7, Math.max(0, (LG.dsem[a.id] || 0) + d)); C.pinta(); };
   ant.addEventListener('click', function () { mueve(-1); }); sig.addEventListener('click', function () { mueve(1); });
-  C.pinta(); return C;
+  C.pinta();
+  var F = admEl('div', null, 'dsem-r'), ult = Object.keys(a.propios || {}).filter(function (k) { return a.propios[k].length; }).sort().pop(), bq = admEl('button', 'Bloquear días', 'linkbtn'); bq.type = 'button';
+  if (!a.fund && 'semana' in a) {
+    F.appendChild(admEl('small', a.semana ? 'Se repite todas las semanas.' : ult ? 'Horas cargadas solo hasta el ' + Number(ult.slice(8)) + ' de ' + MESES[Number(ult.slice(5, 7)) - 1] + '.' : 'Todavía no marca su horario.'));
+    var ed = admEl('button', 'Editar horario', 'linkbtn'), abierto = LG.admHor && LG.admHor.id === a.id; ed.type = 'button'; ed.hidden = F.firstChild.hidden = !!abierto;
+    ed.addEventListener('click', function () { LG.admHor = { id: a.id, f: admHorario(a) }; admCuentas(); }); F.appendChild(ed);
+  } else F.appendChild(admEl('small', 'Sale de tu Google Calendar.'));
+  bq.addEventListener('click', function () { admSeccion('cal'); blqAbrir(a.fund ? 'yo' : a.id); }); F.appendChild(bq); C.appendChild(F);
+  if (abierto) C.appendChild(LG.admHor.f);
+  return C;
+}
+/* Editor del horario semanal de un limpiador, dentro de su perfil. */
+function admHorario(a) {
+  var S = a.semana ? { w: JSON.parse(JSON.stringify(a.semana)), d: a.propios } : horDeFechas(a.propios) || { w: horVacia(), d: a.propios || {} }, F = admEl('div', null, 'hor-f'), B = admEl('div', null, 'hor-b'), go = admEl('button', 'Guardar horario', 'btn'), no = admEl('button', 'Cancelar', 'linkbtn'), M = admEl('p', '', 'lg-msg'); go.type = no.type = 'button'; M.setAttribute('role', 'status');
+  F.appendChild(admEl('p', S.fin ? 'Lo armé con las horas ya cargadas. Al guardar, se repite todas las semanas; los días distintos se mantienen.' : 'Se repite todas las semanas. Los días que marcó distintos se mantienen.', 'hint')); F.appendChild(horEditor(S.w)); B.appendChild(go); B.appendChild(no); F.appendChild(B); F.appendChild(M);
+  no.addEventListener('click', function () { LG.admHor = null; admCuentas(); });
+  go.addEventListener('click', function () {
+    go.disabled = no.disabled = true; go.textContent = 'Guardando…';
+    admPost({ accion: 'adminHorario', id: a.id, semana: S.w, disp: horSinRepetir(S.w, S.d || {}) }).then(function (j) {
+      if (j && j.ok) { LG.admHor = null; lgAdminCargar(true); cargarDisp(true); lgMsg('adm-msg', 'Horario de ' + a.nombre + ' guardado.', true); return; }
+      go.disabled = no.disabled = false; go.textContent = 'Guardar horario'; M.textContent = 'No se pudo guardar. Reintenta.';
+    });
+  });
+  return F;
 }
 /* Deptos guardados en la cuenta de un propietario. */
 function admDeptos(a) {
@@ -2744,6 +2843,7 @@ function admSeccion(s) {
     el.hidden = !ver;
     if (ver) { el.classList.remove('lg-in'); void el.offsetWidth; el.classList.add('lg-in'); }
   });
+  if (s === 'cal') blqCargar();
   lgInd();
 }
 var ADM = window.ADM || {};
@@ -2978,6 +3078,50 @@ function admSelLimp(s, dos) {
   sel.addEventListener('change', function () { var v = sel.value; sel.disabled = true; admPost({ accion: 'adminAsignar', id: s.id, limpiador: v, puesto: dos ? 2 : 1 }).then(function (r) { if (!r) return; if (r.ok) { if (admNorm(v) !== admNorm(s[cl])) s[cp] = null; s[cl] = v; } admServ(); admCuentas(); lgMsg('adm-msg', r.ok ? admAviso(v, r.aviso) : r.error === 'repetido' ? (admYo(v) ? 'Ya estás' : v + ' ya está') + ' en esta limpieza. Elige a otra persona.' : 'No se pudo asignar.', !!r.ok); }); });
   return sel;
 }
+/* Bloquear días: 'yo' queda como evento 'Sin disponibilidad' en el Google Calendar de limpia.sbp; un limpiador o todo el equipo, en el servidor. */
+var BLQ = { L: null, ts: 0 };
+function blqFecha(k) { var f = deClave(k); return DIAS[f.getDay()].slice(0, 3) + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]; }
+function blqQuien(b) { return b.q === 'todos' ? 'Todo el equipo' : b.q === 'yo' ? 'Yo' : b.n || 'Limpiador eliminado'; }
+function blqPon(j) { if (!j || !j.ok) return false; BLQ.L = j.bloqueos; BLQ.ts = Date.now(); admCalPintar(); blqLista(); return true; }
+function blqCargar() { if (!LG.admin || Date.now() - BLQ.ts < 120000) return; BLQ.ts = Date.now(); admPost({ accion: 'adminBloqueos' }).then(function (j) { if (!blqPon(j)) { BLQ.ts = 0; if (j && !BLQ.L) { BLQ.L = false; blqLista(); } } }); }
+/* Limpiezas ya agendadas dentro de un bloqueo: no se mueven solas. */
+function blqChocan(b) {
+  var h = function (t) { return Number(t.slice(0, 2)) * 60 + Number(t.slice(3)); }, c = ((LG.admCu && LG.admCu.cuentas) || []).filter(function (x) { return x.id === b.q; })[0];
+  return ((LG.admSv && LG.admSv.servicios) || []).filter(function (s) { var k = s.fecha.slice(0, 10); return s.t > Date.now() && b.d <= k && k <= b.h && h(s.fecha.slice(11)) < b.b && h(s.fin) > b.a && (b.q === 'todos' || admPartes(s).some(function (p) { return p.limpiador && (b.q === 'yo' ? admYo(p.limpiador) : c && admNorm(p.limpiador) === admNorm(c.nombre)); })); }).length;
+}
+function blqAbrir(q) {
+  var C = document.getElementById('ac-blq'), go = document.getElementById('ac-blq-go'), hoy = clave(hoy0()), F = admEl('form', null, 'lg-form'), dos = admEl('div', null, 'ac-2'), hs = admEl('div', null, 'ac-2'), M = admEl('p', '', 'lg-msg');
+  go.setAttribute('aria-expanded', 'true'); C.hidden = false; C.textContent = ''; C.appendChild(admEl('h3', 'Bloquear días'));
+  var campo = function (id, et, i, P) { var d = admEl('div', null, 'field'), l = admEl('label', et); l.htmlFor = i.id = id; i.className = 'input'; d.appendChild(l); d.appendChild(i); P.appendChild(d); return d; }, fecha = function (v) { var i = document.createElement('input'); i.type = 'date'; i.min = hoy; i.value = v; i.required = true; return i; }, hora = function (v) { var s = document.createElement('select'); s.innerHTML = lgOpc(v); return s; };
+  var Q = document.createElement('select'), d1 = fecha(AC.dia && AC.dia >= hoy ? AC.dia : hoy), d2 = fecha(d1.value), h1 = hora(480), h2 = hora(1200), L = admEl('label', null, 'his-p'), t = document.createElement('input'), ok = admEl('button', 'Bloquear', 'btn');
+  [['todos', 'A todo el equipo'], ['yo', 'Solo a mí']].concat(((LG.admCu && LG.admCu.cuentas) || []).filter(function (a) { return a.tipo !== 'propietario' && a.estado !== 'pendiente' && !a.fund; }).map(function (a) { return [a.id, 'Solo a ' + a.nombre]; })).forEach(function (x) { var o = admEl('option', x[1]); o.value = x[0]; Q.appendChild(o); });
+  Q.value = q || 'todos'; t.type = 'checkbox'; t.checked = true; L.appendChild(t); L.appendChild(admEl('span', 'Todo el día')); ok.type = 'submit'; M.setAttribute('role', 'status');
+  campo('blq-q', '¿A quién?', Q, F); campo('blq-d', 'Desde', d1, dos); var c2 = campo('blq-h', 'Hasta', d2, dos); F.appendChild(dos); F.appendChild(L); campo('blq-a', 'De', h1, hs); campo('blq-b', 'A', h2, hs); F.appendChild(hs); F.appendChild(ok); F.appendChild(M); C.appendChild(F); C.appendChild(admEl('div', null, 'blq-l'));
+  var ver = function () { hs.hidden = t.checked; hs.style.display = t.checked ? 'none' : ''; c2.hidden = !t.checked; c2.previousSibling.firstChild.textContent = t.checked ? 'Desde' : 'Día'; }; ver(); t.addEventListener('change', ver);
+  d1.addEventListener('change', function () { d2.min = d1.value || hoy; if (d2.value < d1.value) d2.value = d1.value; });
+  F.addEventListener('submit', function (e) {
+    e.preventDefault(); var b = { q: Q.value, d: d1.value, h: t.checked ? d2.value : d1.value, a: t.checked ? 0 : Number(h1.value), b: t.checked ? 1440 : Number(h2.value) };
+    if (b.b <= b.a) { M.classList.remove('ok'); M.textContent = 'La hora de término debe ser después de la de inicio.'; return; }
+    ok.disabled = true; M.classList.add('ok'); M.textContent = 'Bloqueando…';
+    admPost({ accion: 'adminBloquear', q: b.q, desde: b.d, hasta: b.h, todo: t.checked ? 1 : 0, a: b.a, b: b.b }).then(function (j) {
+      ok.disabled = false; if (!j) return; var si = blqPon(j), n = si ? blqChocan(b) : 0; M.classList.toggle('ok', si);
+      M.textContent = !si ? (j.error === 'fechas' ? 'Revisa las fechas: no pueden ser pasadas ni estar al revés.' : 'No se pudo bloquear. Reintenta.') : '✓ Bloqueado. Ya no se ofrece en el cotizador.' + (n ? ' Ojo: ahí ya hay ' + admLimp(n) + (n === 1 ? ' agendada y no se mueve sola.' : ' agendadas y no se mueven solas.') : '');
+      if (si) { cargarDisp(true); lgAdminCargar(true); }
+    });
+  });
+  blqLista(); blqCargar(); C.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function blqLista() {
+  var C = document.querySelector('#ac-blq .blq-l'); if (!C) return; C.textContent = '';
+  if (!BLQ.L || !BLQ.L.length) { C.appendChild(admEl('p', BLQ.L ? 'No hay días bloqueados.' : BLQ.L === false ? 'No se pudieron cargar los días bloqueados.' : 'Cargando los días bloqueados…', 'hint')); return; }
+  C.appendChild(admEl('h4', 'Días bloqueados', 'adm-h'));
+  BLQ.L.forEach(function (b) {
+    var R = admEl('div', null, 'adm-row'), T = admEl('div'), x = admEl('button', 'Quitar', 'linkbtn'); x.type = 'button';
+    T.appendChild(admEl('strong', blqFecha(b.d) + (b.h !== b.d ? ' al ' + blqFecha(b.h) : '') + (b.b - b.a >= 1440 ? '' : ', ' + horRs([[b.a, b.b]])))); T.appendChild(admEl('small', blqQuien(b))); R.appendChild(T); R.appendChild(x); C.appendChild(R);
+    x.addEventListener('click', function () { x.disabled = true; x.textContent = 'Quitando…'; admPost({ accion: 'adminDesbloquear', i: b.i }).then(function (j) { if (!j) return; if (blqPon(j)) { cargarDisp(true); lgAdminCargar(true); } else { x.disabled = false; x.textContent = 'No se pudo. Reintentar'; } }); });
+  });
+}
+document.getElementById('ac-blq-go').addEventListener('click', function () { var C = document.getElementById('ac-blq'); if (C.hidden) blqAbrir(); else { C.hidden = true; this.setAttribute('aria-expanded', 'false'); } });
 /* Calendario del admin: todas las limpiezas del mes, o las del día elegido. */
 var AC = { mes: 0, dia: null };
 /* Punto verde solo con limpiador asignado y con la llave o la clave. En las que ya pasaron, la llave no se exige. */
@@ -2989,15 +3133,17 @@ function admCalPintar() {
   document.getElementById('ac-prev').disabled = AC.mes <= -3; document.getElementById('ac-next').disabled = AC.mes >= 4;
   G.textContent = ''; L.textContent = '';
   if (!j || !j.ok) { L.appendChild(admEl('p', j ? 'No se pudieron cargar las limpiezas.' : 'Cargando las limpiezas…', 'hint')); return; }
-  var mes = j.servicios.filter(function (s) { return s.fecha.slice(0, 7) === pre; }).sort(function (a, b) { return a.t - b.t; }), n = new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate(), i;
+  var mes = j.servicios.filter(function (s) { return s.fecha.slice(0, 7) === pre; }).sort(function (a, b) { return a.t - b.t; }), n = new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate(), i, hayB = false;
   ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function (x) { G.appendChild(admEl('span', x)); });
   for (i = (ref.getDay() + 6) % 7; i > 0; i--) G.appendChild(admEl('div'));
   for (i = 1; i <= n; i++) (function (k, d) {
     var sv = mes.filter(function (s) { return s.fecha.slice(0, 10) === k; }), b = admEl('button', String(d), 'ac-d' + (sv.length ? ' con' : '') + (k === hoy ? ' hoy' : '') + (k === AC.dia ? ' sel' : '')), p = admEl('span');
-    b.type = 'button'; b.disabled = !sv.length; b.setAttribute('aria-pressed', String(k === AC.dia)); b.setAttribute('aria-label', d + ' de ' + MESES[ref.getMonth()] + ': ' + (sv.length ? sv.length + (sv.length === 1 ? ' limpieza' : ' limpiezas') : 'sin limpiezas'));
+    var bq = (BLQ.L || []).some(function (x) { return x.q === 'todos' && x.d <= k && k <= x.h; }); if (bq) { hayB = true; b.classList.add('blq'); }
+    b.type = 'button'; b.disabled = !sv.length; b.setAttribute('aria-pressed', String(k === AC.dia)); b.setAttribute('aria-label', d + ' de ' + MESES[ref.getMonth()] + ': ' + (sv.length ? sv.length + (sv.length === 1 ? ' limpieza' : ' limpiezas') : 'sin limpiezas') + (bq ? ', bloqueado para todos' : ''));
     sv.slice(0, 4).forEach(function (s) { var o = admEl('i', null, admLista(s) ? '' : 'sin'); o.dataset.srv = s.id; p.appendChild(o); }); b.appendChild(p);
     b.addEventListener('click', function () { AC.dia = AC.dia === k ? null : k; admCalPintar(); }); G.appendChild(b);
   })(pre + '-' + pad(i), i);
+  document.getElementById('ac-leg-b').hidden = !hayB;
   var ver = AC.dia ? mes.filter(function (s) { return s.fecha.slice(0, 10) === AC.dia; }) : mes, T = admEl('div', null, 'ac-top');
   T.appendChild(admEl('h3', (AC.dia ? DIAS[deClave(AC.dia).getDay()] + ' ' + Number(AC.dia.slice(8)) + ' de ' : 'Limpiezas de ') + MESES[ref.getMonth()] + ' (' + ver.length + ')', 'adm-h'));
   if (AC.dia) { var t = admEl('button', 'Ver todo el mes', 'linkbtn'); t.type = 'button'; t.addEventListener('click', function () { AC.dia = null; admCalPintar(); }); T.appendChild(t); }
@@ -3129,9 +3275,9 @@ function devInit() {
   [].forEach.call(document.querySelectorAll('[data-dev]'), function (b) { b.addEventListener('click', function () { devEntrar(b.getAttribute('data-dev'), c); }); });
 }
 function devEntrar(k, c) {
-  lgAdminToken(null); lgGuardarToken(null); LG.nombre = ''; LG.disp = {}; prGuardarToken(null); PR.nombre = ''; PR.serv = [];
+  lgAdminToken(null); lgGuardarToken(null); LG.nombre = ''; lgPonDisp({}); prGuardarToken(null); PR.nombre = ''; PR.serv = [];
   if (k === 'adm') lgPost({ accion: 'adminLogin', correo: c.adm[0], clave: c.adm[1] }).then(function (j) { LG.rol = 'l'; if (j && j.ok) lgAdminToken(j.token); lgVista(); });
-  else if (k === 'lim') lgPost({ accion: 'login', usuario: c.lim[0], clave: c.lim[1] }).then(function (j) { LG.rol = 'l'; if (j && j.ok) { lgGuardarToken(j.token); LG.nombre = j.nombre; LG.disp = j.disp || {}; LG.sucio = false; LG.sem = 0; } lgVista(); });
+  else if (k === 'lim') lgPost({ accion: 'login', usuario: c.lim[0], clave: c.lim[1] }).then(function (j) { LG.rol = 'l'; if (j && j.ok) { lgGuardarToken(j.token); LG.nombre = j.nombre; lgPonDisp(j); LG.sem = 0; } lgVista(); });
   else lgPost({ accion: 'propLogin', correo: c.pro[0], clave: c.pro[1] }).then(function (j) { LG.rol = 'p'; if (j && j.ok) prGuardarToken(j.token); lgVista(); });
 }
 function lgSeccion(s) {
@@ -3379,21 +3525,24 @@ function lgInit() {
   document.getElementById('lg-form').addEventListener('submit', lgEntrar);
   document.getElementById('lg-conf').addEventListener('submit', lgConfirmar);
   document.getElementById('lg-conf-atras').addEventListener('click', function () { document.getElementById('lg-conf').hidden = true; document.getElementById('lg-form').hidden = false; lgMsg('lg-msg', ''); });
-  document.getElementById('lg-salir').addEventListener('click', function () { lgGuardarToken(null); LG.nombre = ''; LG.disp = {}; lgMsg('lg-msg2', ''); lgVista(); });
+  document.getElementById('lg-salir').addEventListener('click', function () { lgGuardarToken(null); LG.nombre = ''; lgPonDisp({}); lgMsg('lg-msg2', ''); lgVista(); });
   document.getElementById('lg-prev').addEventListener('click', function () { if (LG.sem > 0) { LG.sem--; lgPintar(); } });
   document.getElementById('lg-next').addEventListener('click', function () { if (LG.sem < 7) { LG.sem++; lgPintar(); } });
-  document.getElementById('lg-guardar').addEventListener('click', lgGuardar);
-  document.getElementById('lg-rep').addEventListener('click', lgRepetir);
+  document.getElementById('lg-guardar').addEventListener('click', function () { lgGuardar(); });
+  document.getElementById('hor-av-go').addEventListener('click', function () { lgSeccion('disp'); });
   document.getElementById('lg-dias').addEventListener('click', function (e) {
     var a = e.target.getAttribute('data-add'), d = e.target.getAttribute('data-del');
     if (a) { var rs = (LG.disp[a] = LG.disp[a] || []); var ult = rs.length ? rs[rs.length - 1][1] : 540; var ini = Math.min(ult, 1140); rs.push([ini, Math.min(ini + 240, 1200)]); LG.sucio = true; lgMsg('lg-msg2', ''); lgPintar(); }
-    if (d) { var arr = LG.disp[d] || []; arr.splice(Number(e.target.getAttribute('data-j')), 1); if (!arr.length) delete LG.disp[d]; LG.sucio = true; lgMsg('lg-msg2', ''); lgPintar(); }
+    if (d) { var arr = LG.disp[d] || []; arr.splice(Number(e.target.getAttribute('data-j')), 1); if (!arr.length && !LG.semana) delete LG.disp[d]; LG.sucio = true; lgMsg('lg-msg2', ''); lgPintar(); }
+    var no = e.target.getAttribute('data-no'), ot = e.target.getAttribute('data-otro'), fj = e.target.getAttribute('data-fijo'), dia = function (k) { return DIAS[deClave(k).getDay()] + ' ' + Number(k.slice(8)); };
+    if (no) { LG.disp[no] = []; LG.sucio = true; lgPintar(); lgGuardar('Listo. El ' + dia(no) + ' no te asignaremos limpiezas nuevas.'); }
+    if (fj) { delete LG.disp[fj]; LG.sucio = true; lgPintar(); lgGuardar('Listo. El ' + dia(fj) + ' vuelve a tu horario de siempre.'); }
+    if (ot) { var ya = lgRs(ot); LG.disp[ot] = ya.length ? ya.map(function (r) { return r.slice(); }) : [[540, 780]]; LG.sucio = true; lgMsg('lg-msg2', ''); lgPintar(); }
   });
   document.getElementById('lg-dias').addEventListener('change', function (e) {
     var k = e.target.getAttribute('data-k'); if (!k || e.target.tagName !== 'SELECT') return;
     var j = Number(e.target.getAttribute('data-j')), p = Number(e.target.getAttribute('data-p')), r = LG.disp[k][j];
-    r[p] = Number(e.target.value);
-    if (r[1] <= r[0]) { if (p === 0) r[1] = Math.min(r[0] + 60, 1200); else r[0] = Math.max(r[1] - 60, 480); if (r[1] <= r[0]) r[1] = r[0] + 30; }
+    r[p] = Number(e.target.value); horAjusta(r, p);
     LG.sucio = true; lgMsg('lg-msg2', ''); lgPintar();
   });
 }
