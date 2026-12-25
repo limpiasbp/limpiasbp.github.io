@@ -1195,7 +1195,7 @@ var CONFIG = {
      superficies, refrigerador y horno de la cocina y del living y comedor, aspirado del sillón, limpieza y desinfección de los baños, basura y una revisión rápida. */
   tamano: { base: 18, porDorm: 8.4, porBano: 15, extra4: 35 }, /* m² = base + porDorm × dormitorios + porBano × baños, y +extra4 con 4 dormitorios */
   precio: { fijo: 8200, porM2: 220 }, /* precio base = fijo + porM2 × m² estimados */
-  tiempo: { fijo: 60, porM2: 1.2, imprevistos: 45, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras no suman tiempo porque no hay datos que los respalden. */
+  tiempo: { dosPersonas: 0.58, fijo: 60, porM2: 1.2, imprevistos: 45, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras no suman tiempo porque no hay datos que los respalden. */
   /* std: tarea típica de un recambio. rep: el espacio se repite por baño o por dormitorio. q: se cobra por cantidad. */
   espacios: [
     { key: 'sarro', titulo: 'Baños', items: [
@@ -1378,8 +1378,8 @@ function conTope(cambiar, deshacer, rehaz) {
 
 /* Tiempo único de una visita: tiempo base, multiplicado si la limpieza es profunda, más los minutos para imprevistos (3 h en un 2D2B normal). */
 function tiempoDe(d, b, prof) { return red15(baseMin(d, b) * (prof ? prof.tiempo : 1)) + CONFIG.tiempo.imprevistos; }
-/* tiempoDe() es el trabajo de una persona. Con más personas se reparte en proporción, hacia arriba al cuarto de hora. El precio no cambia: son las mismas horas de trabajo. */
-function repartirMin(m, n) { return Math.ceil(m / n / 15) * 15; }
+/* tiempoDe() es el trabajo de una persona. Con 2 personas toma el 58%, no la mitad: se pierde tiempo en coordinarse y compartir espacio (cleanflo.io: rinden 1,7 a 1,8 veces; maidprofit.com: 58%). */
+function repartirMin(m, n) { return n > 1 ? red15(m * CONFIG.tiempo.dosPersonas) : m; }
 function visitaMin(d, b, prof) { return repartirMin(tiempoDe(d, b, prof), S.personas); }
 function topeMin(d, b) { return visitaMin(d, b, CONFIG.profunda[S.estadia]); }
 function personasTxt(n) { return n + (n === 1 ? ' persona' : ' personas'); }
