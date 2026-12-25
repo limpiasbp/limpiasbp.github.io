@@ -1396,6 +1396,14 @@ function topeMin() { return CONFIG.horario.cierra - CONFIG.horario.abre; }
 function topeTxt() { return 'Una visita dura como máximo ' + durTxt(topeMin()) + '. ' + (S.personas > 1 ? 'Quita algún extra o resérvalo en otra visita.' : 'Elige 2 personas o quita algún extra.'); }
 function personasTxt(n) { return n + (n === 1 ? ' persona' : ' personas'); }
 
+/* Minutos de la visita completa, con extras, si van n personas. */
+function minTotal(n) { return repartirMin(tiempoDe(S.dorm, S.banos, CONFIG.profunda[S.estadia]), n) - sinAmMin(n) + extrasMin(n); }
+/* Lo que se suma al precio si van 2 personas. A cada una se le pagan sus horas, al mismo valor por hora que a una sola, con el pago mínimo como piso. La comisión sigue siendo la del precio con 1 persona. El nombre 'Segunda persona' lo leen el servidor y la planilla. */
+function segundaPersona(total) {
+  var pago = reparto(total).pago, cada = Math.max(CONFIG.reparto.pagoMinimo, pago * minTotal(2) / minTotal(1));
+  return Math.max(0, Math.ceil((2 * cada - pago) / 100) * 100);
+}
+
 function calcular() {
   var m2 = m2Est(S.dorm, S.banos), pb = baseTotal(S.dorm, S.banos), lineas = [], sub = 0, mins = visitaMin(S.dorm, S.banos), prof = CONFIG.profunda[S.estadia];
   var dd = S.dorm + (S.dorm === 1 ? ' dormitorio' : ' dormitorios') + ', ' + S.banos + (S.banos === 1 ? ' baño' : ' baños') + ', unos ' + m2 + ' m²';
@@ -1419,7 +1427,9 @@ function calcular() {
   CONFIG.recargos.forEach(function (it) {
     if (S.rec[it.id]) { var m = Math.round(sub * it.pct / 100 / 100) * 100; recTotal += m; recs.push({ n: it.nombre, d: '+' + it.pct + '% sobre ' + clp(sub), m: m }); }
   });
-  return { lineas: lineas, recs: recs, sub: sub, subs: subs, total: sub + recTotal, min: mins, max: mins };
+  var uno = sub + recTotal, seg = S.personas > 1 ? segundaPersona(uno) : 0;
+  if (seg) lineas.push({ n: 'Segunda persona', d: 'se paga a cada una por sus horas', m: seg });
+  return { lineas: lineas, recs: recs, sub: sub, subs: subs, uno: uno, total: uno + seg, min: mins, max: mins };
 }
 
 var prevMin = null, deltaMinTimer = null;
@@ -1458,7 +1468,7 @@ function actualizar() {
   document.querySelectorAll('.seg-b[data-act="terraza"]').forEach(function (bt) { bt.setAttribute('aria-pressed', String(!!S.on.terraza_terraza === (bt.dataset.val === '1'))); });
   var t1 = tiempoDe(S.dorm, S.banos, CONFIG.profunda[S.estadia]);
   document.querySelectorAll('.seg-b[data-act="personas"]').forEach(function (bt) { var n = Number(bt.dataset.val); bt.setAttribute('aria-pressed', String(S.personas === n)); bt.textContent = personasTxt(n) + ' (' + durTxt(repartirMin(t1, n) - sinAmMin(n) + extrasMin(n)) + ')'; });
-  document.getElementById('personas-nota').textContent = S.personas > 1 ? 'El precio es el mismo. Hay menos horarios, porque ambas deben estar libres a la vez.' : 'Con 2 personas el precio es el mismo y la limpieza termina antes.';
+  document.getElementById('personas-nota').textContent = S.personas > 1 ? 'Incluye ' + clp(segundaPersona(calcular().uno)) + ' por la segunda persona. Hay menos horarios, porque ambas deben estar libres a la vez.' : 'Con 2 personas la limpieza termina antes y cuesta ' + clp(segundaPersona(calcular().uno)) + ' más.';
   document.querySelector('[data-id="dorm"][data-act="dec"]').disabled = S.dorm <= 1;
   document.querySelector('[data-id="dorm"][data-act="inc"]').disabled = S.dorm >= 4;
   document.querySelector('[data-id="banos"][data-act="dec"]').disabled = S.banos <= 1;
@@ -1962,7 +1972,7 @@ document.getElementById('copy').addEventListener('click', function () {
   estadoCopia();
   if (S.enviando || !(pasosListos() && nomValido(S.nom) && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto) && accesoTxt() && S.estadia)) return;
   var c = calcular(), btn = this, ct = citaTexto(c.max);
-  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, personas: S.personas, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), estac: S.estac.trim(), acceso: accesoTxt(), sinAm: S.sinAm ? 1 : 0, token: (typeof PR !== 'undefined' && PR.token) || '', nombre: S.nom.trim(), tel: S.tel.trim(), correo: ((document.getElementById('in-mail') || {}).value || '').trim() || (typeof PR !== 'undefined' && PR.correo) || '', total: c.total, comision: reparto(c.total).comision, pagoLimpiador: reparto(c.total).pago,
+  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, personas: S.personas, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), estac: S.estac.trim(), acceso: accesoTxt(), sinAm: S.sinAm ? 1 : 0, token: (typeof PR !== 'undefined' && PR.token) || '', nombre: S.nom.trim(), tel: S.tel.trim(), correo: ((document.getElementById('in-mail') || {}).value || '').trim() || (typeof PR !== 'undefined' && PR.correo) || '', total: c.total, comision: reparto(c.uno).comision, pagoLimpiador: c.total - reparto(c.uno).comision,
     extras: c.lineas.filter(function (l) { return !l.base; }).map(function (l) { return l.n + (l.c || ''); }), texto: textoResumen(), web: '' };
   var copiado = copiarTexto(payload.texto);
   S.enviando = true; btn.disabled = true; btn.textContent = 'Reservando…';
