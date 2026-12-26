@@ -1331,7 +1331,7 @@ window.addEventListener('unhandledrejection', function (e) { var x = e.reason; i
 var CONFIG = {
   /* Referencia de mercado propia, por tamaño. Se fija en $45.000 para un 2D2B (unos 65 m²) y se escala por los m² estimados. Ver el estudio de respaldo. Precio provisorio de temporada baja. */
   promedio2D2B: 45000,
-  /* Solo fija cuánto sube el precio cuando van 2 personas. El reparto real entre LimpIA y los limpiadores lo calcula el servidor (reparto_ en WebApp.gs): por persona, los primeros $17.000 dejan $15.000 al limpiador, y de lo que pasa de ahí 55% es del limpiador y 45% de LimpIA, que nunca recibe más del 30% del total. */
+  /* Solo fija cuánto sube el precio cuando van 2 personas. El reparto real entre LimpIA y los limpiadores lo calcula el servidor (reparto_ en WebApp.gs): por persona, los primeros $17.000 dejan $15.000 al limpiador, y de lo que pasa de ahí 55% es del limpiador y 45% de LimpIA, que nunca recibe más del 30% del total. El impuesto se descuenta de los tres (ver 'impuesto'). */
   reparto: { tramos: [ { hasta: 20000, pct: 15 }, { hasta: 35000, pct: 25 }, { hasta: Infinity, pct: 30 } ], pagoMinimo: 15000 },
   /* Cobertura. Sectores donde se atiende (atiende: true) y donde no. Decisión de Martín según su conocimiento de cada sector, no una cifra; algunos sectores no tienen datos de seguridad. Ver el estudio de respaldo. */
   cobertura: { sectores: [
@@ -1371,27 +1371,29 @@ var CONFIG = {
      Paso 2: con ese tamaño se calcula el precio base y el tiempo. El precio base incluye pisos de todo el departamento, cambio de sábanas y toallas, camas, polvo y clósets de los dormitorios,
      superficies, refrigerador y horno de la cocina y del living y comedor, aspirado del sillón, limpieza y desinfección de los baños, basura y una revisión rápida. */
   tamano: { base: 18, porDorm: 8.4, porBano: 15, extra4: 35 }, /* m² = base + porDorm × dormitorios + porBano × baños, y +extra4 con 4 dormitorios */
-  precio: { fijo: 8200, porM2: 220 }, /* precio base = fijo + porM2 × m² estimados */
+  precio: { fijo: 8990, porM2: 238 }, /* precio base = fijo + porM2 × m² estimados. Desde el 26-12-2026, los de antes (8.200 y 220) más 8,7% */
+  /* Retención de la boleta de honorarios, en %. La ponen en la misma proporción el cliente, el limpiador y LimpIA (decisión de Martin, 26-12-2026): 16 / (200 - 16) = 8,7% cada uno. Los precios de este archivo ya traen la parte del cliente. Viaja en la reserva (imp) y el servidor la descuenta (reparto_ en WebApp.gs). */
+  impuesto: 16,
   tiempo: { dosPersonas: 0.58, experiencia: 1.15, fijo: 60, porM2: 1.2, imprevistos: 30, base2B: { 3: 210, 4: 270 }, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 y 4 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h y 4 a 5 h), y 'porBano' minutos más o menos por cada baño. Los extras suman los minutos de su campo 'min'. */
   /* std: tarea típica de un recambio. rep: el espacio se repite por baño o por dormitorio. q: se cobra por cantidad. */
   /* min: minutos de trabajo de una persona, por unidad si lleva q. Se usa el mínimo de cada rango publicado, porque el depto ya se está limpiando: sarro 10 a 25 y hongos 15 a 30 (cleaningbro.com), terraza 15 (rapideyeinspections.com, boringhost.ai), ropa unos 26 por carga (guelphlaundry.ca), con 2 camas o 4 a 5 personas por carga, reposición 10 por depto (rapideyeinspections.com). El óxido no tiene fuente: se usa lo mismo que el sarro. */
   espacios: [
     { key: 'sarro', titulo: 'Baños', items: [
-      { id: 'sarro', min: 10, nombre: 'Sacar sarro en todos los baños', det: 'Ducha, tina y grifería de cada baño, con producto especial. Se cobra por baño', precio: 2000, q: { unidad: 'baños', def: 'banos', fija: true } },
-      { id: 'oxido', min: 10, nombre: 'Quitar óxido en todos los baños', det: 'Manchas de óxido en grifería, accesorios y sanitarios, con producto especial. Se cobra por baño', precio: 1000, q: { unidad: 'baños', def: 'banos', fija: true } },
-      { id: 'hongos', min: 15, nombre: 'Quitar hongos (moho) en todos los baños', det: 'Manchas de humedad en techo, paredes, silicona y juntas, con producto especial. Hasta 1 m² por baño. Si la pintura está dañada, puede quedar marca. Se cobra por baño', precio: 2000, q: { unidad: 'baños', def: 'banos', fija: true } }
+      { id: 'sarro', min: 10, nombre: 'Sacar sarro en todos los baños', det: 'Ducha, tina y grifería de cada baño, con producto especial. Se cobra por baño', precio: 2200, q: { unidad: 'baños', def: 'banos', fija: true } },
+      { id: 'oxido', min: 10, nombre: 'Quitar óxido en todos los baños', det: 'Manchas de óxido en grifería, accesorios y sanitarios, con producto especial. Se cobra por baño', precio: 1100, q: { unidad: 'baños', def: 'banos', fija: true } },
+      { id: 'hongos', min: 15, nombre: 'Quitar hongos (moho) en todos los baños', det: 'Manchas de humedad en techo, paredes, silicona y juntas, con producto especial. Hasta 1 m² por baño. Si la pintura está dañada, puede quedar marca. Se cobra por baño', precio: 2200, q: { unidad: 'baños', def: 'banos', fija: true } }
     ] },
     { key: 'sabanas', titulo: 'Dormitorios', items: [
-      { id: 'sabanas', min: 15, nombre: 'Lavar las sábanas usadas', det: function () { return '2 sábanas por cama, a ' + clp(itemCfg('sabanas').precio / 2) + ' cada una. Lavado y secado'; }, precio: 3000, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', cu: 'por cama' } }
+      { id: 'sabanas', min: 15, nombre: 'Lavar las sábanas usadas', det: function () { return '2 sábanas por cama, a ' + clp(itemCfg('sabanas').precio / 2) + ' cada una. Lavado y secado'; }, precio: 3300, std: true, corto: 'sábanas', q: { unidad: 'camas', def: 'dorm', cu: 'por cama' } }
     ] },
     { key: 'living', titulo: 'Living y comedor', items: [
     ] },
     { key: 'terraza', titulo: 'Terraza o balcón', oculto: true, items: [
-      { id: 'terraza', min: 15, nombre: 'Barrer y limpiar muebles y baranda de la terraza o balcón', det: 'Piso y mobiliario exterior. El precio sube con el tamaño del departamento', precio: 2500, escala: 'm2', q: { unidad: 'terrazas', def: 1, max: 4 } }
+      { id: 'terraza', min: 15, nombre: 'Barrer y limpiar muebles y baranda de la terraza o balcón', det: 'Piso y mobiliario exterior. El precio sube con el tamaño del departamento', precio: 2700, escala: 'm2', q: { unidad: 'terrazas', def: 1, max: 4 } }
     ] },
     { key: 'ropa', titulo: 'Ropa blanca y cierre', items: [
-      { id: 'toallas', min: 5, nombre: 'Lavar las toallas usadas', det: 'Por persona. Lavado y secado de las toallas usadas', precio: 1000, std: true, corto: 'toallas', q: { unidad: 'personas', def: 4 } },
-      { id: 'repo', min: 5, nombre: 'Reponer artículos de aseo', det: function () { return textoRepo() + '. Se cobra por baño'; }, precio: 1000, q: { unidad: 'baños', def: 'banos', fija: true } },
+      { id: 'toallas', min: 5, nombre: 'Lavar las toallas usadas', det: 'Por persona. Lavado y secado de las toallas usadas', precio: 1100, std: true, corto: 'toallas', q: { unidad: 'personas', def: 4 } },
+      { id: 'repo', min: 5, nombre: 'Reponer artículos de aseo', det: function () { return textoRepo() + '. Se cobra por baño'; }, precio: 1100, q: { unidad: 'baños', def: 'banos', fija: true } },
     ] }
   ],
   recargos: [],
@@ -1399,7 +1401,7 @@ var CONFIG = {
   profunda: { '3 a 6 meses': { nombre: 'semiprofunda', pct: 15, tiempo: 1.5, ref: 60000 }, '6 meses o más': { nombre: 'profunda', pct: 50, tiempo: 2, ref: 75000 } },
   /* Departamento sin amoblar: se descuenta un porcentaje del precio base y no se ofrecen los extras que necesitan muebles o ropa blanca. */
   /* tiempo: un depto vacío toma cerca de 20% menos (minthandover.com, 2 dormitorios: 8 a 11 h vacío y 10 a 14 h amoblado). */
-  sinAmoblar: { pct: 25, tiempo: 0.8, piso: 15500, quita: ['sabanas', 'toallas'] }, /* 25%, elegido por Martin: un depto amoblado cuesta 15 a 40% más (construiaapp.com, soluxecleaning.co.uk, cleanflo.io, magicprocleaning.co.uk), o sea, vacío baja 13 a 29%. 'piso': el precio base con descuento no baja de ahí, para cubrir el pago mínimo del limpiador. */
+  sinAmoblar: { pct: 25, tiempo: 0.8, piso: 17900, quita: ['sabanas', 'toallas'] }, /* 25%, elegido por Martin: un depto amoblado cuesta 15 a 40% más (construiaapp.com, soluxecleaning.co.uk, cleanflo.io, magicprocleaning.co.uk), o sea, vacío baja 13 a 29%. 'piso': el precio base con descuento no baja de ahí, para cubrir el pago mínimo del limpiador después del impuesto. */
 };
 
 var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', nom: '', dir: '', torre: '', depto: '', estac: '', acceso: '', accesoOtro: '', herr: '', herrQue: '', estadia: '', personas: 1, sector: '', sinAm: false };
@@ -1596,8 +1598,8 @@ function personasTxt(n) { return n + (n === 1 ? ' persona' : ' personas'); }
 function minTotal(n) { return repartirMin(tiempoDe(S.dorm, S.banos, CONFIG.profunda[S.estadia]), n) - sinAmMin(n) + extrasMin(n); }
 /* Lo que se suma al precio si van 2 personas: las horas de cada una, con el pago mínimo como piso, más un margen de 15 a 30% según el total con 1 persona. Así el precio queda cerca del mínimo de mercado. El nombre 'Segunda persona' lo leen el servidor y la planilla. */
 function segundaPersona(total) {
-  var r = reparto(total), pago = r.pago, cada = Math.max(CONFIG.reparto.pagoMinimo, pago * minTotal(2) / minTotal(1));
-  return Math.max(0, Math.ceil((2 * cada - pago) / (1 - r.pct / 100) / 100) * 100);
+  var k = 200 / (200 - CONFIG.impuesto), r = reparto(total / k), pago = r.pago, cada = Math.max(CONFIG.reparto.pagoMinimo, pago * minTotal(2) / minTotal(1)); /* k: la parte del impuesto que ya viene en el precio */
+  return Math.max(0, Math.ceil((2 * cada - pago) / (1 - r.pct / 100) * k / 100) * 100);
 }
 
 function calcular() {
@@ -2181,7 +2183,7 @@ document.getElementById('copy').addEventListener('click', function () {
   estadoCopia();
   if (S.enviando || !(pasosListos() && nomValido(S.nom) && telValido(S.tel) && dirValida(S.dir) && deptoValido(S.depto) && (COTA || (accesoTxt() && herrTxt())) && S.estadia)) return;
   var c = calcular(), btn = this, ct = citaTexto(c.max);
-  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, personas: S.personas, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), estac: S.estac.trim(), acceso: accesoTxt(), sinAm: S.sinAm ? 1 : 0, token: COTA ? LG.admin : linkAjeno() ? '' : (typeof PR !== 'undefined' && PR.token) || '', nombre: S.nom.trim(), tel: S.tel.trim(), correo: ((document.getElementById('in-mail') || {}).value || '').trim() || (!COTA && !linkAjeno() && typeof PR !== 'undefined' && PR.correo) || '', total: c.total,
+  var payload = { dia: S.dia, inicio: S.hora, fin: S.hora + c.max, personas: S.personas, dorm: S.dorm, banos: S.banos, dir: S.dir.trim(), torre: S.torre.trim(), depto: S.depto.trim(), estac: S.estac.trim(), acceso: accesoTxt(), sinAm: S.sinAm ? 1 : 0, token: COTA ? LG.admin : linkAjeno() ? '' : (typeof PR !== 'undefined' && PR.token) || '', nombre: S.nom.trim(), tel: S.tel.trim(), correo: ((document.getElementById('in-mail') || {}).value || '').trim() || (!COTA && !linkAjeno() && typeof PR !== 'undefined' && PR.correo) || '', total: c.total, imp: CONFIG.impuesto,
     extras: c.lineas.filter(function (l) { return !l.base; }).map(function (l) { return l.n + (l.c || ''); }), texto: textoResumen(), web: '' };
   if (COTA) { payload.adm = 1; payload.avisar = document.getElementById('cota-av').hidden || !document.getElementById('cota-avisar').checked ? 0 : 1; }
   var copiado = !COTA && copiarTexto(payload.texto);
@@ -2568,12 +2570,13 @@ function admPagos() {
   return D;
 }
 /* Una limpieza de 2 personas son dos partes: cada limpiador tiene su asignación, su pago (la mitad) y su marca de pagado. La segunda parte lleva '#2' en el id. */
+function admPagoTot(s) { return s.monto - s.comision - (s.imp || 0); }
 function admPartes(s) {
-  var p = s.monto - s.comision, m = Math.floor(p / 2); if (!(s.personas > 1)) return [s];
+  var p = admPagoTot(s), m = Math.floor(p / 2); if (!(s.personas > 1)) return [s];
   return [{ limpiador: s.limpiador, pagado: s.pagado, pago: p - m, id: s.id }, { limpiador: s.limpiador2, pagado: s.pagado2, pago: m, id: s.id + '#2' }].map(function (x) { x.t = s.t; x.fecha = s.fecha; x.titulo = s.titulo; return x; });
 }
 function admCompleta(s) { return admPartes(s).every(function (x) { return x.limpiador; }); }
-function admPagoDe(s) { return s.pagado ? s.pagado.m : s.pago != null ? s.pago : s.monto - s.comision; }
+function admPagoDe(s) { return s.pagado ? s.pagado.m : s.pago != null ? s.pago : admPagoTot(s); }
 function admSumaPago(l) { return l.reduce(function (n, s) { return n + admPagoDe(s); }, 0); }
 function admLimp(n) { return n + (n === 1 ? ' limpieza' : ' limpiezas'); }
 function admMarcarPago(lista, deshacer) {
@@ -2587,8 +2590,8 @@ function admMarcarPago(lista, deshacer) {
 /* Ingresos recibidos: solo las limpiezas con la casilla "Pago recibido" marcada en Historial (regla de Martin, 25-12-2026). */
 function recPintar() {
   var V = document.getElementById('adm-rec'), j = LG.admSv; if (!V || !j) return;
-  var si = 0, com = 0, falta = 0; (j.servicios || []).forEach(function (s) { if (s.cobrado) { si += s.monto; com += s.comision; } else if (srvHecha(s)) falta += s.monto; });
-  var C = admTorta(si, com, 'Ingresos recibidos'); C.id = 'adm-rec';
+  var si = 0, com = 0, falta = 0, imp = 0; (j.servicios || []).forEach(function (s) { if (s.cobrado) { si += s.monto; com += s.comision; imp += s.imp || 0; } else if (srvHecha(s)) falta += s.monto; });
+  var C = admTorta(si, com, 'Ingresos recibidos', imp); C.id = 'adm-rec';
   C.appendChild(admEl('p', j.ok ? 'Solo los que marcas como recibidos en Pagos o en Historial.' + (falta ? ' Por cobrar de limpiezas ya realizadas: ' + admPesos(falta) + '.' : '') : 'No se pudieron cargar los pagos.', 'adm-rec')); V.replaceWith(C);
 }
 /* Limpiezas de esta semana (lunes a domingo, hechas y agendadas) frente a las de la semana anterior completa. */
@@ -2782,10 +2785,10 @@ function lgAdminCargar(parcial) {
   admPost({ accion: 'adminListar' }).then(function (j) { if (!j) return; LG.admCu = j; admCuentas(); admServ(); });
 }
 /* Torta de ingresos: el total repartido entre la comisión de LimpIA y el pago a limpiadores. */
-function admTorta(total, com, titulo) {
-  total = Number(total) || 0; com = Number(com) || 0;
+function admTorta(total, com, titulo, imp) {
+  total = Number(total) || 0; com = Number(com) || 0; imp = Number(imp) || 0;
   var C = admEl('div', null, 'adm-torta'), T = admEl('div', null, 'adm-torta-t'), NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), ang = -Math.PI / 2;
-  var partes = [['Tu comisión', com, '#11806F'], ['Pago a limpiadores', total - com, '#E0A13A']];
+  var partes = [['Tu comisión', com, '#11806F'], ['Pago a limpiadores', total - com - imp, '#E0A13A']].concat(imp ? [['Impuesto', imp, '#7A5BB5']] : []);
   svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', titulo + ' ' + admPesos(total) + '. ' + partes.map(function (x) { return x[0] + ' ' + admPesos(x[1]); }).join('. '));
   function pieza(tag, at, color, txt) { var e = document.createElementNS(NS, tag), t = document.createElementNS(NS, 'title'); for (var k in at) e.setAttribute(k, at[k]); e.setAttribute('fill', color); t.textContent = txt; e.appendChild(t); svg.appendChild(e); }
@@ -2855,7 +2858,7 @@ function admUtilidad(j) {
   C.appendChild(nota);
 }
 function admStatsPintar(j) {
-  var r = j.reservas, c = j.cuentas, nu = LG.admNum || j.num || { l: '–', p: '–' }, g = document.getElementById('adm-stats'); g.textContent = ''; var tt = admEl('div', null, 'adm-tortas'); tt.appendChild(admTorta(r.ingresos, r.comision, 'Ingresos totales')); tt.appendChild(admTorta(r.ingresosProx, r.comisionProx, 'Ingresos próximos')); var rec = admEl('div', null, 'adm-torta'); rec.id = 'adm-rec'; rec.appendChild(admEl('h3', 'Ingresos recibidos')); rec.appendChild(admEl('p', 'Cargando…', 'adm-rec')); tt.appendChild(rec); g.appendChild(tt); recPintar(); var sm = admEl('div', null, 'adm-s sem'); sm.id = 'adm-sem'; sm.appendChild(admEl('span', 'Cargando…')); g.appendChild(sm); semPintar();
+  var r = j.reservas, c = j.cuentas, nu = LG.admNum || j.num || { l: '–', p: '–' }, g = document.getElementById('adm-stats'); g.textContent = ''; var tt = admEl('div', null, 'adm-tortas'); tt.appendChild(admTorta(r.ingresos, r.comision, 'Ingresos totales', r.imp)); tt.appendChild(admTorta(r.ingresosProx, r.comisionProx, 'Ingresos próximos', r.impProx)); var rec = admEl('div', null, 'adm-torta'); rec.id = 'adm-rec'; rec.appendChild(admEl('h3', 'Ingresos recibidos')); rec.appendChild(admEl('p', 'Cargando…', 'adm-rec')); tt.appendChild(rec); g.appendChild(tt); recPintar(); var sm = admEl('div', null, 'adm-s sem'); sm.id = 'adm-sem'; sm.appendChild(admEl('span', 'Cargando…')); g.appendChild(sm); semPintar();
   [['Reservas totales', r.total], ['Realizadas', r.pasadas], ['Próximas', r.proximas], ['Próx. 30 días', r.prox30], ['Horas de limpieza', r.horas], ['Limpiadores', nu.l, 'adm-st-l'], ['Propietarios', nu.p, 'adm-st-p'], ['Cuentas', c.total], ['Con disponibilidad', c.conDisp], ['Horas de equipo (14 días)', c.horasProx14]].forEach(function (x) { var s = admEl('div', null, 'adm-s'), b = admEl('b', String(x[1])); if (x[2]) b.id = x[2]; s.appendChild(b); s.appendChild(admEl('span', x[0])); g.appendChild(s); });
   var M = document.getElementById('adm-meses'); M.textContent = '';
   if (!j.meses.length) M.appendChild(admEl('p', 'Aún no hay reservas.', 'hint'));
@@ -3427,7 +3430,7 @@ function admCalPintar() {
     var link = function (txt, url) { if (!txt) return ''; var a = admEl('a', txt, 'lg-mapa'); a.href = url; return a; };
     c.appendChild(admEl('small', DIAS[f.getDay()].slice(0, 3) + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + ' · ' + s.fecha.slice(11) + (s.fin ? ' a ' + s.fin : ''))); c.appendChild(admEl('strong', s.titulo));
     if (s.personas > 1) { dato('Personas', '2'); dato('Limpiador 1', admSelLimp(s)); dato('Limpiador 2', admSelLimp(s, true)); } else dato('Limpiador', admSelLimp(s)); if (s.t > Date.now()) dato('Oferta', ofEstado(s)); dato('Cliente', s.nombre); dato('Teléfono', link(s.tel, 'tel:' + String(s.tel).replace(/[^\d+]/g, ''))); dato('Correo', link(s.correo, 'mailto:' + s.correo)); dato('Estacionamiento', s.estac); dato('Acceso', s.acceso); if ('llave' in s) dato('Llave o clave', admLlave(s)); if ('ent' in s) dato(s.ent ? entradaEt(s.ent.t) : 'Clave o retiro', entradaFila(s)); dato('Herramientas', s.herr); dato('Último huésped', s.huesped); dato('Extras', s.extras);
-    dato('Total', admPesos(s.monto)); dato('Tu comisión', admPesos(s.comision)); dato('Pago limpiador', admPesos(s.monto - s.comision) + (s.personas > 1 ? ' entre los dos' : '')); dato('Nota del pago', s.acuerdo);
+    dato('Total', admPesos(s.monto)); dato('Tu comisión', admPesos(s.comision)); dato('Impuesto', s.imp ? admPesos(s.imp) + ', para la boleta' : ''); dato('Pago limpiador', admPesos(admPagoTot(s)) + (s.personas > 1 ? ' entre los dos' : '')); dato('Nota del pago', s.acuerdo);
     var m = link('Ver en Google Maps', lgMapaUrl(s.titulo.replace(/\s*\([^()]*\)\s*$/, ''))); m.target = '_blank'; m.rel = 'noopener'; dato('Mapa', m);
     c.appendChild(D); var lt = admEl('button', 'Ver lista de tareas', 'linkbtn'); lt.type = 'button'; lt.addEventListener('click', function () { pautaAdmin(s); }); if (s.tf > Date.now()) { var ca = vivo(s); if (!ca) { ca = camAcciones(s, true); ca.insertBefore(lt, ca.firstChild); } c.appendChild(ca); } else c.appendChild(lt); L.appendChild(c);
   });
@@ -3840,15 +3843,15 @@ function ofEstado(s) {
 /* ===== Admin > Precios ===== */
 /* v: los vigentes; d: los que se están escribiendo; a: los anteriores al último cambio; m: referencias de la hoja Mercado; r: cómo se reparte el pago. Todo lo que se ve al lado de cada precio se calcula con d, antes de publicar. */
 var PRE = { ts: 0, v: null, d: null, niv: 'g' };
-var PRE_CAMPOS = TIPOS_P.map(function (k) { return { k: k, n: k.replace('-', 'D') + 'B', c: k.replace('-', 'D') + 'B', al: 'Precio base, ' + tipoTxt(+k.charAt(0), +k.charAt(2)), min: 15000, max: 300000, m: 100, en: 'pre-b' }; })
+var PRE_CAMPOS = TIPOS_P.map(function (k) { return { k: k, n: k.replace('-', 'D') + 'B', c: k.replace('-', 'D') + 'B', al: 'Precio base, ' + tipoTxt(+k.charAt(0), +k.charAt(2)), min: 17900, max: 300000, m: 100, en: 'pre-b' }; })
   .concat([['sarro', 'Sacar sarro', 'por baño'], ['oxido', 'Quitar óxido', 'por baño'], ['hongos', 'Quitar hongos', 'por baño'], ['repo', 'Reponer artículos', 'por baño'], ['sabanas', 'Lavar sábanas', 'por cama'], ['toallas', 'Lavar toallas', 'por persona'], ['terraza', 'Terraza o balcón', 'en un 2D2B, cambia con el tamaño']].map(function (x) { return { k: x[0], n: x[1], c: x[1], u: x[2], min: 0, max: 50000, m: 100, en: 'pre-x' }; }))
   .concat([['semi', 'Semiprofunda, 3 a 6 meses', 200], ['prof', 'Profunda, 6 meses o más', 300], ['sin', 'Sin amoblar', 60]].map(function (x) { return { k: x[0], n: x[1], c: x[1].split(',')[0], min: 0, max: x[2], m: 1, pct: 1, en: 'pre-p' }; }));
 function preTxt(c, n) { return c.pct ? n + '%' : clp(n); }
 function preMal(c) { var n = PRE.d[c.k]; return !(n >= c.min && n <= c.max); }
 function preNota(c) {
-  var d = PRE.d, n = d[c.k], R = PRE.r, p, b = d['2-2'];
-  if (preMal(c)) return c.pct ? 'Va de 0% a ' + c.max + '%' : c.min ? 'No puede bajar de ' + clp(c.min) + ', lo mínimo que recibe quien limpia' : 'Va de $0 a ' + clp(c.max);
-  if (c.en === 'pre-b') { p = n <= R.base ? Math.min(n, R.minimo) : R.minimo + Math.round((n - R.base) * R.limpiador); if (R.tope) p = Math.max(p, n - Math.round(n * R.tope)); return 'Tú ' + clp(n - p) + ', quien limpia ' + clp(p); }
+  var d = PRE.d, n = d[c.k], R = PRE.r, p, b = d['2-2'], t = CONFIG.impuesto / 100, s = n * (2 - t) / 2;
+  if (preMal(c)) return c.pct ? 'Va de 0% a ' + c.max + '%' : c.min ? 'No puede bajar de ' + clp(c.min) + ', para que quien limpia reciba su mínimo' : 'Va de $0 a ' + clp(c.max);
+  if (c.en === 'pre-b') { p = s <= R.base ? Math.min(s, R.minimo) : R.minimo + Math.round((s - R.base) * R.limpiador); if (R.tope) p = Math.max(p, s - Math.round(s * R.tope)); p = Math.max(R.minimo, Math.round(p * (2 - 2 * t) / (2 - t))); return 'Tú ' + clp(n - Math.round(n * t) - p) + ', quien limpia ' + clp(p) + ', impuesto ' + clp(n * t); }
   if (c.u) return c.u;
   if (c.k === 'sin') return 'En un 2D2B, ' + clp(Math.max(0, Math.min(Math.round(b * n / 10000) * 100, b - CONFIG.sinAmoblar.piso))) + ' menos. El precio base no baja de ' + clp(CONFIG.sinAmoblar.piso);
   return 'En un 2D2B, ' + clp(Math.round(b * n / 10000) * 100) + ' más';
