@@ -3224,12 +3224,18 @@ function prInit() {
 /* Dice si el limpiador recibió el aviso, para saber cuándo hay que avisarle a mano. */
 function admAviso(nm, a) {
   if (admYo(nm)) return 'Asignado a ti.';
-  if (!nm || !a) return 'Asignado.';
+  if (!nm) return 'Quedó sin nadie asignado.';
+  if (!a) return 'Asignado.';
   var push = a.push === 'ok';
   if (push && a.correo) return 'Asignado. Le avisamos a ' + nm + ' con una notificación y un correo.';
   if (push) return 'Asignado. Le avisamos a ' + nm + ' con una notificación.';
   if (a.correo) return 'Asignado. Le avisamos a ' + nm + ' por correo. ' + (a.push === 'sin_activar' ? 'Todavía no activa las notificaciones.' : 'La notificación no salió.');
   return 'Asignado, pero ' + nm + ' no recibió aviso: no tiene correo ni notificaciones activadas. Avísale tú.';
+}
+/* A quien le quitaste una limpieza que todavía no parte también le llega un aviso (desde el servidor v77). */
+function admQuitada(s, antes, nm, q) {
+  if (q === undefined || !antes || admYo(antes) || admNorm(antes) === admNorm(nm) || s.t <= Date.now()) return '';
+  return q ? ' A ' + antes + ' le avisamos que ya no la tiene.' : ' ' + antes + ' no recibió aviso de que ya no la tiene. Avísale tú.';
 }
 /* Los servicios y las cuentas se piden a la vez: se dibuja cuando están los dos. */
 /* Selector para asignar una limpieza. Lo usan Calendario e Historial. */
@@ -3242,7 +3248,7 @@ function admSelLimp(s, dos) {
   var sel = document.createElement('select'); sel.setAttribute('aria-label', s.personas > 1 ? 'Limpiador ' + (dos ? 2 : 1) + ' de 2' : 'Limpiador asignado');
   lista.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = admYo(n) ? 'Yo' : n || (s.personas > 1 ? 'Sin asignar (' + (dos ? 2 : 1) + ' de 2)' : 'Sin asignar'); sel.appendChild(o); });
   sel.value = admYo(s[cl]) ? 'Martín' : s[cl] || '';
-  sel.addEventListener('change', function () { var v = sel.value; sel.disabled = true; admPost({ accion: 'adminAsignar', id: s.id, limpiador: v, puesto: dos ? 2 : 1 }).then(function (r) { if (!r) return; if (r.ok) { if (admNorm(v) !== admNorm(s[cl])) s[cp] = null; s[cl] = v; } admServ(); admCuentas(); lgMsg('adm-msg', r.ok ? admAviso(v, r.aviso) : r.error === 'repetido' ? (admYo(v) ? 'Ya estás' : v + ' ya está') + ' en esta limpieza. Elige a otra persona.' : 'No se pudo asignar.', !!r.ok); }); });
+  sel.addEventListener('change', function () { var v = sel.value, antes = s[cl]; sel.disabled = true; admPost({ accion: 'adminAsignar', id: s.id, limpiador: v, puesto: dos ? 2 : 1 }).then(function (r) { if (!r) return; if (r.ok) { if (admNorm(v) !== admNorm(s[cl])) s[cp] = null; s[cl] = v; } admServ(); admCuentas(); lgMsg('adm-msg', r.ok ? admAviso(v, r.aviso) + admQuitada(s, antes, v, r.quitada) : r.error === 'repetido' ? (admYo(v) ? 'Ya estás' : v + ' ya está') + ' en esta limpieza. Elige a otra persona.' : 'No se pudo asignar.', !!r.ok); }); });
   return sel;
 }
 /* Bloquear días: 'yo' queda como evento 'Sin disponibilidad' en el Google Calendar de limpia.sbp; un limpiador o todo el equipo, en el servidor. */
