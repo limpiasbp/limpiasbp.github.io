@@ -729,7 +729,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-row .pgo > .hor-f { flex: 1 1 100%; min-width: 0; } .hor-d .lg-rango { max-width: 420px; } .hor-d .lg-rango select { flex: 1 1 0; min-width: 0; } @media (max-width: 480px) { .hor-f .lg-rango { margin-left: 0; } } .dsem-r { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; } .dsem-r small { flex: 1 1 auto; }
 .ac-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .ac-p { margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; } .ac-p[hidden], .ac-p .field[hidden] { display: none; } .ac-p h3 { margin: 0; font-size: 18px; }
 .ac-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ac-2 > .field:only-child, .ac-2 > .field[hidden] + .field { grid-column: 1 / -1; }
-.ac-d.blq { background-image: repeating-linear-gradient(135deg, rgba(22,58,45,.12) 0 2px, transparent 2px 7px); } .cal-leg i.d-blq { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); background-image: repeating-linear-gradient(135deg, rgba(22,58,45,.3) 0 2px, transparent 2px 5px); } .cal-leg span[hidden] { display: none; }
+.ac-d.blq { background-image: repeating-linear-gradient(135deg, rgba(22,58,45,.12) 0 2px, transparent 2px 7px); background-repeat: no-repeat; background-size: 100% var(--blq-h, 100%); background-position: 0 var(--blq-y, 0); } #view-login .ac-d.lib:disabled { opacity: 1; color: var(--ink); } .cal-leg i.d-blq { flex: none; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); background-image: repeating-linear-gradient(135deg, rgba(22,58,45,.3) 0 2px, transparent 2px 5px); } .cal-leg span[hidden] { display: none; }
 .cam { display: flex; flex-wrap: wrap; gap: 0 18px; } .cam-p { flex: 1 1 100%; margin: 6px 0 4px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); } .cam-p[hidden] { display: none; } .cam-p h4 { margin: 0 0 8px; font-size: 16px; } .cam-p .btn { margin-top: 12px; } .cam-p .his-p { margin-top: 10px; } .cam .hint { margin: 4px 0 0; } @media (max-width: 480px) { .cam-p .ac-2 { grid-template-columns: 1fr; } }
 .btn.peligro { background: #B4461A; color: #fff; }
 .icl { flex: 1 0 100%; font-size: 14px; } .icl-e { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; color: var(--accent-text); font-weight: 600; } .icl-e.mal { color: #A8430F; } .icl-e span::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: currentColor; } .icl .linkbtn { font-size: 14px; }
@@ -954,7 +954,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <div id="adm-sec-cal" hidden>
         <div class="lg-semana"><button type="button" class="lg-nav" id="ac-prev" aria-label="Mes anterior">‹</button><strong id="ac-mes"></strong><button type="button" class="lg-nav" id="ac-next" aria-label="Mes siguiente">›</button></div>
         <div class="ac-grid" id="ac-grid"></div>
-        <div class="cal-leg"><span><i class="d-disp"></i>Con limpiador y llave o clave</span><span><i class="d-limp"></i>Falta alguna de las dos</span><span id="ac-leg-b" hidden><i class="d-blq"></i>Bloqueado para todos</span></div>
+        <div class="cal-leg"><span><i class="d-disp"></i>Con limpiador y llave o clave</span><span><i class="d-limp"></i>Falta alguna de las dos</span><span id="ac-leg-b" hidden><i class="d-blq"></i><span id="ac-leg-bt">Bloqueado para todos</span></span></div>
         <div class="ac-acc"><button type="button" class="seg-b" id="ac-blq-go" aria-expanded="false" aria-controls="ac-blq">Bloquear días</button><button type="button" class="seg-b" id="ac-nueva">Nueva limpieza</button></div>
         <div class="ac-p" id="ac-blq" hidden></div>
         <div class="ac-av" id="ac-av" role="status" hidden></div>
@@ -3408,17 +3408,24 @@ function admCalPintar() {
   document.getElementById('ac-prev').disabled = AC.mes <= -3; document.getElementById('ac-next').disabled = AC.mes >= 4;
   G.textContent = ''; L.textContent = ''; admSalPintar();
   if (!j || !j.ok) { L.appendChild(admEl('p', j ? 'No se pudieron cargar las limpiezas.' : 'Cargando las limpiezas…', 'hint')); return; }
-  var mes = j.servicios.filter(function (s) { return s.fecha.slice(0, 7) === pre; }).sort(function (a, b) { return a.t - b.t; }), n = new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate(), i, hayB = false;
+  var mes = j.servicios.filter(function (s) { return s.fecha.slice(0, 7) === pre; }).sort(function (a, b) { return a.t - b.t; }), n = new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate(), i, hayB = false, parte = [];
   ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function (x) { G.appendChild(admEl('span', x)); });
   for (i = (ref.getDay() + 6) % 7; i > 0; i--) G.appendChild(admEl('div'));
   for (i = 1; i <= n; i++) (function (k, d) {
     var sv = mes.filter(function (s) { return s.fecha.slice(0, 10) === k; }), b = admEl('button', String(d), 'ac-d' + (sv.length ? ' con' : '') + (k === hoy ? ' hoy' : '') + (k === AC.dia ? ' sel' : '')), p = admEl('span');
-    var bq = (BLQ.L || []).some(function (x) { return x.q === 'todos' && x.d <= k && k <= x.h; }); if (bq) { hayB = true; b.classList.add('blq'); }
-    b.type = 'button'; b.disabled = !sv.length; b.setAttribute('aria-pressed', String(k === AC.dia)); b.setAttribute('aria-label', d + ' de ' + MESES[ref.getMonth()] + ': ' + (sv.length ? sv.length + (sv.length === 1 ? ' limpieza' : ' limpiezas') : 'sin limpiezas') + (bq ? ', bloqueado para todos' : ''));
+    var bs = (BLQ.L || []).filter(function (x) { return x.q === 'todos' && x.d <= k && k <= x.h; }), bq = bs.length > 0, A0 = CONFIG.horario.abre, Z0 = CONFIG.horario.cierra, bt = '';
+    if (bq) {
+      hayB = true; b.classList.add('blq');
+      /* Si solo una parte del día está bloqueada, se raya esa parte: arriba la mañana, abajo la tarde. */
+      var a0 = Math.max(A0, Math.min.apply(null, bs.map(function (x) { return x.a; }))), z0 = Math.min(Z0, Math.max.apply(null, bs.map(function (x) { return x.b; }))), y = a0 - A0, alto = z0 - a0, todo = Z0 - A0;
+      if (alto > 0 && alto < todo) { b.style.setProperty('--blq-h', alto / todo * 100 + '%'); b.style.setProperty('--blq-y', y / (todo - alto) * 100 + '%'); bt = z0 >= Z0 ? 'desde las ' + hhmm(a0) : a0 <= A0 ? 'hasta las ' + hhmm(z0) : 'de ' + hhmm(a0) + ' a ' + hhmm(z0); parte.push('el ' + d + ', solo ' + bt); }
+    }
+    if (k >= hoy && !(bq && !bt)) b.classList.add('lib');
+    b.type = 'button'; b.disabled = !sv.length; b.setAttribute('aria-pressed', String(k === AC.dia)); b.setAttribute('aria-label', d + ' de ' + MESES[ref.getMonth()] + ': ' + (sv.length ? sv.length + (sv.length === 1 ? ' limpieza' : ' limpiezas') : 'sin limpiezas') + (bq ? ', bloqueado para todos' + (bt ? ' ' + bt : '') : ''));
     sv.slice(0, 4).forEach(function (s) { var o = admEl('i', null, admLista(s) ? '' : 'sin'); o.dataset.srv = s.id; p.appendChild(o); }); b.appendChild(p);
     b.addEventListener('click', function () { AC.dia = AC.dia === k ? null : k; admCalPintar(); }); G.appendChild(b);
   })(pre + '-' + pad(i), i);
-  document.getElementById('ac-leg-b').hidden = !hayB;
+  document.getElementById('ac-leg-b').hidden = !hayB; document.getElementById('ac-leg-bt').textContent = 'Bloqueado para todos' + (parte.length ? ' (' + parte.join('; ') + ')' : '');
   var ver = AC.dia ? mes.filter(function (s) { return s.fecha.slice(0, 10) === AC.dia; }) : mes, T = admEl('div', null, 'ac-top');
   T.appendChild(admEl('h3', (AC.dia ? DIAS[deClave(AC.dia).getDay()] + ' ' + Number(AC.dia.slice(8)) + ' de ' : 'Limpiezas de ') + MESES[ref.getMonth()] + ' (' + ver.length + ')', 'adm-h'));
   if (AC.dia) { var t = admEl('button', 'Ver todo el mes', 'linkbtn'); t.type = 'button'; t.addEventListener('click', function () { AC.dia = null; admCalPintar(); }); T.appendChild(t); }
