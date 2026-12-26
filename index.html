@@ -1328,7 +1328,7 @@ window.addEventListener('unhandledrejection', function (e) { var x = e.reason; i
 var CONFIG = {
   /* Referencia de mercado propia, por tamaño. Se fija en $45.000 para un 2D2B (unos 65 m²) y se escala por los m² estimados. Ver el estudio de respaldo. Precio provisorio de temporada baja. */
   promedio2D2B: 45000,
-  /* Solo fija cuánto sube el precio cuando van 2 personas. El reparto real entre LimpIA y los limpiadores lo calcula el servidor (reparto_ en WebApp.gs): por persona, los primeros $17.000 dejan $15.000 al limpiador, y de lo que pasa de ahí 55% es del limpiador y 45% de LimpIA. */
+  /* Solo fija cuánto sube el precio cuando van 2 personas. El reparto real entre LimpIA y los limpiadores lo calcula el servidor (reparto_ en WebApp.gs): por persona, los primeros $17.000 dejan $15.000 al limpiador, y de lo que pasa de ahí 55% es del limpiador y 45% de LimpIA, que nunca recibe más del 30% del total. */
   reparto: { tramos: [ { hasta: 20000, pct: 15 }, { hasta: 35000, pct: 25 }, { hasta: Infinity, pct: 30 } ], pagoMinimo: 15000 },
   /* Cobertura. Sectores donde se atiende (atiende: true) y donde no. Decisión de Martín según su conocimiento de cada sector, no una cifra; algunos sectores no tienen datos de seguridad. Ver el estudio de respaldo. */
   cobertura: { sectores: [
@@ -3843,7 +3843,7 @@ function preMal(c) { var n = PRE.d[c.k]; return !(n >= c.min && n <= c.max); }
 function preNota(c) {
   var d = PRE.d, n = d[c.k], R = PRE.r, p, b = d['2-2'];
   if (preMal(c)) return c.pct ? 'Va de 0% a ' + c.max + '%' : c.min ? 'No puede bajar de ' + clp(c.min) + ', lo mínimo que recibe quien limpia' : 'Va de $0 a ' + clp(c.max);
-  if (c.en === 'pre-b') { p = n <= R.base ? Math.min(n, R.minimo) : R.minimo + Math.round((n - R.base) * R.limpiador); return 'Tú ' + clp(n - p) + ', quien limpia ' + clp(p); }
+  if (c.en === 'pre-b') { p = n <= R.base ? Math.min(n, R.minimo) : R.minimo + Math.round((n - R.base) * R.limpiador); if (R.tope) p = Math.max(p, n - Math.round(n * R.tope)); return 'Tú ' + clp(n - p) + ', quien limpia ' + clp(p); }
   if (c.u) return c.u;
   if (c.k === 'sin') return 'En un 2D2B, ' + clp(Math.max(0, Math.min(Math.round(b * n / 10000) * 100, b - CONFIG.sinAmoblar.piso))) + ' menos. El precio base no baja de ' + clp(CONFIG.sinAmoblar.piso);
   return 'En un 2D2B, ' + clp(Math.round(b * n / 10000) * 100) + ' más';
