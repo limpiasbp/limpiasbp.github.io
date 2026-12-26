@@ -134,6 +134,31 @@ button, input, select { font: inherit; color: inherit; }
 .pau .ex { margin: 3px 0; background: #FDF1E6; } .pau em { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #FDE6D6; color: #A8430F; font-size: 12px; font-style: normal; font-weight: 700; }
 .pau .hint { margin: 14px 0 0; }
 @media (prefers-reduced-motion: reduce) { .pau *, .pau *::before, .pau *::after { transition: none !important; animation: none !important; } }
+/* Instrucciones de aseo */
+.iad { margin-top: 20px; border: 1px solid var(--accent); border-radius: 14px; background: #fff; } .iad:first-child { margin-top: 14px; }
+.iad summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; font-family: var(--font-display); font-size: 18px; font-weight: 700; cursor: pointer; list-style: none; } .iad summary::-webkit-details-marker { display: none; }
+.iad summary::after { content: ''; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border: solid var(--accent-text); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s ease; } .iad[open] summary::after { margin-top: 5px; transform: rotate(225deg); }
+.iad ol { margin: 0; padding: 0 16px; list-style: none; counter-reset: iad; } .iad li { position: relative; padding: 0 0 12px 38px; font-size: 15px; line-height: 1.4; counter-increment: iad; }
+.iad li::before { content: counter(iad); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; font-weight: 700; line-height: 26px; text-align: center; }
+.iad p { margin: 0 16px 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-size: 15px; line-height: 1.4; } .iad .hint { margin: 0 16px 12px; padding: 0; background: none; font-size: 14px; } .iad > a { display: inline-block; margin: 0 16px 14px; color: var(--accent-text); font-size: 15px; font-weight: 700; text-underline-offset: 3px; }
+/* ARA, ayuda con manchas */
+.ara-c { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 18px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 14px; background: var(--accent-soft); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; } .ara-c:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(20, 50, 40, .12); } .ara-c[hidden] { display: none; }
+.ara-c svg, .ara-n svg { flex: none; width: 40px; height: 40px; } .ara-c strong { display: block; font-size: 16px; } .ara-c small { display: block; margin-top: 1px; color: var(--muted); font-size: 14px; line-height: 1.35; } .ara-c::after { content: ''; flex: none; width: 9px; height: 9px; margin: 0 4px 0 auto; border: solid var(--accent-text); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+#ara .hint { margin: 2px 0 0; } #ara .hint .linkbtn { padding: 0 0 0 8px; font-size: 14px; }
+#ara .lg-top { flex-wrap: nowrap; } #ara-x { flex: none; } .ara-n { display: flex; align-items: center; gap: 10px; min-width: 0; } .ara-n svg { width: 36px; height: 36px; } .ara-n p { font-size: 14px; color: var(--muted); }
+.ara-u { width: fit-content; max-width: 86%; margin: 16px 0 0 auto; padding: 10px 12px; border-radius: 14px 14px 4px 14px; background: var(--accent-soft); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; animation: selIn .2s ease; } .ara-u img { display: block; width: 132px; max-width: 100%; border-radius: 10px; } .ara-u img + span { display: block; margin-top: 6px; }
+.ara-r { margin-top: 14px; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; background: #FBF9F4; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; animation: selIn .25s ease; } .ara-r h3 { font-size: 18px; } .ara-r h4 { margin: 14px 0 6px; font-size: 14px; color: var(--accent-text); } .ara-r > p { margin-top: 6px; }
+.ara-r ol { margin: 0; padding: 0; list-style: none; counter-reset: ara; } .ara-r li { position: relative; padding: 0 0 10px 34px; counter-increment: ara; } .ara-r li::before { content: counter(ara); position: absolute; left: 0; top: -1px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 700; line-height: 24px; text-align: center; }
+.ara-r em { display: table; margin-top: 5px; padding: 3px 11px; border-radius: 999px; background: #FDE6D6; color: #A8430F; font-size: 13px; font-style: normal; font-weight: 700; } .ara-us { display: flex; flex-wrap: wrap; gap: 6px; } .ara-us span { padding: 4px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; font-weight: 600; }
+.ara-cu { margin: 2px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--warn-soft); color: #5E4A22; font-size: 14px; } .ara-cu span { display: block; } .ara-cu span + span { margin-top: 3px; } .ara-cu a, .ara-ur a { color: inherit; font-weight: 700; white-space: nowrap; }
+.ara-ur { margin: 0 0 12px; padding: 14px 16px; border-left: 5px solid #C0392B; border-radius: 12px; background: #FBE3DF; color: #7E1F14; } .ara-ur strong { display: block; margin-bottom: 2px; font-size: 17px; } .ara-ur a { display: inline-block; margin-top: 8px; white-space: normal; }
+.ara-q { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; } .ara-q > span { flex: 1 1 100%; font-weight: 700; } .ara-q button { padding: 9px 14px; border: 1px solid var(--accent); border-radius: 999px; background: #fff; color: var(--accent-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; } .ara-q button:disabled { opacity: .5; cursor: default; }
+.ara-q .ara-w { margin: 0; } .ara-r .ara-w { margin-top: 12px; } .ara-w { display: inline-block; color: var(--accent-text); font-weight: 700; text-underline-offset: 3px; }
+.ara-p { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted); font-size: 15px; } .ara-p i { flex: none; width: 18px; height: 18px; border: 3px solid var(--accent-soft); border-top-color: var(--accent-text); border-radius: 50%; animation: araGira .9s linear infinite; } @keyframes araGira { to { transform: rotate(360deg); } }
+#ara-f { margin-top: 14px; } #ara-f[hidden] { display: none; } #ara-f label { display: block; font-size: 15px; font-weight: 600; } .ara-ch { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; } .ara-ch[hidden] { display: none; } .ara-ch button { padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: #F6F2E9; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; } .ara-ch button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+#ara-in { position: absolute; width: 1px; height: 1px; opacity: 0; } #ara-f .ara-fo { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 10px 14px; border: 2px dashed var(--accent); border-radius: 14px; background: #fff; color: var(--accent-text); cursor: pointer; } .ara-fo svg { flex: none; width: 24px; height: 24px; } .ara-fo img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; } #ara-in:focus-visible + .ara-fo { outline: 3px solid var(--accent); outline-offset: 2px; }
+#ara-f .ara-fo + .hint { margin: 6px 0 12px; } #ara-fh[hidden] + label { margin-top: 14px; } #ara-t { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: #F6F2E9; color: var(--ink); font: inherit; line-height: 1.35; resize: vertical; } #ara-t:focus { border-color: var(--accent); outline: none; } #ara-f .btn { margin-top: 12px; } #ara-m { margin-top: 10px; } .ara-pie { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .ara-u, .ara-r { animation: none; } .ara-p i { animation-duration: 3s; } .iad summary::after, .ara-c { transition: none; } }
 #op-sinam { grid-column: 1 / -1; margin: 0; }
 .lg-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; }
 .lg-sub h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
@@ -1017,6 +1042,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
   <div class="bco-av" id="hor-av" hidden><span>Aún no marcas tu horario. Sin él no te podemos ofrecer limpiezas.</span><button type="button" class="linkbtn" id="hor-av-go">Marcarlo</button></div>
   <div class="bco-av" id="bco-av" hidden><span>Faltan tus datos bancarios para transferirte tu parte.</span><button type="button" class="linkbtn" id="bco-av-go">Agregarlos</button></div>
   <div id="lg-push" style="margin:0 0 14px"><button type="button" class="btn" id="lg-push-btn" hidden>Activar notificaciones</button><p class="hint" id="lg-push-nota" style="margin-top:6px"></p></div>
+  <div id="ara-pan"></div>
   
         <div class="adm-grid" id="lg-st-res"></div>
         <h3 class="adm-h">Historial</h3><div id="lg-st-ser"></div>
@@ -1267,6 +1293,14 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 <dialog class="ld" id="of" aria-labelledby="of-tit"><div class="lg-top"><h2 id="of-tit">¿Puedes hacer esta limpieza?</h2><button type="button" class="linkbtn" id="of-x">Cerrar</button></div><div id="of-cuerpo"></div></dialog>
 <dialog class="ld" id="cb" aria-labelledby="cb-tit"><div class="lg-top"><h2 id="cb-tit">¿Ya te pagaron?</h2><button type="button" class="linkbtn" id="cb-x">Cerrar</button></div><div id="cb-cuerpo"></div></dialog>
 <dialog class="ld" id="bj" aria-labelledby="bj-tit"><div class="lg-top"><h2 id="bj-tit">Correos de LimpIA</h2><button type="button" class="linkbtn" id="bj-x">Cerrar</button></div><div id="bj-cuerpo"></div></dialog>
+<dialog class="ld" id="ara" aria-labelledby="ara-tit"><div class="lg-top"><div class="ara-n"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#11806F"/><path d="M20 8.5c4.6 5.6 7.4 9.4 7.4 13.1a7.4 7.4 0 0 1-14.8 0c0-3.7 2.8-7.5 7.4-13.1z" fill="#fff"/><path d="M20 15.6l1.3 3.1 3.1 1.3-3.1 1.3-1.3 3.1-1.3-3.1-3.1-1.3 3.1-1.3z" fill="#11806F"/></svg><div><h2 id="ara-tit">ARA</h2><p>Te ayuda con manchas difíciles</p></div></div><button type="button" class="linkbtn" id="ara-x">Cerrar</button></div>
+  <div id="ara-chat" role="log" aria-live="polite"></div>
+  <form id="ara-f"><div class="ara-ch" id="ara-ch" role="group" aria-label="Tipo de mancha"></div>
+    <input type="file" id="ara-in" accept="image/*"><label class="ara-fo" for="ara-in" id="ara-fo"></label><p class="hint" id="ara-fh">Que salga solo la mancha, sin personas ni documentos.</p>
+    <label for="ara-t" id="ara-tl">¿Qué es y qué has probado?</label><textarea id="ara-t" rows="3" maxlength="600"></textarea>
+    <button type="submit" class="btn" id="ara-go">Preguntarle a ARA</button></form>
+  <p class="lg-msg" id="ara-m" role="status"></p>
+  <p class="ara-pie">ARA es una inteligencia artificial y puede equivocarse. Si algo no te calza, no lo hagas y pregúntale a Martín.</p></dialog>
 <dialog class="ld" id="cd" aria-labelledby="cd-tit"><div class="lg-top"><h2 id="cd-tit">Emitir certificado</h2><button type="button" class="linkbtn" id="cd-x">Cerrar</button></div><div id="cd-cuerpo"></div></dialog>
 <script>
 /* Si algo falla en la app, le avisa al servidor sin datos personales: qué falló, en qué pantalla, qué equipo y qué versión. Va aparte y primero, para enterarse aunque lo de abajo no alcance a cargar. */
@@ -2265,7 +2299,7 @@ try { ['l', 'a', 'p'].forEach(function (k) { localStorage.removeItem('limpia_c_'
 function lgGuardarCred(id, clave) { try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) navigator.credentials.store(new PasswordCredential({ id: id, password: clave })); } catch (e) {} }
 function lgMsg(id, txt, ok) { var el = document.getElementById(id); el.textContent = txt || ''; el.classList.toggle('ok', !!ok); }
 function lgGuardarToken(t) {
-  if (t !== LG.token) { cacheBorrar('l'); LG.servs = []; LG.st = null; LG.stTs = 0; LG.of = null; ofAviso(); LG.dispVieja = false; bcoLimpiar(); ['lg-st-res', 'lg-st-ser', 'lg-st-nota'].forEach(function (id) { document.getElementById(id).textContent = ''; }); }
+  if (t !== LG.token) { cacheBorrar('l'); araBorra(); document.getElementById('ara-pan').textContent = ''; LG.servs = []; LG.st = null; LG.stTs = 0; LG.of = null; ofAviso(); LG.dispVieja = false; bcoLimpiar(); ['lg-st-res', 'lg-st-ser', 'lg-st-nota'].forEach(function (id) { document.getElementById(id).textContent = ''; }); }
   LG.token = t; try { if (t) localStorage.setItem('limpia_tok', t); else localStorage.removeItem('limpia_tok'); } catch (e) {} }
 function lgModo(m) {
   LG.modo = m;
@@ -2492,7 +2526,7 @@ function lgConfirmar(e) {
     else lgMsg('lg-msg', LG_ERR[(j && j.error) || 'datos'] || 'No se pudo confirmar. Reintenta.');
   });
 }
-function lgAdminToken(t) { if ((t || null) !== LG.admin) { cacheBorrar('a'); cacheBorrar('u'); LG.admCu = LG.admSv = LG.admNum = LG.admHor = LG.aj = null; AJ_TS = 0; AC.dia = null; BLQ.L = null; BLQ.ts = 0; document.getElementById('ac-blq').hidden = true; admCalPintar(); } LG.admin = t || null; LG.admCargado = false; try { if (t) localStorage.setItem('limpia_adm', t); else localStorage.removeItem('limpia_adm'); } catch (e) {} }
+function lgAdminToken(t) { if ((t || null) !== LG.admin) { araBorra(); cacheBorrar('a'); cacheBorrar('u'); LG.admCu = LG.admSv = LG.admNum = LG.admHor = LG.aj = null; AJ_TS = 0; AC.dia = null; BLQ.L = null; BLQ.ts = 0; document.getElementById('ac-blq').hidden = true; admCalPintar(); } LG.admin = t || null; LG.admCargado = false; try { if (t) localStorage.setItem('limpia_adm', t); else localStorage.removeItem('limpia_adm'); } catch (e) {} }
 function admEl(tag, txt, cls) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
 function telVer(t) { var r = restoTel(t || ''); return r.length === 8 ? formatoTel(r) : t; }
 function admPesos(n) { return '$' + Number(n || 0).toLocaleString('es-CL'); }
@@ -3021,8 +3055,8 @@ function lgMapaUrl(depto) {
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(dir + ', Región de Coquimbo, Chile');
 }
 /* Notificaciones push (OneSignal) para limpiadores */
-var PUSH_F = null, PUSH_L = null;
-try { var _qs = new URLSearchParams(location.search); if (/^\d{4}-\d{2}-\d{2}$/.test(_qs.get('f') || '') && _qs.get('limp')) { PUSH_F = _qs.get('f'); PUSH_L = _qs.get('limp'); } } catch (e) {}
+var PUSH_F = null, PUSH_L = null, PUSH_I = false;
+try { var _qs = new URLSearchParams(location.search); if (/^\d{4}-\d{2}-\d{2}$/.test(_qs.get('f') || '') && _qs.get('limp')) { PUSH_F = _qs.get('f'); PUSH_L = _qs.get('limp'); PUSH_I = _qs.get('ins') === '1'; } } catch (e) {}
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 (function () { var s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s); })();
 OneSignalDeferred.push(function (OS) { OS.init({ appId: 'c5260e46-9101-499a-a117-b26bdf46777f', serviceWorkerPath: 'OneSignalSDKWorker.js', notifyButton: { enable: false } }); });
@@ -3682,12 +3716,12 @@ function pagMio(editar) {
 }
 document.getElementById('pag-av-go').addEventListener('click', function () { var x = document.getElementById('mio-titular'); if (x) { x.scrollIntoView({ block: 'center' }); x.focus(); } });
 function ajPintar() {
-  var a = LG.aj, pl = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'], L = { 'aj-pro': [['cobro', 'Cobro semanal', 'Los ' + pl[(a && a.dia || 1) - 1] + ' a las 18:00, un solo correo por cliente con todo lo hecho hasta el día anterior y sin pagar, los comprobantes y tus datos para transferir.'], ['entrada', 'Pedir la llave o la clave', 'Un día antes, solo si todavía falta.'], ['salidas', 'Proponer una limpieza cuando se va un huésped', 'Tres días antes, si el depto tiene conectado su calendario de Airbnb o Booking y esa salida no tiene limpieza.'], ['resena', 'Pedir una reseña en Google', 'Un solo correo por cliente, dos semanas después de su primera limpieza. También le ofrece reservar de nuevo con sus datos puestos. Si reservó sin correo, te llega a ti el mensaje listo para WhatsApp.']], 'aj-equ': [['asignar', 'Asignar solo', 'Una limpieza sin nadie asignado se le ofrece por correo a quien tenga ese horario libre, de a una persona: primero a quien acumula más horas trabajadas con LimpIA. Si no puede, o no responde en 4 horas (menos si queda poco), pasa a la siguiente. Si nadie la toma, te llega a ti.']], 'aj-mio': [['pago', 'Avisarme antes de cobrar y si no pagan', 'El día del cobro a las 9:00, la lista de a quién se cobra. Tres días después, quién sigue debiendo. Y si una limpieza terminó sin nadie asignado, quién la hizo.'], ['entrega', 'Recordarme entregar una llave', 'Un día antes, si la tiene alguien que no es quien limpia.'], ['viernes', 'Cuentas de la semana', 'Los viernes desde las 18:00: a quién transferir, quién te debe y qué boletas faltan.'], ['insumos', 'Cuándo comprar insumos', 'Desde las 9:00, si algo no alcanza para las limpiezas de los próximos 7 días.'], ['nadie', 'Limpieza sin nadie asignado', 'Un día antes.']] };
+  var a = LG.aj, pl = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'], L = { 'aj-pro': [['cobro', 'Cobro semanal', 'Los ' + pl[(a && a.dia || 1) - 1] + ' a las 18:00, un solo correo por cliente con todo lo hecho hasta el día anterior y sin pagar, los comprobantes y tus datos para transferir.'], ['entrada', 'Pedir la llave o la clave', 'Un día antes, solo si todavía falta.'], ['salidas', 'Proponer una limpieza cuando se va un huésped', 'Tres días antes, si el depto tiene conectado su calendario de Airbnb o Booking y esa salida no tiene limpieza.'], ['resena', 'Pedir una reseña en Google', 'Un solo correo por cliente, dos semanas después de su primera limpieza. También le ofrece reservar de nuevo con sus datos puestos. Si reservó sin correo, te llega a ti el mensaje listo para WhatsApp.']], 'aj-equ': [['asignar', 'Asignar solo', 'Una limpieza sin nadie asignado se le ofrece por correo a quien tenga ese horario libre, de a una persona: primero a quien acumula más horas trabajadas con LimpIA. Si no puede, o no responde en 4 horas (menos si queda poco), pasa a la siguiente. Si nadie la toma, te llega a ti.'], ['instr', 'Instrucciones de aseo', '15 minutos antes de cada limpieza, a quien la hace: por dónde partir, los videos de cada espacio, las fotos de lo roto o manchado y que se cuide. Llega como notificación y por correo.'], ['ara', 'ARA, ayuda con manchas', 'El limpiador manda una foto de una mancha y ARA le explica cómo sacarla. Cada consulta queda en la hoja “ARA” de LimpIA Operaciones, sin la foto.']], 'aj-mio': [['pago', 'Avisarme antes de cobrar y si no pagan', 'El día del cobro a las 9:00, la lista de a quién se cobra. Tres días después, quién sigue debiendo. Y si una limpieza terminó sin nadie asignado, quién la hizo.'], ['entrega', 'Recordarme entregar una llave', 'Un día antes, si la tiene alguien que no es quien limpia.'], ['viernes', 'Cuentas de la semana', 'Los viernes desde las 18:00: a quién transferir, quién te debe y qué boletas faltan.'], ['insumos', 'Cuándo comprar insumos', 'Desde las 9:00, si algo no alcanza para las limpiezas de los próximos 7 días.'], ['nadie', 'Limpieza sin nadie asignado', 'Un día antes.']] };
   if (a) Object.keys(L).forEach(function (id) { L[id] = L[id].filter(function (x) { return x[0] in a.on; }); }); // un servidor anterior no conoce los más nuevos
   Object.keys(L).forEach(function (id) {
     var C = document.getElementById(id); C.textContent = ''; if (!a) { C.appendChild(admEl('p', 'Cargando…', 'pag-m')); return; }
     L[id].forEach(function (x) {
-      var l = admEl('label', null, 'aj-i'), t = admEl('span'), i = admEl('input'); i.type = 'checkbox'; i.setAttribute('role', 'switch'); i.checked = !!a.on[x[0]]; t.appendChild(admEl('strong', x[1])); t.appendChild(admEl('small', x[2])); l.appendChild(t); l.appendChild(i); C.appendChild(l); if (x[0] === 'cobro') ajDia(C, a);
+      var l = admEl('label', null, 'aj-i'), t = admEl('span'), i = admEl('input'); i.type = 'checkbox'; i.setAttribute('role', 'switch'); i.checked = !!a.on[x[0]]; t.appendChild(admEl('strong', x[1])); t.appendChild(admEl('small', x[2])); l.appendChild(t); l.appendChild(i); C.appendChild(l); if (x[0] === 'cobro') ajDia(C, a); if (x[0] === 'ara' && a.on.ara) C.appendChild(araTarjeta());
       i.addEventListener('change', function () {
         i.disabled = true; admPost({ accion: 'adminAviso', k: x[0], si: i.checked ? 1 : 0 }).then(function (j) {
           i.disabled = false; if (j && j.ok) { LG.aj = j; i.checked = !!j.on[x[0]]; lgMsg('aj-msg', '“' + x[1] + '” quedó ' + (i.checked ? 'encendido.' : 'apagado.'), true); ajPintar(); pagPintar(); return; }
@@ -4091,7 +4125,7 @@ function pautaDe(s) {
 function pautaVer(s) {
   var k = 'limpia_pauta_' + s.id, M = {}, G = pautaDe(s), W = admEl('div', null, 'pau'), n = 0, T = admEl('div', null, 'pau-top'), av = admEl('span'), ba = admEl('div', null, 'pau-b'), bi = admEl('i'), GR = [], fin = admEl('p', '¡Todo listo! Avisa si encontraste daños o faltantes.', 'pau-fin');
   try { M = JSON.parse(localStorage.getItem(k)) || {}; } catch (e) {}
-  ba.setAttribute('aria-hidden', 'true'); ba.appendChild(bi); T.appendChild(admEl('h3', 'Qué hay que hacer')); T.appendChild(av); var A = admEl('div', null, 'pau-av'); A.appendChild(admEl('strong', '¿Algo roto o manchado?')); A.appendChild(admEl('span', s.admin ? 'Los limpiadores deben enviarte fotos de cortinas, cubrecamas, sábanas, almohadas, etc. que encuentren rotas o manchadas.' : 'Si encuentras cortinas, cubrecamas, sábanas, almohadas, etc. rotas o manchadas, envíale fotos a Martín.')); if (!s.admin) { var wa = admEl('a', 'Enviar fotos por WhatsApp'); wa.href = 'https://wa.me/56944100640?text=' + encodeURIComponent('Hola Martín, encontré algo roto o manchado en ' + (s.depto || 'el departamento') + '. Te envío las fotos.'); wa.target = '_blank'; wa.rel = 'noopener'; A.appendChild(wa); } W.appendChild(A); W.appendChild(T); W.appendChild(ba);
+  ba.setAttribute('aria-hidden', 'true'); ba.appendChild(bi); T.appendChild(admEl('h3', 'Qué hay que hacer')); T.appendChild(av); var A = admEl('div', null, 'pau-av'); A.appendChild(admEl('strong', '¿Algo roto o manchado?')); A.appendChild(admEl('span', s.admin ? 'Los limpiadores deben enviarte fotos de cortinas, cubrecamas, sábanas, almohadas, etc. que encuentren rotas o manchadas.' : 'Si encuentras cortinas, cubrecamas, sábanas, almohadas, etc. rotas o manchadas, envíale fotos a Martín.')); if (!s.admin) { var wa = admEl('a', 'Enviar fotos por WhatsApp'); wa.href = 'https://wa.me/56944100640?text=' + encodeURIComponent('Hola Martín, encontré algo roto o manchado en ' + (s.depto || 'el departamento') + '. Te envío las fotos.'); wa.target = '_blank'; wa.rel = 'noopener'; A.appendChild(wa); } W.appendChild(A); if (s.admin || araHay()) W.appendChild(araTarjeta()); W.appendChild(T); W.appendChild(ba);
   var cuenta = function () { var h = W.querySelectorAll('input:checked').length; av.textContent = h + ' de ' + n; bi.style.width = (n ? h * 100 / n : 0) + '%'; fin.hidden = h < n; GR.forEach(function (x) { x[0].classList.toggle('ok', !x[1].querySelector('input:not(:checked)')); }); };
   G.forEach(function (g) {
     var H = admEl('h4', g.t), U = admEl('ul'); W.appendChild(H); GR.push([H, U]);
@@ -4105,29 +4139,130 @@ function pautaVer(s) {
   fin.setAttribute('role', 'status'); W.appendChild(fin); W.appendChild(admEl('p', 'Lo que no aparece en esta lista no está contratado.', 'hint')); cuenta();
   return W;
 }
+/* Instrucciones de aseo: texto aprobado por Martín el 25-12-2026. Es el mismo del aviso que llega 15 minutos antes (INSTR en WebApp.gs): si cambia uno, cambiar el otro. */
+var INSTR = [['Parte por la habitación de más al fondo', ' y avanza hacia la salida.'],
+  ['Apenas termines cada espacio, graba un video', ' que muestre cómo quedó, sin hablar. Mándaselo al tiro a Martín por WhatsApp: él se lo envía al propietario, que así alcanza a avisar un detalle antes de que te vayas.'],
+  ['Sácale una foto a todo lo roto o manchado', ' (lo sucio no cuenta) y mándasela a Martín. No lo botes: él le pregunta al propietario si se bota o se deja.']];
+var INSTR_FIN = ['Lo más importante eres tú.', ' No te exijas de más ni te arriesgues a una lesión o un accidente. Si algo pesa mucho, está muy alto o te parece peligroso, no lo hagas y avísale a Martín.'];
+function insVer(abierta, admin) {
+  var D = admEl('details', null, 'iad'), O = admEl('ol'), F = admEl('p'), a = admEl('a', 'Abrir el WhatsApp de Martín'), pon = function (e, t) { e.appendChild(admEl('strong', t[0])); e.appendChild(document.createTextNode(t[1])); return e; };
+  D.open = !!abierta; D.appendChild(admEl('summary', 'Instrucciones de aseo')); if (admin) D.appendChild(admEl('p', 'Le llegan a cada limpiador 15 minutos antes de su limpieza.', 'hint'));
+  INSTR.forEach(function (t) { O.appendChild(pon(admEl('li'), t)); }); D.appendChild(O); D.appendChild(pon(F, INSTR_FIN));
+  if (!admin) { a.href = 'https://wa.me/56944100640'; a.target = '_blank'; a.rel = 'noopener'; D.appendChild(a); }
+  return D;
+}
+/* ===== ARA: ayuda con manchas difíciles ===== */
+/* Pedido de Martín (25-12-2026): el limpiador manda una foto y una explicación corta, y la IA le dice cómo sacar la mancha. La foto se achica aquí a 1280 px, sin los datos de ubicación, y viaja solo con la consulta. En el teléfono queda la conversación con una miniatura, por 12 horas o hasta cerrar sesión. Las reglas y los modelos están en WebApp.gs (ARA_PAUTA). */
+var ARA = { M: [], id: '', foto: null, ocupa: false, fin: false, tok: '' }, ARA_K = 'limpia_ara', ARA_TEL = '+56 2 2635 3800';
+var ARA_ICO = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#11806F"/><path d="M20 8.5c4.6 5.6 7.4 9.4 7.4 13.1a7.4 7.4 0 0 1-14.8 0c0-3.7 2.8-7.5 7.4-13.1z" fill="#fff"/><path d="M20 15.6l1.3 3.1 3.1 1.3-3.1 1.3-1.3 3.1-1.3-3.1-3.1-1.3 3.1-1.3z" fill="#11806F"/></svg>', ARA_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
+var ARA_TIPOS = ['Grasa pegada', 'Sarro', 'Hongos', 'Óxido', 'Vidrios', 'Pegamento'];
+var ARA_ERR = { sesion: 'Tu sesión venció. Vuelve a entrar y pregúntale de nuevo.', apagada: 'ARA está apagada por ahora. Mándale la foto a Martín.', datos: 'Mándale una foto o cuéntale un poco más.', limite: 'Llegaste al máximo de consultas de hoy. Mándale la foto a Martín.', red: 'Se cortó la conexión. Tu mensaje no se perdió: reintenta.', ia: 'ARA no alcanzó a responder. Reintenta en un momento.' };
+function araTok() { return LG.admin || LG.token || ''; }
+function araHay() { return !!(LG.admin || (LG.st && LG.st.ara)); }
+function araTarjeta() {
+  var b = admEl('button', null, 'ara-c'), t = admEl('span'); b.type = 'button'; b.innerHTML = ARA_ICO; t.appendChild(admEl('strong', '¿Una mancha que no sale?')); t.appendChild(admEl('small', 'Mándale una foto a ARA y te dice cómo sacarla.')); b.appendChild(t); b.addEventListener('click', araAbre); return b;
+}
+function araPanel() { var C = document.getElementById('ara-pan'); C.textContent = ''; if (araHay() && !LG.admin) C.appendChild(araTarjeta()); }
+function araGuarda() { try { if (!ARA.M.length) localStorage.removeItem(ARA_K); else localStorage.setItem(ARA_K, JSON.stringify({ ts: Date.now(), t: araTok().slice(-12), id: ARA.id, fin: ARA.fin, M: ARA.M.map(function (x) { return { r: x.r, t: x.t, h: x.h, R: x.R }; }) })); } catch (e) {} }
+function araBorra() { ARA.M = []; ARA.id = ''; ARA.foto = null; ARA.fin = false; ARA.tok = ''; try { localStorage.removeItem(ARA_K); } catch (e) {} }
+function araAbre() {
+  var D = document.getElementById('ara'), g;
+  if (ARA.tok !== araTok()) { ARA.tok = araTok(); ARA.M = []; ARA.id = ''; ARA.foto = null; ARA.fin = false; try { g = JSON.parse(localStorage.getItem(ARA_K)); if (g && g.t === ARA.tok.slice(-12) && Date.now() - g.ts < 432e5) { ARA.M = g.M; ARA.id = g.id; ARA.fin = !!g.fin; } } catch (e) {} }
+  lgMsg('ara-m', ''); araPinta(); if (!D.open) D.showModal(); araBaja();
+}
+/* Con una respuesta nueva se ve desde su comienzo; mientras espera, lo último. */
+function araBaja() {
+  var D = document.getElementById('ara'), C = document.getElementById('ara-chat'), n = ARA.M.length, R = C.querySelectorAll('.ara-r'), e = n && ARA.M[n - 1].r === 'a' && !ARA.fin ? R[R.length - 1] : C.lastElementChild;
+  if (!n || !e) { D.scrollTop = 0; return; } D.scrollTop += e.classList.contains('ara-r') ? e.getBoundingClientRect().top - D.getBoundingClientRect().top - 14 : Math.max(0, e.getBoundingClientRect().bottom - D.getBoundingClientRect().bottom + 16);
+}
+/* Lee la foto y la deja en JPEG de hasta 1280 px, más una miniatura. Al redibujarla se pierden la ubicación y los demás datos del archivo. */
+function araFoto(file) {
+  return new Promise(function (ok, mal) {
+    var u = URL.createObjectURL(file), im = new Image();
+    im.onerror = function () { URL.revokeObjectURL(u); mal(); };
+    im.onload = function () {
+      var hace = function (l, q) { var k = Math.min(1, l / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); }, g;
+      try { g = hace(1280, .8); ok({ f: g.slice(g.indexOf(',') + 1), h: hace(264, .7) }); } catch (e) { mal(); }
+      URL.revokeObjectURL(u);
+    };
+    im.src = u;
+  });
+}
+/* Lo que ARA respondió, en texto, para que recuerde de qué venían hablando. */
+function araTexto(R) { return (R.que ? R.que + ' ' : '') + (R.pregunta || '') + R.pasos.map(function (p, i) { return ' ' + (i + 1) + ') ' + p.t + (p.min ? ' (' + p.min + ' min)' : ''); }).join('') + (R.usa.length ? ' Usar: ' + R.usa.join(', ') + '.' : '') + (R.sino ? ' Si no sale: ' + R.sino : ''); }
+function araTel(t) { var a = admEl('a', t || ARA_TEL); a.href = 'tel:+56226353800'; return a; }
+function araWsp(R, t) { var a = admEl('a', t || 'Mandarle la foto a Martín', 'ara-w'); a.href = 'https://wa.me/56944100640?text=' + encodeURIComponent('Hola Martín, tengo una mancha que no sale' + (R && R.que ? ': ' + R.que.replace(/\.$/, '').toLowerCase() : '') + '. Te mando la foto.'); a.target = '_blank'; a.rel = 'noopener'; return a; }
+function araRespuesta(R, ultima) {
+  var W = admEl('div', null, 'ara-r'), h = function (t) { W.appendChild(admEl('h4', t)); }, x, L;
+  if (R.urgente) { x = admEl('div', null, 'ara-ur'); x.appendChild(admEl('strong', 'Primero tú')); x.appendChild(admEl('span', 'Deja todo y sal al aire libre. Si te cayó en los ojos o la piel, lávate con agua corriente por 15 minutos. ')); x.appendChild(araTel('Llamar al CITUC, ' + ARA_TEL)); W.appendChild(x); }
+  if (R.pasos.length || !R.pregunta) { if (R.que) W.appendChild(admEl('h3', R.que)); if (R.porque) W.appendChild(admEl('p', R.porque)); }
+  if (R.pregunta) W.appendChild(admEl('p', R.pregunta));
+  if (R.usa.length) { h('Vas a necesitar'); L = admEl('div', null, 'ara-us'); R.usa.forEach(function (t) { L.appendChild(admEl('span', t.charAt(0).toUpperCase() + t.slice(1))); }); W.appendChild(L); }
+  if (R.pasos.length) { h('Qué hacer'); L = admEl('ol'); R.pasos.forEach(function (p) { var li = admEl('li', p.t); if (p.min) li.appendChild(admEl('em', 'Espera ' + p.min + (p.min === 1 ? ' minuto' : ' minutos'))); L.appendChild(li); }); W.appendChild(L); }
+  if (R.pasos.length && !R.urgente && (R.usa.length || R.cuidado.length)) { x = admEl('div', null, 'ara-cu'); R.cuidado.forEach(function (t) { x.appendChild(admEl('span', t)); }); if (R.usa.length) { L = admEl('span', 'Nunca mezcles productos de limpieza. Si te salpica o te sientes mal, para y llama al CITUC: '); L.appendChild(araTel()); x.appendChild(L); } W.appendChild(x); }
+  if (R.sino && R.pasos.length) { x = admEl('p'); x.appendChild(admEl('strong', 'Si no sale: ')); x.appendChild(document.createTextNode(R.sino.replace(/^si [^,]{0,60}no (?:sale|sali[oó]|saldr[aá]|resulta|funciona|se va)[^,]{0,40}, */i, '').replace(/^./, function (c) { return c.toUpperCase(); }))); W.appendChild(x); }
+  if (R.martin || R.urgente) W.appendChild(araWsp(R, R.urgente ? 'Avisarle a Martín por WhatsApp' : ''));
+  if (ultima && !R.urgente && !ARA.fin && R.usa.length && R.pasos.some(function (p) { return !/Mart[ií]n/.test(p.t); })) { // si lo único que queda es avisarle a Martín, no pregunta
+    x = admEl('div', null, 'ara-q'); x.appendChild(admEl('span', '¿Salió la mancha?'));
+    [['Sí, salió', function () { araSalio(); }], ['Todavía no', function () { araManda('Hice todos los pasos y todavía no sale. ¿Qué más puedo hacer?'); }], ['No tengo eso', function () { araManda('No tengo esos productos. ¿Con qué más lo puedo hacer?'); }]].forEach(function (q) { var b = admEl('button', q[0]); b.type = 'button'; b.addEventListener('click', q[1]); x.appendChild(b); }); W.appendChild(x);
+  }
+  return W;
+}
+function araPinta() {
+  var C = document.getElementById('ara-chat'), n = ARA.M.length, ch = document.getElementById('ara-ch'), fo = document.getElementById('ara-fo'), T = document.getElementById('ara-t'), p, b; C.textContent = '';
+  ARA.M.forEach(function (x, i) { var e, im; if (x.r === 'a') { C.appendChild(araRespuesta(x.R, i === n - 1 && !ARA.ocupa)); return; } e = admEl('div', null, 'ara-u'); if (x.h) { im = admEl('img'); im.src = x.h; im.alt = 'Foto que mandaste'; e.appendChild(im); } if (x.t) e.appendChild(admEl('span', x.t)); C.appendChild(e); });
+  if (ARA.ocupa) { p = admEl('div', null, 'ara-p'); p.appendChild(admEl('i')); p.appendChild(admEl('span', ARA.M[n - 1].h ? 'ARA está mirando tu foto…' : 'ARA está pensando…')); C.appendChild(p); }
+  else if (n && ARA.M[n - 1].r === 'u') { p = admEl('div', null, 'ara-q'); b = admEl('button', 'Reintentar'); b.type = 'button'; b.addEventListener('click', araPide); p.appendChild(b); p.appendChild(araWsp(null)); C.appendChild(p); }
+  else if (ARA.fin) C.appendChild(admEl('p', '¡Qué bueno! Quedó anotado, así sabemos qué funciona.', 'pau-fin'));
+  if (n && !ARA.ocupa) { p = admEl('p', null, 'hint'); b = admEl('button', 'Preguntar por otra mancha', 'linkbtn'); b.type = 'button'; b.style.padding = '10px 0 0'; b.addEventListener('click', function () { araBorra(); ARA.tok = araTok(); lgMsg('ara-m', ''); T.value = ''; araPinta(); document.getElementById('ara').scrollTop = 0; }); p.appendChild(b); C.appendChild(p); }
+  document.getElementById('ara-f').hidden = ARA.ocupa || ARA.fin || (n && ARA.M[n - 1].r === 'u'); ch.hidden = !!n; ch.textContent = '';
+  if (!n) ARA_TIPOS.forEach(function (t) { var c = admEl('button', t); c.type = 'button'; c.setAttribute('aria-pressed', T.value.indexOf(t) === 0 ? 'true' : 'false'); c.addEventListener('click', function () { var v = T.value, y = ARA_TIPOS.filter(function (z) { return v.indexOf(z) === 0; })[0]; T.value = y === t ? v.slice(t.length).replace(/^[ .]+/, '') : t + '. ' + (y ? v.slice(y.length).replace(/^[ .]+/, '') : v); araPinta(); }); ch.appendChild(c); });
+  fo.innerHTML = ARA.foto ? '' : ARA_CAM; if (ARA.foto) { p = admEl('img'); p.src = ARA.foto.h; p.alt = 'Tu foto'; fo.appendChild(p); } fo.appendChild(admEl('span', ARA.foto ? 'Cambiar la foto' : n ? 'Agregar otra foto' : 'Sacar o elegir una foto'));
+  document.getElementById('ara-fh').hidden = !!n; document.getElementById('ara-tl').textContent = n ? 'Escríbele a ARA' : '¿Qué es y qué has probado?'; T.rows = n ? 2 : 3; T.placeholder = n ? 'Cuéntale cómo te fue o qué cambió' : 'Ej.: grasa pegada en la campana, ya le pasé antigrasa 3 veces'; document.getElementById('ara-go').textContent = n ? 'Enviar' : 'Preguntarle a ARA';
+}
+function araSalio() { ARA.fin = true; araGuarda(); araPinta(); araBaja(); if (ARA.id) lgPost({ accion: 'araFin', token: araTok(), id: ARA.id, si: 1 }); }
+function araManda(t) { if (ARA.ocupa) return; ARA.M.push({ r: 'u', t: t, f: ARA.foto ? ARA.foto.f : '', h: ARA.foto ? ARA.foto.h : '' }); ARA.foto = null; document.getElementById('ara-t').value = ''; document.getElementById('ara-in').value = ''; araPide(); }
+/* El servidor recibe hasta 9 mensajes: el primero, que explica el caso, y los últimos 8. Van las 2 fotos más nuevas; si la app se cerró entremedio, solo queda la miniatura. */
+function araPide() {
+  var tok = araTok(), M = ARA.M.length > 9 ? [ARA.M[0]].concat(ARA.M.slice(-8)) : ARA.M, conF = M.filter(function (x) { return x.h; }).slice(-2), tarda;
+  ARA.ocupa = true; lgMsg('ara-m', ''); araGuarda(); araPinta(); araBaja();
+  tarda = setTimeout(function () { var e = document.querySelector('.ara-p span'); if (e) e.textContent = 'Sigue pensando. A veces demora hasta un minuto…'; }, 12000);
+  lgPost({ accion: 'ara', token: tok, id: ARA.id, m: M.map(function (x) { return x.r === 'a' ? { r: 'a', t: araTexto(x.R) } : { r: 'u', t: x.t, f: conF.indexOf(x) < 0 ? '' : x.f || x.h.slice(x.h.indexOf(',') + 1) }; }) }).then(function (j) {
+    clearTimeout(tarda); ARA.ocupa = false; if (araTok() !== tok) { araBorra(); return; }
+    if (j && j.ok && j.r) { ARA.id = j.r.id || ARA.id; ARA.M.push({ r: 'a', R: j.r }); } else lgMsg('ara-m', ARA_ERR[j && j.error] || ARA_ERR.ia);
+    araGuarda(); araPinta(); araBaja();
+  });
+}
+(function () {
+  var D = document.getElementById('ara'), T = document.getElementById('ara-t'), I = document.getElementById('ara-in');
+  document.getElementById('ara-x').addEventListener('click', function () { D.close(); }); D.addEventListener('click', function (e) { if (e.target === D) D.close(); }); window.addEventListener('hashchange', function () { if (D.open) D.close(); });
+  I.addEventListener('change', function () { var f = I.files && I.files[0]; if (!f) return; lgMsg('ara-m', 'Preparando la foto…', true); araFoto(f).then(function (x) { ARA.foto = x; lgMsg('ara-m', ''); araPinta(); }, function () { I.value = ''; lgMsg('ara-m', 'No pudimos leer esa foto. Sácala de nuevo o elige otra.'); }); });
+  document.getElementById('ara-f').addEventListener('submit', function (e) { e.preventDefault(); var t = T.value.trim(); if (!ARA.foto && t.length < 3) { lgMsg('ara-m', ARA_ERR.datos); return; } araManda(t); });
+})();
 /* Cantidad de cada extra, desde los valores de la reserva. Solo para el admin: al limpiador se la manda el servidor. */
 function pautaCant(V) { var o = {}; (V || []).forEach(function (v) { var m = /(\d+ (?:camas?|personas?|terrazas?)) ×/.exec(v[0]); if (m) o[/s[áa]banas/i.test(v[0]) ? 'sabanas' : /toallas/i.test(v[0]) ? 'toallas' : 'terraza'] = m[1]; }); return o; }
 function pautaAdmin(s) {
   var D = document.getElementById('ld'), C = document.getElementById('ld-cuerpo'); C.textContent = '';
   C.appendChild(admEl('p', s.titulo + ' · ' + s.fecha.slice(0, 10).split('-').reverse().join('-'), 'hint'));
-  C.appendChild(pautaVer({ admin: true, id: s.id, tipo: s.titulo.slice(s.titulo.lastIndexOf('(')), extras: s.extras, cant: pautaCant(s.valores) }));
+  C.appendChild(insVer(false, true)); C.appendChild(pautaVer({ admin: true, id: s.id, tipo: s.titulo.slice(s.titulo.lastIndexOf('(')), extras: s.extras, cant: pautaCant(s.valores) }));
   if (!D.open) D.showModal();
 }
 /* Detalle de una limpieza para el limpiador: se abre desde la notificación, el calendario o el historial. Nunca incluye el contacto del propietario: el servidor no lo envía. */
-function lgDetalle(s) {
+function lgDetalle(s, ins) {
   var D = document.getElementById('ld'), f = deClave(s.fecha), C = document.getElementById('ld-cuerpo'), dl = admEl('dl', null, 'bco');
   C.textContent = '';
   [['Fecha', DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]], ['Horario', s.hora + (s.fin ? ' a ' + s.fin : '')], ['Dirección', s.depto], ['Estacionamiento', s.estac], ['Acceso', s.ent ? '' : s.acceso], [s.ent ? entradaEt(s.ent.t) : 'Llave o clave', s.ent ? s.ent.x : s.pasado || !('ent' in s) || s.llaveEn ? '' : 'Por confirmar'], ['Llave', { yo: 'La tienes tú', martin: 'La tiene Martín. Ponte de acuerdo con él para recibirla', otro: 'La tiene otra persona del equipo. Martín te la hará llegar' }[s.llaveEn]], ['Herramientas', s.herr], ['Último huésped', s.huesped], ['Personas', s.personas > 1 ? '2, limpian a la vez' : ''], ['Tipo de depto', s.tipo]].forEach(function (x) { if (x[1]) { dl.appendChild(admEl('dt', x[0])); dl.appendChild(admEl('dd', x[1])); } });
   var g = admEl('div', null, 'ld-gana'); g.appendChild(admEl('span', s.pasado ? 'Ganaste' : 'Vas a ganar')); g.appendChild(admEl('b', admPesos(s.monto)));
   var m = admEl('a', 'Abrir en Google Maps', 'btn'); m.href = lgMapaUrl(s.depto); m.target = '_blank'; m.rel = 'noopener';
-  C.appendChild(g); C.appendChild(dl); C.appendChild(m); C.appendChild(pautaVer(s));
-  if (!D.open) D.showModal();
+  if (ins && !s.pasado) C.appendChild(insVer(true)); // viene del aviso: lo primero que ve son las instrucciones
+  C.appendChild(g); C.appendChild(dl); C.appendChild(m); if (!ins && !s.pasado) C.appendChild(insVer(s.fecha === clave(new Date()))); C.appendChild(pautaVer(s));
+  if (!D.open) D.showModal(); D.scrollTop = 0;
 }
 /* La notificación trae el id de la limpieza. Con la copia local solo se abre si está; el aviso de que ya no está espera los datos nuevos. */
 function lgDetallePush(fresco) {
   if (!PUSH_L || !LG.token || LG.admin) return;
   var s = LG.servs.filter(function (x) { return x.id === PUSH_L; })[0];
-  if (s) { PUSH_L = null; lgDetalle(s); }
+  if (s) { PUSH_L = null; lgDetalle(s, PUSH_I); }
   else if (fresco) { PUSH_L = null; document.getElementById('lg-st-nota').textContent = 'La limpieza de la notificación ya no está asignada a ti.'; lgSeccion('stats'); }
 }
 (function () {
@@ -4159,7 +4294,7 @@ function lgStatsCargar() {
   });
 }
 function lgStatsPintar(j) {
-  LG.st = { resumen: j.resumen, servicios: j.servicios || [], banco: j.banco }; bcoAviso(); LG.servs = LG.st.servicios;
+  LG.st = { resumen: j.resumen, servicios: j.servicios || [], banco: j.banco, ara: j.ara }; bcoAviso(); araPanel(); LG.servs = LG.st.servicios;
   var r = j.resumen, g = document.getElementById('lg-st-res'); g.textContent = ''; document.getElementById('lg-st-nota').textContent = '';
   [['Limpiezas realizadas', r.hechas], ['Próximas limpiezas', r.proximas], ['Dinero ganado', admPesos(r.montoHecho)], ['Por ganar', admPesos(r.montoProx)]].forEach(function (x) { var c = admEl('div', null, 'adm-s'); c.appendChild(admEl('b', String(x[1]))); c.appendChild(admEl('span', x[0])); g.appendChild(c); });
   lgHistorial(document.getElementById('lg-st-ser'), LG.servs);
