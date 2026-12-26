@@ -98,7 +98,7 @@ button, input, select { font: inherit; color: inherit; }
 .pr-dia.sel { display: block; }
 .pr-dia-top { margin-top: 8px; }
 .pr-dia .lg-vacio { color: var(--muted); margin: 12px 4px; }
-#view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select, #cota select, #cd select { appearance: none; -webkit-appearance: none; background-color: #F6F2E9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2311806F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; border: 1px solid var(--line); border-radius: 10px; padding-right: 34px; cursor: pointer; max-width: 100%; }
+#view-login select, #mio-wrap select, #acceso-wrap select, #herr-wrap select, #cota select, #cd select { appearance: none; -webkit-appearance: none; background-color: #F6F2E9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2311806F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; border: 1px solid var(--line); border-radius: 10px; padding-right: 34px; cursor: pointer; max-width: 100%; }
 #view-login select:not(.input), #mio-wrap select:not(.input) { padding-top: 9px; padding-bottom: 9px; padding-left: 12px; min-height: 40px; }
 .sel-pop { position: fixed; z-index: 1000; max-height: 260px; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 28px rgba(43, 81, 70, .16); padding: 6px; animation: selIn .14s ease; }
 @keyframes selIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -352,6 +352,7 @@ button, input, select { font: inherit; color: inherit; }
 .field > label.una { height: 20px; line-height: 20px; white-space: nowrap; }
 .field > label.una .sub { line-height: 1; }
 .field .sub { font-size: 13px; color: var(--muted); font-weight: 400; }
+.est-d { display: flex; align-items: center; gap: 10px; color: var(--muted); } .est-d .input { flex: none; width: 110px; color: var(--ink); }
 .aviso-min { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; font-weight: 600; }
 .err { font-size: 13px; color: #b3261e; min-height: 0; }
 .aviso-sector { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #8c1d18; border: 1px solid #f0b8b4; font-size: 14px; font-weight: 600; }
@@ -514,7 +515,8 @@ select.input { appearance: auto; }
 body[data-dir="izq"] #view-inicio, body[data-dir="izq"] #view-cotizar, body[data-dir="izq"] #view-nosotros, body[data-dir="izq"] #view-condiciones, body[data-dir="izq"] #view-contacto { animation-name: vista-izq; }
 @keyframes vista-der { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
 @keyframes vista-izq { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
-body { overflow-x: hidden; }
+/* html también: si no, la animación de entrada deja la página más ancha que la pantalla del celular. */
+body { overflow-x: hidden; } @supports (overflow: clip) { html, body { overflow-x: clip; } }
 .nav a { transition: color .2s ease, border-color .2s ease; }
 @media (prefers-reduced-motion: reduce) { #view-inicio, #view-cotizar, #view-nosotros, #view-condiciones, #view-contacto { animation: none; } .nav a { transition: none; } }
 
@@ -687,14 +689,14 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-tag { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 600; vertical-align: middle; }
 .adm-tag.pro { background: var(--warn-soft); color: var(--warn); }
 /* Efectos sutiles en los botones de Iniciar sesión */
-#view-login button, #view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select, #cota select { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease; }
+#view-login button, #view-login select, #mio-wrap select, #acceso-wrap select, #herr-wrap select, #cota select { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease; }
 #view-login button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,.12); }
 #view-login button:not(:disabled):active { transform: translateY(0) scale(.97); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
-#view-login button:focus-visible, #view-login select:focus-visible, #mio-wrap select:focus-visible, #estadia-wrap select:focus-visible, #acceso-wrap select:focus-visible, #herr-wrap select:focus-visible, #cota select:focus-visible { outline: 2px solid var(--accent-text, #1f6f5c); outline-offset: 2px; }
+#view-login button:focus-visible, #view-login select:focus-visible, #mio-wrap select:focus-visible, #acceso-wrap select:focus-visible, #herr-wrap select:focus-visible, #cota select:focus-visible { outline: 2px solid var(--accent-text, #1f6f5c); outline-offset: 2px; }
 #view-login button:disabled { opacity: .6; cursor: not-allowed; }
 #view-login .linkbtn:not(:disabled):hover { box-shadow: none; transform: none; opacity: .75; }
 #view-login .linkbtn:not(:disabled):active { transform: scale(.97); }
-#view-login select:hover, #mio-wrap select:hover, #estadia-wrap select:hover, #acceso-wrap select:hover, #herr-wrap select:hover, #cota select:hover { border-color: var(--accent-text, #1f6f5c); }
+#view-login select:hover, #mio-wrap select:hover, #acceso-wrap select:hover, #herr-wrap select:hover, #cota select:hover { border-color: var(--accent-text, #1f6f5c); }
 @media (prefers-reduced-motion: reduce) { #view-login button, #view-login select { transition: none; } #view-login button:not(:disabled):hover, #view-login button:not(:disabled):active { transform: none; } }
 .lg-card { max-width: 520px; margin: 22px auto 0; }
 .lg-card h2 { font-size: 24px; }
@@ -1114,9 +1116,9 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
             </div>
           </div>
           <div class="field wide" id="estadia-wrap">
-            <label for="in-estadia">¿Cuánto tiempo se quedó el último huésped?</label>
-            <select class="input" id="in-estadia"><option value="" disabled hidden selected>Elige una opción</option><option>Menos de 3 meses</option><option>3 a 6 meses</option><option>6 meses o más</option></select>
-            <span class="sub" id="estadia-nota" role="status"></span>
+            <label for="in-estadia">¿Cuántos días se quedó el último huésped?</label>
+            <div class="est-d"><input class="input" id="in-estadia" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 5" aria-describedby="estadia-nota"><span id="estadia-u">días</span></div>
+            <span class="sub" id="estadia-nota" role="status">Si no lo sabes exacto, pon un número aproximado.</span>
           </div>
           <div class="field wide">
             <span class="lbl" id="l-personas">¿Cuántas personas quieres que limpien?</span>
@@ -1277,7 +1279,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
   </div>
 
   <p class="foot" id="foot-nota" hidden>
-    La referencia de mercado es un rango propio, apoyado en datos de 2x3.cl y Cronoshare. No es una cifra específica de arriendos de temporada, y cambia según la profundidad de la limpieza. Es general si el último huésped se quedó menos de 3 meses, semiprofunda de 3 a 6 meses (el precio base sube 15%) y profunda desde 6 meses (sube 50%). Los precios son provisorios, de temporada baja, y podrían subir en enero y febrero.
+    La referencia de mercado es un rango propio, apoyado en datos de 2x3.cl y Cronoshare. No es una cifra específica de arriendos de temporada, y cambia según la profundidad de la limpieza, que depende de cuántos días se quedó el último huésped. La semiprofunda sube el precio base 15% y la profunda, 50%. Los precios son provisorios, de temporada baja, y podrían subir en enero y febrero.
   </p>
   <p class="foot" style="margin:24px auto 0;padding-top:12px;max-width:none;text-align:center;font-size:14px;font-weight:700;color:var(--ink)">Creado por <a href="https://smartbusinessperformance.github.io/" target="_blank" rel="noopener" style="color:var(--accent-text);text-decoration:underline;text-underline-offset:3px">Smart Business Performance</a></p>
 </div>
@@ -1397,14 +1399,14 @@ var CONFIG = {
     ] }
   ],
   recargos: [],
-  /* Profundidad según cuánto se quedó el último huésped. Menos de 3 meses es limpieza general y no cambia nada; en las demás, 'pct' sube el precio base, 'tiempo' multiplica el tiempo base y 'ref' ajusta la referencia de mercado de los tipos sin rango propio. */
+  /* Profundidad según cuántos días se quedó el último huésped. El cliente escribe los días y nunca ve estos tramos: menos de 90 días, de 90 a 179, y 180 o más (ver estadiaTramo). El primero es limpieza general y no cambia nada; en las demás, 'pct' sube el precio base, 'tiempo' multiplica el tiempo base y 'ref' ajusta la referencia de mercado de los tipos sin rango propio. */
   profunda: { '3 a 6 meses': { nombre: 'semiprofunda', pct: 15, tiempo: 1.5, ref: 60000 }, '6 meses o más': { nombre: 'profunda', pct: 50, tiempo: 2, ref: 75000 } },
   /* Departamento sin amoblar: se descuenta un porcentaje del precio base y no se ofrecen los extras que necesitan muebles o ropa blanca. */
   /* tiempo: un depto vacío toma cerca de 20% menos (minthandover.com, 2 dormitorios: 8 a 11 h vacío y 10 a 14 h amoblado). */
   sinAmoblar: { pct: 25, tiempo: 0.8, piso: 17900, quita: ['sabanas', 'toallas'] }, /* 25%, elegido por Martin: un depto amoblado cuesta 15 a 40% más (construiaapp.com, soluxecleaning.co.uk, cleanflo.io, magicprocleaning.co.uk), o sea, vacío baja 13 a 29%. 'piso': el precio base con descuento no baja de ahí, para cubrir el pago mínimo del limpiador después del impuesto. */
 };
 
-var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', nom: '', dir: '', torre: '', depto: '', estac: '', acceso: '', accesoOtro: '', herr: '', herrQue: '', estadia: '', personas: 1, sector: '', sinAm: false };
+var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', nom: '', dir: '', torre: '', depto: '', estac: '', acceso: '', accesoOtro: '', herr: '', herrQue: '', dias: 0, estadia: '', personas: 1, sector: '', sinAm: false };
 
 function clp(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
 /* Costo y margen que se usan para el precio con 2 personas. */
@@ -1609,7 +1611,7 @@ function calcular() {
   sub += pb;
   if (prof) {
     var mp = Math.round(pb * prof.pct / 10000) * 100, tp = visitaMin(S.dorm, S.banos, prof);
-    sub += mp; lineas.push({ t: tp - mins, n: 'Limpieza ' + prof.nombre, d: 'último huésped, ' + S.estadia + ', +' + prof.pct + '% del precio base', m: mp }); mins = tp;
+    sub += mp; lineas.push({ t: tp - mins, n: 'Limpieza ' + prof.nombre, d: 'último huésped, ' + diasTxt(S.dias) + ', +' + prof.pct + '% del precio base', m: mp }); mins = tp;
   }
   if (S.sinAm) { var ds = descSinAm(), ts = sinAmMin(S.personas); sub -= ds; mins -= ts; lineas.push({ t: -ts, n: 'Departamento sin amoblar', d: pctSinAm() + '% de descuento sobre el precio base', m: -ds }); }
   var subs = {};
@@ -1792,7 +1794,7 @@ function textoResumen() {
   L.push('Duración estimada: ' + durTxt(c.max) + ', desde que llega hasta que se va', 'Personas: ' + S.personas);
   L.push('Dirección: ' + (S.dir.trim() || 'por confirmar'), 'Torre: ' + (S.torre.trim() || 'sin torre'), 'N° de departamento: ' + (S.depto.trim() || 'por confirmar'));
   if (S.estac.trim()) L.push('Estacionamiento: ' + S.estac.trim());
-  if (S.estadia) L.push('Último huésped: ' + S.estadia + ' (limpieza ' + nivelNombre() + ')');
+  if (S.estadia) L.push('Último huésped: ' + diasTxt(S.dias) + ' (limpieza ' + nivelNombre() + ')');
   L.push('Nombre: ' + (S.nom.trim() || 'por confirmar'), 'Teléfono de contacto: ' + (S.tel.trim() || 'por confirmar'), 'Acceso y llaves: ' + (accesoTxt() || 'por confirmar'), 'Herramientas: ' + (herrTxt() || 'por confirmar'), '');
   L.push('TRABAJO A REALIZAR', 'Cada tarea es una casilla para marcar al terminar.', '');
   L.push('Todo el departamento');
@@ -1953,11 +1955,13 @@ function telValido(t) { var d = String(t).replace(/\D/g, ''); if (d.indexOf('56'
 function nomValido(t) { var v = String(t).trim(); return v.length >= 2 && /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(v); }
 function dirValida(t) { var v = String(t).trim(); return v.length >= 8 && /\d/.test(v) && /[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(v); }
 function deptoValido(t) { return String(t).trim().length >= 1; }
-/* Tiempo que estuvo el último huésped: se pregunta en cada reserva y no se guarda con el departamento. Cambia el tiempo y el precio según CONFIG.profunda. */
-function estadiaLarga(t) { return !!CONFIG.profunda[t]; }
+/* Días que estuvo el último huésped: se preguntan en cada reserva y no se guardan con el departamento. Cambian el tiempo y el precio según el tramo de CONFIG.profunda, que es interno. */
+function diasTxt(n) { return n + (n === 1 ? ' día' : ' días'); }
+function estadiaTramo(n) { return !(n > 0) ? '' : n < 90 ? 'Menos de 3 meses' : n < 180 ? '3 a 6 meses' : '6 meses o más'; }
 function estadiaPoner(v) {
-  S.estadia = v; document.getElementById('in-estadia').value = v;
-  document.getElementById('estadia-nota').textContent = estadiaLarga(v) ? 'Corresponde una limpieza ' + nivelNombre() + ': toma más tiempo y el precio base sube ' + CONFIG.profunda[v].pct + '%.' : v ? 'Corresponde una limpieza general.' : '';
+  var t = String(v).replace(/\D/g, '').slice(0, 4), e = document.getElementById('in-estadia'), p; if (e.value !== t) e.value = t;
+  S.dias = Number(t); S.estadia = estadiaTramo(S.dias); p = CONFIG.profunda[S.estadia]; document.getElementById('estadia-u').textContent = S.dias === 1 ? 'día' : 'días';
+  document.getElementById('estadia-nota').textContent = p ? 'Corresponde una limpieza ' + p.nombre + ': toma más tiempo y el precio base sube ' + p.pct + '%.' : S.estadia ? 'Corresponde una limpieza general.' : t ? 'Escribe al menos 1 día.' : 'Si no lo sabes exacto, pon un número aproximado.';
 }
 /* Cómo se entra al departamento. Es obligatorio y se guarda con el depto. La clave no se pide aquí. */
 function accesoTxt() { return S.acceso === 'Otra opción' ? S.accesoOtro.replace(/\s+/g, ' ').trim() : S.acceso; }
@@ -2009,7 +2013,7 @@ function estadoCopia() {
     document.getElementById('sample').hidden = true;
   } else if (!listo) {
     var f = [];
-    if (!S.estadia) f.push('el tiempo que estuvo el último huésped');
+    if (!S.estadia) f.push('cuántos días estuvo el último huésped');
     if (!ok3) f.push('fecha y hora');
     else { if (!nv) f.push('nombre'); if (!tv) f.push('teléfono'); if (!dv) f.push('dirección'); if (!pv) f.push('número de departamento'); if (!accesoTxt() && !COTA) f.push('cómo se entra al departamento'); if (!herrTxt() && !COTA) f.push(S.herr ? 'qué hay que sacar o desarmar' : 'si hay que llevar herramientas'); }
     out.classList.remove('ok'); out.classList.add('bloq');
@@ -2113,7 +2117,7 @@ function cuentaError(tel, rut, clave) {
   });
 });
 
-document.getElementById('in-estadia').addEventListener('change', function () { estadiaPoner(this.value); actualizar(); });
+document.getElementById('in-estadia').addEventListener('input', function () { estadiaPoner(this.value); actualizar(); });
 document.getElementById('in-acceso').addEventListener('change', function () { accesoPoner(this.value); estadoCopia(); if (this.value === 'Otra opción') document.getElementById('in-acceso-otro').focus(); });
 document.getElementById('in-acceso-otro').addEventListener('input', function () { S.accesoOtro = this.value; estadoCopia(); });
 document.getElementById('in-herr').addEventListener('change', function () { herrPoner(this.value); estadoCopia(); if (this.value === 'Sí') document.getElementById('in-herr-que').focus(); });
@@ -3045,14 +3049,14 @@ ADM_SECS.forEach(function (n) { document.getElementById('adm-s-' + n).addEventLi
     document.addEventListener('keydown', tecla, true);
   }
   document.addEventListener('mousedown', function (e) {
-    var t = e.target, s = t.closest ? t.closest('#view-login select, #mio-wrap select, #estadia-wrap select, #acceso-wrap select, #herr-wrap select, #cota select, #cd select') : null;
+    var t = e.target, s = t.closest ? t.closest('#view-login select, #mio-wrap select, #acceso-wrap select, #herr-wrap select, #cota select, #cd select') : null;
     if (s && !s.disabled) { e.preventDefault(); if (cur === s) cerrar(); else { abrir(s); s.focus(); } return; }
     var it = t.closest ? t.closest('.sel-it') : null;
     if (it && pop) { e.preventDefault(); elegir(it); return; }
     if (pop && !(t.closest && t.closest('.sel-pop'))) cerrar();
   }, true);
   document.addEventListener('keydown', function (e) {
-    var s = e.target; if (pop || !s || s.tagName !== 'SELECT' || !s.closest('#view-login, #mio-wrap, #estadia-wrap, #acceso-wrap, #herr-wrap, #cota, #cd')) return;
+    var s = e.target; if (pop || !s || s.tagName !== 'SELECT' || !s.closest('#view-login, #mio-wrap, #acceso-wrap, #herr-wrap, #cota, #cd')) return;
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); abrir(s); }
   });
   window.addEventListener('scroll', function (e) { if (pop && e.target !== pop) cerrar(); }, true);
@@ -4017,7 +4021,7 @@ function salNota(txt, ir) {
 /* Deja elegido el día en que se va el huésped y, si se sabe cuándo llegó, cuánto estuvo. */
 function salPoner(dia, desde) {
   var f = deClave(dia), h = hoy0(), n = desde ? Math.round((f - deClave(desde)) / 86400000) : 0;
-  S.dia = dia; S.hora = null; S.mes = (f.getFullYear() - h.getFullYear()) * 12 + f.getMonth() - h.getMonth(); if (n > 0) estadiaPoner(n < 90 ? 'Menos de 3 meses' : n < 180 ? '3 a 6 meses' : '6 meses o más'); actualizar();
+  S.dia = dia; S.hora = null; S.mes = (f.getFullYear() - h.getFullYear()) * 12 + f.getMonth() - h.getMonth(); if (n > 0) estadiaPoner(n); actualizar();
 }
 function salAbrir(s, adm) {
   if (adm) { cotaModo(true); document.getElementById('cota-u').value = COTA.u = s.k; cotaDatos(cotaCliente()); misDeptosPintar(); }
