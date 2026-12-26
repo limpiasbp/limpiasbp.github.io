@@ -4028,7 +4028,7 @@ function entradaForm(o) {
 }
 var ENTRADA_VENC = 'Este enlace ya no está disponible. Escríbenos por WhatsApp al +56 9 4410 0640.';
 function entradaAdmin(s) {
-  entradaForm({ nota: s.titulo, tipo: s.ent ? s.ent.t : /llave/i.test(s.acceso) ? 'llave' : 'clave', texto: s.ent ? s.ent.x : '', vacio: !!s.ent, guardar: function (t, v) { return admPost({ accion: 'adminEntrada', id: s.id, tipo: t, texto: v }); }, listo: function (r) { s.ent = r.ent; s.llave = r.llave; s.quien = ''; document.getElementById('en').close(); admCalPintar(); } });
+  entradaForm({ nota: s.titulo, tipo: s.ent ? s.ent.t : /llave/i.test(s.acceso) ? 'llave' : 'clave', texto: s.ent ? s.ent.x : '', vacio: !!s.ent, guardar: function (t, v) { return admPost({ accion: 'adminEntrada', id: s.id, tipo: t, texto: v }); }, listo: function (r) { s.ent = r.ent; s.llave = r.llave; s.quien = ''; admOtras(r.otras); document.getElementById('en').close(); admCalPintar(); } });
 }
 function entradaFila(s) {
   var w = admEl('div', null, 'en-f'), b = admEl('button', s.ent ? 'Editar' : 'Anotar', 'linkbtn'); if (s.ent) w.appendChild(admEl('span', s.ent.x));
@@ -4046,6 +4046,8 @@ function entradaFila(s) {
     entradaForm({ nota: 'Limpieza del ' + j.dia + ' a las ' + j.hora + ', ' + j.lugar + '. ' + (j.lista ? 'Ya tenemos tu respuesta. Si cambió, escríbela de nuevo.' : 'Solo lo verán quien hace la limpieza y Martín.'), tipo: /llave/i.test(j.acceso) ? 'llave' : 'clave', guardar: function (tp, v) { return lgPost({ accion: 'entradaGuardar', t: t, tipo: tp, texto: v }); }, listo: function (r, K) { K.textContent = ''; K.appendChild(admEl('p', '¡Gracias! Ya lo guardamos para el día de la limpieza.', 'pau-fin')); } });
   });
 })();
+/* Al cambiar quién tiene una llave, pone al día las otras limpiezas de ese depto. Devuelve cuántas cambiaron. */
+function admOtras(l) { return (l || []).filter(function (o) { var x = LG.admSv.servicios.filter(function (y) { return y.id === o[0]; })[0]; if (!x || (x.llave === o[1] && x.quien === o[2])) return false; x.llave = o[1]; x.quien = o[2]; return true; }).length; }
 /* ¿Martín ya tiene cómo entrar? Solo se anota si tiene la llave o la clave, nunca la clave misma. La llave vale para todas las próximas limpiezas de ese depto, y se anota quién la tiene. */
 function admLlave(s) {
   var w = admEl('div', null, 'llv'), e = document.createElement('select'), av = admEl('small'), Q = admEl('div', null, 'llv-q'), q = document.createElement('select');
@@ -4060,8 +4062,7 @@ function admLlave(s) {
     var v = e.value; e.disabled = q.disabled = true; av.textContent = 'Guardando…';
     var fin = function (r) {
       e.disabled = q.disabled = false; if (!r || !r.ok) { e.value = s.llave; av.textContent = 'No se pudo guardar'; pinta(); return; }
-      var n = 0; s.llave = v; s.quien = r.quien || ''; admPunto(s); pinta();
-      (r.otras || []).forEach(function (o) { var x = LG.admSv.servicios.filter(function (y) { return y.id === o[0]; })[0]; if (x && (x.llave !== o[1] || x.quien !== o[2])) { x.llave = o[1]; x.quien = o[2]; n++; } });
+      var n; s.llave = v; s.quien = r.quien || ''; admPunto(s); pinta(); n = admOtras(r.otras);
       if (n) { admCalPintar(); lgMsg('adm-msg', 'Guardado. Vale también para ' + (n === 1 ? 'la otra limpieza' : 'las otras ' + n + ' limpiezas') + ' de ese depto.', true); } else { av.textContent = 'Guardado'; setTimeout(function () { av.textContent = ''; }, 1800); }
     };
     admPost({ accion: 'adminLlave', id: s.id, llave: v, quien: de || '' }).then(fin, function () { fin(null); });
