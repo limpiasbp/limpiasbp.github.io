@@ -2634,7 +2634,7 @@ function admPagoFila(a) {
   }
   return C;
 }
-/* Disponibilidad de un limpiador, semana a semana. La de Martín sale de su calendario: horario de atención menos sus propios eventos, sin contar limpiezas. */
+/* Disponibilidad de un limpiador, semana a semana. La de Martín sale de su calendario: horario de atención menos sus propios eventos, sin contar limpiezas; si marcó su horario semanal, solo lo que cae dentro de él. */
 function dsemRangos(a, k, sv) {
   if (!a.fund) return (a.disp && a.disp[k]) || [];
   if (!OCUPADO) return null;
@@ -2642,6 +2642,7 @@ function dsemRangos(a, k, sv) {
   sv.forEach(function (s) { var i = oc.findIndex(function (o) { return hhmm(o[0]) === s.fecha.slice(11) && hhmm(o[1]) === s.fin; }); if (i >= 0) oc.splice(i, 1); });
   oc.concat(LUBRICAR[k] || []).sort(function (x, y) { return x[0] - y[0]; }).forEach(function (o) { if (o[0] > ini) r.push([ini, Math.min(o[0], fin)]); ini = Math.max(ini, o[1]); });
   if (ini < fin) r.push([ini, fin]);
+  if (a.semana) r = r.reduce(function (o, x) { return o.concat(((a.disp || {})[k] || []).map(function (y) { return [Math.max(x[0], y[0]), Math.min(x[1], y[1])]; })); }, []);
   return r.filter(function (x) { return x[1] - x[0] >= 30; });
 }
 function dsemHora(a, b) { return a.replace(/^0/, '') + (b ? '\u2060–\u2060' + b.replace(/^0/, '') : ''); }
@@ -2671,7 +2672,7 @@ function admSemana(a) {
     F.appendChild(admEl('small', a.semana ? 'Se repite todas las semanas.' : ult ? 'Horas cargadas solo hasta el ' + Number(ult.slice(8)) + ' de ' + MESES[Number(ult.slice(5, 7)) - 1] + '.' : 'Todavía no marca su horario.'));
     var ed = admEl('button', 'Editar horario', 'linkbtn'), abierto = LG.admHor && LG.admHor.id === a.id; ed.type = 'button'; ed.hidden = F.firstChild.hidden = !!abierto;
     ed.addEventListener('click', function () { LG.admHor = { id: a.id, f: admHorario(a) }; admCuentas(); }); F.appendChild(ed);
-  } else F.appendChild(admEl('small', 'Sale de tu Google Calendar.'));
+  } else F.appendChild(admEl('small', a.semana ? 'Sale de tu horario semanal y de tu Google Calendar.' : 'Sale de tu Google Calendar.'));
   bq.addEventListener('click', function () { admSeccion('cal'); blqAbrir(a.fund ? 'yo' : a.id); }); F.appendChild(bq); C.appendChild(F);
   if (abierto) C.appendChild(LG.admHor.f);
   return C;
