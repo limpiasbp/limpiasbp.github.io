@@ -4422,7 +4422,7 @@ function fotRevisa() {
   tarda = setTimeout(function () { P.textContent = 'Sigue mirando. A veces demora hasta un minuto…'; }, 12000);
   lgPost({ accion: 'araFotos', id: fotId(), dorm: S.dorm, banos: S.banos, dias: S.dias, sh: FOT.sh ? 1 : 0, p: K, f: K.map(function (k) { return FOT.F[k].f; }) }).then(function (j) {
     clearTimeout(tarda); if (FOT.n !== n) return; FOT.ocupa = false; // si mientras tanto cambió de departamento, esta respuesta ya no sirve
-    if (j && j.ok && j.r) { FOT.r = j.r; FOT.n++; estadiaPoner(S.dias || ''); actualizar(); document.getElementById('estadia-nivel').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    if (j && j.ok && j.r) { j.r.esp.forEach(function (x) { x.v = x.v.replace(/\bw(?: y |\. ?| )?c\b\.?/gi, 'WC'); }); FOT.r = j.r; FOT.n++; estadiaPoner(S.dias || ''); actualizar(); document.getElementById('estadia-nivel').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     else { M.textContent = FOT_ERR[j && j.error] || FOT_ERR.ia; fotPintar(); }
   });
 }
