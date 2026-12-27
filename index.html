@@ -1943,6 +1943,8 @@ function pintarDisp() {
   else if (S.personas > 1) el.innerHTML = 'Disponibilidad al día. Van 2 personas, así que solo ves los horarios en que ambas pueden. Si no encuentras el tuyo, <a href="https://wa.me/56944100640" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.';
   else el.textContent = 'Disponibilidad al día. Un horario se cierra cuando ya no queda personal libre.';
 }
+/* Un celular puede quedarse sin señal unos segundos: antes de mostrar el error se prueba sola dos veces más, a los 3 y a los 6 segundos. */
+var DISP_INTENTOS = 0;
 function cargarDisp(silencioso) {
   if (DISP_CARGANDO) return;
   DISP_CARGANDO = true;
@@ -1951,10 +1953,13 @@ function cargarDisp(silencioso) {
     if (!j || !j.ok) throw new Error('disp');
     if (j.precios !== undefined && ponPrecios(j.precios)) { pintarPrecios(); if (!OCUPADO) prevTotal = null; } // en la primera carga no se avisa como un cambio
     if (j.equipo && j.equipo !== EQUIPO) { EQUIPO = j.equipo; if (!COTA) S.personas = EQUIPO; construirInicio(); if (!OCUPADO) prevMin = null; }
-    OCUPADO = j.ocupado || {}; LUBRICAR = j.lubricar || {}; DISP_ACTIVA = !!j.dispActiva; DISP_EQ = j.disp || {}; CUPO = j.cupo || {}; CUPO2 = j.cupo2 || {}; FOT.hay = j.fotos > 1; DISP_ESTADO = 'ok'; DISP_TS = Date.now(); fotPintar();
-  }).catch(function (e) { if (!OCUPADO) DISP_ESTADO = 'error'; if (e.message !== 'disp') avisaFalla('Disponibilidad', e, 1); }).then(function () { DISP_CARGANDO = false; pintarDisp(); actualizar(); document.querySelectorAll('.dsem').forEach(function (e) { e.pinta(); }); });
+    OCUPADO = j.ocupado || {}; LUBRICAR = j.lubricar || {}; DISP_ACTIVA = !!j.dispActiva; DISP_EQ = j.disp || {}; CUPO = j.cupo || {}; CUPO2 = j.cupo2 || {}; FOT.hay = j.fotos > 1; DISP_ESTADO = 'ok'; DISP_TS = Date.now(); DISP_INTENTOS = 0; fotPintar();
+  }).catch(function (e) {
+    if (!OCUPADO && DISP_INTENTOS < 2) { DISP_INTENTOS++; setTimeout(function () { cargarDisp(true); }, DISP_INTENTOS * 3000); return; }
+    if (!OCUPADO) DISP_ESTADO = 'error'; if (e.message !== 'disp') avisaFalla('Disponibilidad', e, 1);
+  }).then(function () { DISP_CARGANDO = false; pintarDisp(); actualizar(); document.querySelectorAll('.dsem').forEach(function (e) { e.pinta(); }); });
 }
-document.addEventListener('click', function (e) { if (e.target.id === 'disp-retry') cargarDisp(); });
+document.addEventListener('click', function (e) { if (e.target.id === 'disp-retry') { DISP_INTENTOS = 0; cargarDisp(); } });
 document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - DISP_TS > 60000) cargarDisp(true); });
 setInterval(function () { cargarDisp(true); }, 120000);
 /* Horario en que el fundador no tiene otra actividad. Solo se usa si el servidor no envía el cupo del día. */
