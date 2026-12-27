@@ -4282,6 +4282,9 @@ var ARA_TIPOS = ['Grasa pegada', 'Sarro', 'Hongos', 'Óxido', 'Vidrios', 'Pegame
 var ARA_ERR = { sesion: 'Tu sesión venció. Vuelve a entrar y pregúntale de nuevo.', apagada: 'ARA está apagada por ahora. Mándale la foto a Martín.', datos: 'Mándale una foto o cuéntale un poco más.', limite: 'Llegaste al máximo de consultas de hoy. Mándale la foto a Martín.', red: 'Se cortó la conexión. Tu mensaje no se perdió: reintenta.', ia: 'ARA no alcanzó a responder. Reintenta en un momento.' };
 function araTok() { return LG.admin || LG.token || ''; }
 function araHay() { return !!(LG.admin || (LG.st && LG.st.ara)); }
+/* Martín también limpia y usa ARA, con su cuenta o desde Admin: a él no se le ofrece escribirle a Martín. */
+function araYo() { return !!LG.admin || admYo(LG.nombre); }
+function araErr(k) { var t = ARA_ERR[k] || ARA_ERR.ia; return araYo() ? t.replace(' Mándale la foto a Martín.', '') : t; }
 function araTarjeta() {
   var b = admEl('button', null, 'ara-c'), t = admEl('span'); b.type = 'button'; b.innerHTML = ARA_ICO; t.appendChild(admEl('strong', '¿Una mancha que no sale?')); t.appendChild(admEl('small', 'Mándale una foto a ARA y te dice cómo sacarla.')); b.appendChild(t); b.addEventListener('click', araAbre); return b;
 }
@@ -4291,6 +4294,7 @@ function araBorra() { ARA.M = []; ARA.id = ''; ARA.foto = null; ARA.fin = false;
 function araAbre() {
   var D = document.getElementById('ara'), g;
   if (ARA.tok !== araTok()) { ARA.tok = araTok(); ARA.M = []; ARA.id = ''; ARA.foto = null; ARA.fin = false; try { g = JSON.parse(localStorage.getItem(ARA_K)); if (g && g.t === ARA.tok.slice(-12) && Date.now() - g.ts < 432e5) { ARA.M = g.M; ARA.id = g.id; ARA.fin = !!g.fin; } } catch (e) {} }
+  D.querySelector('.ara-pie').textContent = 'ARA es una inteligencia artificial y puede equivocarse. Si algo no te calza, no lo hagas' + (araYo() ? '.' : ' y pregúntale a Martín.');
   lgMsg('ara-m', ''); araPinta(); if (!D.open) D.showModal(); araBaja();
 }
 /* Con una respuesta nueva se ve desde su comienzo; mientras espera, lo último. */
@@ -4324,7 +4328,7 @@ function araRespuesta(R, ultima) {
   if (R.pasos.length) { h('Qué hacer'); L = admEl('ol'); R.pasos.forEach(function (p) { var li = admEl('li', p.t); if (p.min) li.appendChild(admEl('em', 'Espera ' + p.min + (p.min === 1 ? ' minuto' : ' minutos'))); L.appendChild(li); }); W.appendChild(L); }
   if (R.pasos.length && !R.urgente && (R.usa.length || R.cuidado.length)) { x = admEl('div', null, 'ara-cu'); R.cuidado.forEach(function (t) { x.appendChild(admEl('span', t)); }); if (R.usa.length) { L = admEl('span', 'Nunca mezcles productos de limpieza. Si te salpica o te sientes mal, para y llama al CITUC: '); L.appendChild(araTel()); x.appendChild(L); } W.appendChild(x); }
   if (R.sino && R.pasos.length && (R.usa.length || !R.martin)) { x = admEl('p'); x.appendChild(admEl('strong', 'Si no sale: ')); x.appendChild(document.createTextNode(R.sino.replace(/^si [^,]{0,60}(?:no (?:sale|sali[oó]|saldr[aá]|resulta|funciona|se va)|queda|persiste|sigue)[^,]{0,40}, */i, '').replace(/^./, function (c) { return c.toUpperCase(); }))); W.appendChild(x); }
-  if (R.martin || R.urgente) W.appendChild(araWsp(R, R.urgente ? 'Avisarle a Martín por WhatsApp' : ''));
+  if ((R.martin || R.urgente) && !araYo()) W.appendChild(araWsp(R, R.urgente ? 'Avisarle a Martín por WhatsApp' : ''));
   if (ultima && !R.urgente && !ARA.fin && R.usa.length && R.pasos.some(function (p) { return !/Mart[ií]n/.test(p.t); })) { // si lo único que queda es avisarle a Martín, no pregunta
     x = admEl('div', null, 'ara-q'); x.appendChild(admEl('span', '¿Salió la mancha?'));
     [['Sí, salió', function () { araSalio(); }], ['Todavía no', function () { araManda('Hice todos los pasos y todavía no sale. ¿Qué más puedo hacer?'); }], ['No tengo eso', function () { araManda('No tengo esos productos. ¿Con qué más lo puedo hacer?'); }]].forEach(function (q) { var b = admEl('button', q[0]); b.type = 'button'; b.addEventListener('click', q[1]); x.appendChild(b); }); W.appendChild(x);
@@ -4335,7 +4339,7 @@ function araPinta() {
   var C = document.getElementById('ara-chat'), n = ARA.M.length, ch = document.getElementById('ara-ch'), fo = document.getElementById('ara-fo'), T = document.getElementById('ara-t'), p, b; C.textContent = '';
   ARA.M.forEach(function (x, i) { var e, im; if (x.r === 'a') { C.appendChild(araRespuesta(x.R, i === n - 1 && !ARA.ocupa)); return; } e = admEl('div', null, 'ara-u'); if (x.h) { im = admEl('img'); im.src = x.h; im.alt = 'Foto que mandaste'; e.appendChild(im); } if (x.t) e.appendChild(admEl('span', x.t)); C.appendChild(e); });
   if (ARA.ocupa) { p = admEl('div', null, 'ara-p'); p.appendChild(admEl('i')); p.appendChild(admEl('span', ARA.M[n - 1].h ? 'ARA está mirando tu foto…' : 'ARA está pensando…')); C.appendChild(p); }
-  else if (n && ARA.M[n - 1].r === 'u') { p = admEl('div', null, 'ara-q'); b = admEl('button', 'Reintentar'); b.type = 'button'; b.addEventListener('click', araPide); p.appendChild(b); p.appendChild(araWsp(null)); C.appendChild(p); }
+  else if (n && ARA.M[n - 1].r === 'u') { p = admEl('div', null, 'ara-q'); b = admEl('button', 'Reintentar'); b.type = 'button'; b.addEventListener('click', araPide); p.appendChild(b); if (!araYo()) p.appendChild(araWsp(null)); C.appendChild(p); }
   else if (ARA.fin) C.appendChild(admEl('p', '¡Qué bueno! Quedó anotado, así sabemos qué funciona.', 'pau-fin'));
   if (n && !ARA.ocupa) { p = admEl('p', null, 'hint'); b = admEl('button', 'Preguntar por otra mancha', 'linkbtn'); b.type = 'button'; b.style.padding = '10px 0 0'; b.addEventListener('click', function () { araBorra(); ARA.tok = araTok(); lgMsg('ara-m', ''); T.value = ''; araPinta(); document.getElementById('ara').scrollTop = 0; }); p.appendChild(b); C.appendChild(p); }
   document.getElementById('ara-f').hidden = ARA.ocupa || ARA.fin || (n && ARA.M[n - 1].r === 'u'); ch.hidden = !!n; ch.textContent = '';
@@ -4352,7 +4356,7 @@ function araPide() {
   tarda = setTimeout(function () { var e = document.querySelector('#ara .ara-p span'); if (e) e.textContent = 'Sigue pensando. A veces demora hasta un minuto…'; }, 12000);
   lgPost({ accion: 'ara', token: tok, id: ARA.id, m: M.map(function (x) { return x.r === 'a' ? { r: 'a', t: araTexto(x.R) } : { r: 'u', t: x.t, f: conF.indexOf(x) < 0 ? '' : x.f || x.h.slice(x.h.indexOf(',') + 1) }; }) }).then(function (j) {
     clearTimeout(tarda); ARA.ocupa = false; if (araTok() !== tok) { araBorra(); return; }
-    if (j && j.ok && j.r) { ARA.id = j.r.id || ARA.id; ARA.M.push({ r: 'a', R: j.r }); } else lgMsg('ara-m', ARA_ERR[j && j.error] || ARA_ERR.ia);
+    if (j && j.ok && j.r) { ARA.id = j.r.id || ARA.id; ARA.M.push({ r: 'a', R: j.r }); } else lgMsg('ara-m', araErr(j && j.error));
     araGuarda(); araPinta(); araBaja();
   });
 }
