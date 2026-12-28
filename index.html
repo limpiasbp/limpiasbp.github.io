@@ -1370,8 +1370,8 @@ window.addEventListener('unhandledrejection', function (e) { var x = e.reason; i
 var CONFIG = {
   /* Referencia de mercado propia, por tamaño. Se fija en $45.000 para un 2D2B (unos 65 m²) y se escala por los m² estimados. Ver el estudio de respaldo. Precio provisorio de temporada baja. */
   promedio2D2B: 45000,
-  /* Lo máximo que cuesta una limpieza, con extras y todo (decisión de Martin, 27-12-2026). Lo que pasa de ahí sale como descuento. Se cambia en Admin > Precios. */
-  tope: 45000,
+  /* Lo máximo que cuesta una limpieza, con extras y todo (decisiones de Martin, 27-12-2026): topeB, la básica, y tope, la profunda. Lo que pasa de ahí sale como descuento. Se cambian en Admin > Precios. */
+  topeB: 30000, tope: 45000,
   /* Lo más grande que se atiende (decisión de Martin, 27-12-2026). El servidor acepta los mismos tamaños: TIPOS en Correos.gs. */
   maximo: { dorm: 3, banos: 2 },
   /* Cobertura. Sectores donde se atiende (atiende: true) y donde no. Decisión de Martín según su conocimiento de cada sector, no una cifra; algunos sectores no tienen datos de seguridad. Ver el estudio de respaldo. */
@@ -1412,7 +1412,7 @@ var CONFIG = {
      Paso 2: con ese tamaño se calcula el precio base y el tiempo. El precio base incluye pisos de todo el departamento, cambio de sábanas y toallas, camas, polvo y clósets de los dormitorios,
      superficies, refrigerador y horno de la cocina y del living y comedor, aspirado del sillón, limpieza y desinfección de los baños, basura y una revisión rápida. La profunda suma las tareas de NIVELES y TAREAS_NIVEL. */
   tamano: { base: 18, porDorm: 8.4, porBano: 15 }, /* m² = base + porDorm × dormitorios + porBano × baños */
-  precio: { fijo: 10250, porM2: 270 }, /* precio base = fijo + porM2 × m² estimados. Desde el 27-12-2026, cerca de 14% más que antes (8.990 y 238): la limpieza más grande, una profunda de 3D2B, llega justo al precio máximo (decisión de Martin) */
+  precio: { fijo: 10250, porM2: 270 }, /* precio base = fijo + porM2 × m² estimados. Desde el 27-12-2026, cerca de 14% más que antes (8.990 y 238): la limpieza más grande, un 3D2B, llega justo al precio máximo, tanto la básica como la profunda (decisión de Martin) */
   /* Retención de la boleta de honorarios, en %. La ponen en la misma proporción el cliente, el limpiador y LimpIA (decisión de Martin, 26-12-2026): 16 / (200 - 16) = 8,7% cada uno. Los precios de este archivo ya traen la parte del cliente. Viaja en la reserva (imp) y el servidor la descuenta (reparto_ en WebApp.gs). */
   impuesto: 16,
   tiempo: { dosPersonas: 0.58, experiencia: 1.15, fijo: 60, porM2: 1.2, imprevistos: 30, base3D2B: 210, porBano: 18 }, /* 1 y 2 dormitorios: minutos = fijo + porM2 × m² estimados. 3 dormitorios: punto medio del rango de Guestara con 2 baños (3 a 4 h), y 'porBano' minutos menos con 1 baño. Los extras suman los minutos de su campo 'min'. */
@@ -1446,9 +1446,13 @@ var CONFIG = {
   sinAmoblar: { pct: 25, tiempo: 0.8, piso: 20300, quita: ['sabanas', 'toallas'] }, /* 25%, elegido por Martin: un depto amoblado cuesta 15 a 40% más (construiaapp.com, soluxecleaning.co.uk, cleanflo.io, magicprocleaning.co.uk), o sea, vacío baja 13 a 29%. 'piso': el precio base con descuento no baja de ahí. Después del impuesto quedan los $15.000 mínimos de quienes limpian y unos $2.000 para LimpIA, igual que en el primer tramo del reparto. */
 };
 
-/* Cuántas personas van en cada limpieza. Desde el 28-12-2026 a las 14:30 van 2, para que nadie use solo un producto químico nuevo, y el precio es el mismo que con una (regla de Martin, 27-12-2026). Manda el servidor: Admin > Ajustes > Equipos de 2. */
+/* Cuántas personas van (reglas de Martin, 27-12-2026): 1 en una básica y 2 en una profunda, para que nadie use solo un producto químico nuevo. El precio es el mismo con 1 o con 2. EQUIPO es cuántas van en una profunda y lo manda el servidor: Admin > Ajustes > Equipos de 2. Rige desde el 28-12-2026 a las 14:30. */
 var EQUIPO = 2, EQUIPO_DESDE = ['2026-12-28', 870];
-var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', nom: '', dir: '', torre: '', depto: '', estac: '', acceso: '', accesoOtro: '', herr: '', herrQue: '', dias: 0, estadia: '', personas: EQUIPO, sector: '', sinAm: false };
+/* Mientras no se escriben los días del último huésped, se cotiza una básica. */
+function esProfunda() { return !!CONFIG.profunda[S.estadia]; }
+function debenIr() { return esProfunda() ? EQUIPO : 1; }
+function topeTipo() { return esProfunda() ? CONFIG.tope : CONFIG.topeB; }
+var S = { dorm: 2, banos: 2, on: {}, qty: {}, rec: {}, modo: {}, tel: '', nom: '', dir: '', torre: '', depto: '', estac: '', acceso: '', accesoOtro: '', herr: '', herrQue: '', dias: 0, estadia: '', personas: 1, sector: '', sinAm: false };
 var FOT = { hay: false, ab: false, F: {}, sh: false, r: null, n: 0, s: 0, ocupa: false }; /* Fotos para ARA: solo viven en esta pantalla, hasta reservar o salir. F: la foto de cada lugar pedido; ab: la lista está abierta; sh: no tiene horno; r: lo que respondió; n cambia con cada cambio y s, al empezar de nuevo. */
 
 function clp(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
@@ -1501,11 +1505,11 @@ var TAREAS_NIVEL = [
 function tareasNivel(nombre, espacio, sinAm) { return nombre !== 'profunda' ? [] : TAREAS_NIVEL.filter(function (x) { return x.e === espacio; }).map(function (x) { return sinAm && x.s || x.t; }); }
 /* Pinta el cuadro del paso 1 y lo que se suma en el paso 2. */
 function nivelPintar() {
-  var N = document.getElementById('estadia-nivel'), n = nivelNombre(), T = NIVELES[n], p = CONFIG.profunda[S.estadia], k = S.estadia ? [n, S.dias, S.sinAm, p ? p.pct : 0, FOT.r ? FOT.n : 0].join() : '', i = Object.keys(NIVELES).indexOf(n), z = function (x) { return S.sinAm && T[x + 'S'] || T[x]; }, pon = function (id, t) { document.getElementById(id).textContent = t; };
+  var N = document.getElementById('estadia-nivel'), n = nivelNombre(), T = NIVELES[n], p = CONFIG.profunda[S.estadia], k = S.estadia ? [n, S.dias, S.sinAm, p ? p.pct : 0, S.personas, FOT.r ? FOT.n : 0].join() : '', i = Object.keys(NIVELES).indexOf(n), z = function (x) { return S.sinAm && T[x + 'S'] || T[x]; }, pon = function (id, t) { document.getElementById(id).textContent = t; };
   if ((N.dataset.k || '') === k) return;
   N.dataset.k = k; N.hidden = !k; document.getElementById('inc-nivel').hidden = !p; if (!k) return;
   N.querySelectorAll('.niv-e i').forEach(function (e, j) { e.classList.toggle('on', j <= i); e.classList.toggle('es', j === i); });
-  pon('niv-t', 'Corresponde una limpieza ' + n); pon('niv-d', z('def')); pon('niv-q', nivelPorque(T)); pon('niv-c', p ? 'Toma más tiempo' + (p.pct > 0 ? ' y el precio base sube ' + p.pct + '%.' : '.') : '');
+  pon('niv-t', 'Corresponde una limpieza ' + n); pon('niv-d', z('def')); pon('niv-q', nivelPorque(T)); pon('niv-c', (S.personas > 1 ? 'La hacen 2 personas.' : 'La hace 1 persona.') + (p ? ' Toma más tiempo' + (p.pct > 0 ? ' y el precio base sube ' + p.pct + '%.' : '.') : ''));
   if (p) { pon('inc-nivel-t', 'Por ser una limpieza ' + n + ', además incluye:'); document.getElementById('inc-nivel-l').innerHTML = z('mas').map(function (t) { return '<li>' + t + '</li>'; }).join(''); }
 }
 function nivelNombre() { var p = CONFIG.profunda[S.estadia]; return p ? p.nombre : 'básica'; }
@@ -1538,12 +1542,12 @@ function baseTotal(d, b) {
 }
 function preciosAhora() {
   var v = {}, P = CONFIG.profunda; TIPOS_P.forEach(function (k) { v[k] = baseTotal(+k.charAt(0), +k.charAt(2)); }); EXTRAS_P.forEach(function (k) { v[k] = itemCfg(k).precio; });
-  v.prof = P['3 meses o más'].pct; v.sin = CONFIG.sinAmoblar.pct; v.tope = CONFIG.tope; return v;
+  v.prof = P['3 meses o más'].pct; v.sin = CONFIG.sinAmoblar.pct; v.topeB = CONFIG.topeB; v.tope = CONFIG.tope; return v;
 }
 /* Aplica una lista completa, o vuelve a los de CONFIG si viene vacía. Dice si algo cambió. */
 function ponPrecios(v) {
   var ant = JSON.stringify(preciosAhora()), q = v && Object.keys(PRECIO_DEF).every(function (k) { return typeof v[k] === 'number' && v[k] >= 0; }) ? v : null, x = q || PRECIO_DEF;
-  PRECIOS = q; EXTRAS_P.forEach(function (k) { itemCfg(k).precio = x[k]; }); CONFIG.profunda['3 meses o más'].pct = x.prof; CONFIG.sinAmoblar.pct = x.sin; CONFIG.tope = x.tope;
+  PRECIOS = q; EXTRAS_P.forEach(function (k) { itemCfg(k).precio = x[k]; }); CONFIG.profunda['3 meses o más'].pct = x.prof; CONFIG.sinAmoblar.pct = x.sin; CONFIG.topeB = x.topeB; CONFIG.tope = x.tope;
   try { if (q) localStorage.setItem('limpia_precios', JSON.stringify(q)); else localStorage.removeItem('limpia_precios'); } catch (e) {}
   return JSON.stringify(preciosAhora()) !== ant;
 }
@@ -1663,7 +1667,8 @@ function conTope(cambiar, deshacer, rehaz) {
 function tiempoDe(d, b, prof) { return red15(baseMin(d, b) * (prof ? prof.tiempo : 1)) + CONFIG.tiempo.imprevistos; }
 /* tiempoDe() es el trabajo de una persona. Con 2 personas toma el 58%, no la mitad: se pierde tiempo en coordinarse y compartir espacio (cleanflo.io: rinden 1,7 a 1,8 veces; maidprofit.com: 58%). Antes se suma un 15% porque el equipo tiene poca experiencia (cleanspace.com: 10 a 15%; cleanflo.io: 15 a 25% hasta conocer el depto). Con 1 persona no se suma. */
 function repartirMin(m, n) { return n > 1 ? Math.round(m * CONFIG.tiempo.experiencia * CONFIG.tiempo.dosPersonas / 5) * 5 : m; }
-function visitaMin(d, b, prof) { return repartirMin(tiempoDe(d, b, prof), S.personas); }
+/* Lo que toma el precio base, o sea, una básica. En una profunda, su renglón suma lo que falta. */
+function baseVisita() { return repartirMin(tiempoDe(S.dorm, S.banos), esProfunda() ? 1 : S.personas); }
 /* Minutos que se descuentan si el departamento está sin amoblar, con n personas. */
 function sinAmMin(n) { var t = tiempoDe(S.dorm, S.banos, CONFIG.profunda[S.estadia]); return S.sinAm ? repartirMin(t, n) - repartirMin(red15(t * CONFIG.sinAmoblar.tiempo), n) : 0; }
 /* Minutos de m minutos de extras según cuántas personas van, de 5 en 5. */
@@ -1672,16 +1677,16 @@ function extraMin(it, n) { return repartirExtra(minUnit(it) * (it.q ? qtyDe(it) 
 function extrasMin(n) { var t = 0; grupos().forEach(function (g) { g.items.forEach(function (it) { if (S.on[it.uid]) t += extraMin(it, n); }); }); return t; }
 /* Una visita no puede durar más que la jornada. */
 function topeMin() { return CONFIG.horario.cierra - CONFIG.horario.abre; }
-function topeTxt() { return 'Una visita dura como máximo ' + durTxt(topeMin()) + '. ' + (COTA && S.personas < 2 ? 'Elige 2 personas o quita algún extra.' : 'Quita algún extra o resérvalo en otra visita.'); }
+function topeTxt() { return 'Una visita dura como máximo ' + durTxt(topeMin()) + '. ' + (COTA && S.personas < debenIr() ? 'Elige 2 personas o quita algún extra.' : 'Quita algún extra o resérvalo en otra visita.'); }
 function personasTxt(n) { return n + (n === 1 ? ' persona' : ' personas'); }
 
 function calcular() {
-  var m2 = m2Est(S.dorm, S.banos), pb = baseTotal(S.dorm, S.banos), lineas = [], sub = 0, mins = visitaMin(S.dorm, S.banos), prof = CONFIG.profunda[S.estadia];
+  var m2 = m2Est(S.dorm, S.banos), pb = baseTotal(S.dorm, S.banos), lineas = [], sub = 0, mins = baseVisita(), prof = CONFIG.profunda[S.estadia];
   var dd = S.dorm + (S.dorm === 1 ? ' dormitorio' : ' dormitorios') + ', ' + S.banos + (S.banos === 1 ? ' baño' : ' baños') + ', unos ' + m2 + ' m²';
   lineas.push({ t: mins, n: 'Precio base', d: dd + '. ' + (S.sinAm ? 'Incluye pisos, polvo y clósets de dormitorios, superficies, refrigerador y horno de la cocina, living y comedor, rincones, zócalos y vidrios, basura, revisión rápida e informe de daños o faltantes con fotos' : 'Incluye pisos, cambio de sábanas y toallas, camas, polvo y clósets de dormitorios, superficies, refrigerador y horno de la cocina, living y comedor, aspirado del sillón, rincones, zócalos y vidrios, basura, revisión rápida e informe de daños o faltantes con fotos'), m: pb, base: true });
   sub += pb;
   if (prof) {
-    var mp = Math.round(pb * prof.pct / 10000) * 100, tp = visitaMin(S.dorm, S.banos, prof);
+    var mp = Math.round(pb * prof.pct / 10000) * 100, tp = repartirMin(tiempoDe(S.dorm, S.banos, prof), S.personas);
     sub += mp; lineas.push({ t: tp - mins, n: 'Limpieza ' + prof.nombre, d: (ESTADIAS.indexOf(S.estadia) > ESTADIAS.indexOf(estadiaTramo(S.dias)) ? 'según las fotos' : 'último huésped, ' + diasTxt(S.dias)) + ', +' + prof.pct + '% del precio base', i: S.sinAm && NIVELES[prof.nombre].cortoS || NIVELES[prof.nombre].corto, m: mp }); mins = tp;
   }
   if (S.sinAm) { var ds = descSinAm(), ts = sinAmMin(S.personas); sub -= ds; mins -= ts; lineas.push({ t: -ts, n: 'Departamento sin amoblar', d: pctSinAm() + '% de descuento sobre el precio base', m: -ds }); }
@@ -1698,8 +1703,8 @@ function calcular() {
   CONFIG.recargos.forEach(function (it) {
     if (S.rec[it.id]) { var m = Math.round(sub * it.pct / 100 / 100) * 100; recTotal += m; recs.push({ n: it.nombre, d: '+' + it.pct + '% sobre ' + clp(sub), m: m }); }
   });
-  var todo = sub + recTotal, baja = Math.max(0, todo - CONFIG.tope);
-  if (baja) lineas.push({ n: 'Descuento por precio máximo', d: 'ninguna limpieza cuesta más de ' + clp(CONFIG.tope), m: -baja, tope: true }); /* el servidor y la planilla reconocen el nombre */
+  var todo = sub + recTotal, baja = Math.max(0, todo - topeTipo());
+  if (baja) lineas.push({ n: 'Descuento por precio máximo', d: 'ninguna limpieza ' + nivelNombre() + ' cuesta más de ' + clp(topeTipo()), m: -baja, tope: true }); /* el servidor y la planilla reconocen el nombre */
   return { lineas: lineas, recs: recs, sub: sub, subs: subs, total: todo - baja, min: mins, max: mins };
 }
 
@@ -1741,13 +1746,13 @@ function actualizar() {
   document.querySelectorAll('.seg-b[data-act="personas"]').forEach(function (bt) { var n = Number(bt.dataset.val); bt.setAttribute('aria-pressed', String(S.personas === n)); bt.textContent = personasTxt(n) + ' (' + durTxt(repartirMin(t1, n) - sinAmMin(n) + extrasMin(n)) + ')'; });
   var h0 = hoy0(), dsd = EQUIPO_DESDE[0].slice(8) + '-' + EQUIPO_DESDE[0].slice(5, 7) + ' a las ' + hhmm(EQUIPO_DESDE[1]);
   document.getElementById('f-personas').hidden = !COTA || (EQUIPO > 1 && clave(new Date(h0.getFullYear(), h0.getMonth() - 1, 1)) > EQUIPO_DESDE[0]); /* Admin puede anotar limpiezas desde el mes anterior */
-  document.getElementById('personas-nota').textContent = EQUIPO < 2 ? 'El precio es el mismo con 1 o con 2.' : S.personas > 1 ? 'Desde el ' + dsd + ', todas van con 2.' : 'Con 1 persona solo puedes anotar limpiezas anteriores al ' + dsd + '.';
+  document.getElementById('personas-nota').textContent = EQUIPO < 2 ? 'El precio es el mismo con 1 o con 2.' : S.personas === debenIr() ? 'Desde el ' + dsd + ', la básica va con 1 y la profunda con 2.' : 'Con ' + personasTxt(S.personas) + ' solo puedes anotar limpiezas ' + nivelNombre() + 's anteriores al ' + dsd + '.';
   document.querySelector('[data-id="dorm"][data-act="dec"]').disabled = S.dorm <= 1;
   document.querySelector('[data-id="dorm"][data-act="inc"]').disabled = S.dorm >= CONFIG.maximo.dorm;
   document.querySelector('[data-id="banos"][data-act="dec"]').disabled = S.banos <= 1;
   document.querySelector('[data-id="banos"][data-act="inc"]').disabled = S.banos >= CONFIG.maximo.banos;
   document.getElementById('base-card').innerHTML =
-    '<span>Precio base<span class="sub">' + S.dorm + (S.dorm === 1 ? ' dormitorio' : ' dormitorios') + ', ' + S.banos + (S.banos === 1 ? ' baño' : ' baños') + ', unos ' + m2 + ' m².</span><span class="sub">Tiempo base: ' + durTxt(visitaMin(S.dorm, S.banos)) + '</span></span><b>' + clp(baseTotal(S.dorm, S.banos)) + '</b>';
+    '<span>Precio base<span class="sub">' + S.dorm + (S.dorm === 1 ? ' dormitorio' : ' dormitorios') + ', ' + S.banos + (S.banos === 1 ? ' baño' : ' baños') + ', unos ' + m2 + ' m².</span><span class="sub">Tiempo base: ' + durTxt(baseVisita()) + '</span></span><b>' + clp(baseTotal(S.dorm, S.banos)) + '</b>';
 
   document.querySelectorAll('input[type=checkbox][data-id]').forEach(function (cb) {
     var on = cb.dataset.group === 'rec' ? !!S.rec[cb.dataset.id] : cb.dataset.group === 'sinam' ? S.sinAm : !!S.on[cb.dataset.id];
@@ -1952,7 +1957,7 @@ function cargarDisp(silencioso) {
   fetch(API_URL, { cache: 'no-store' }).then(leeJson).then(function (j) {
     if (!j || !j.ok) throw new Error('disp');
     if (j.precios !== undefined && ponPrecios(j.precios)) { pintarPrecios(); if (!OCUPADO) prevTotal = null; } // en la primera carga no se avisa como un cambio
-    if (j.equipo && j.equipo !== EQUIPO) { EQUIPO = j.equipo; if (!COTA) S.personas = EQUIPO; construirInicio(); if (!OCUPADO) prevMin = null; }
+    if (j.equipoProf && j.equipoProf !== EQUIPO) { EQUIPO = j.equipoProf; if (!COTA) S.personas = debenIr(); if (!OCUPADO) prevMin = null; }
     OCUPADO = j.ocupado || {}; LUBRICAR = j.lubricar || {}; DISP_ACTIVA = !!j.dispActiva; DISP_EQ = j.disp || {}; CUPO = j.cupo || {}; CUPO2 = j.cupo2 || {}; FOT.hay = j.fotos > 1; DISP_ESTADO = 'ok'; DISP_TS = Date.now(); DISP_INTENTOS = 0; fotPintar();
   }).catch(function (e) {
     if (!OCUPADO && DISP_INTENTOS < 2) { DISP_INTENTOS++; setTimeout(function () { cargarDisp(true); }, DISP_INTENTOS * 3000); return; }
@@ -2047,8 +2052,8 @@ function estadiaTramo(n) { return !(n > 0) ? '' : ESTADIAS[n < 90 ? 0 : 1]; }
 /* El tramo que manda. Si ARA revisó fotos, deciden ellas cuando son claras: 2 o más lugares con suciedad pegada dan profunda, y los 6 a la vista y limpios dan básica. En lo demás mandan los días. Martin eligió el 27-12-2026 que las fotos puedan subir y bajar el tipo, y que con las 6 limpias baje a básica aunque hayan sido muchos días. */
 function estadiaFinal() { var d = estadiaTramo(S.dias), r = FOT.r; return !d || !r ? d : r.nivel > 1 ? ESTADIAS[1] : !r.nivel && r.cubre ? ESTADIAS[0] : d; }
 function estadiaPoner(v) {
-  var t = String(v).replace(/\D/g, '').slice(0, 4), e = document.getElementById('in-estadia'), p; if (e.value !== t) e.value = t;
-  S.dias = Number(t); S.estadia = estadiaFinal(); document.getElementById('estadia-u').textContent = S.dias === 1 ? 'día' : 'días';
+  var t = String(v).replace(/\D/g, '').slice(0, 4), e = document.getElementById('in-estadia'), van = debenIr(), p; if (e.value !== t) e.value = t;
+  S.dias = Number(t); S.estadia = estadiaFinal(); if (debenIr() !== van) S.personas = debenIr(); document.getElementById('estadia-u').textContent = S.dias === 1 ? 'día' : 'días';
   p = document.getElementById('estadia-nota'); p.hidden = !!S.estadia; p.textContent = t && !S.estadia ? 'Escribe al menos 1 día.' : 'Si no lo sabes exacto, pon un número aproximado.'; nivelPintar(); fotPintar();
 }
 /* Cómo se entra al departamento. Es obligatorio y se guarda con el depto. La clave no se pide aquí. */
@@ -2295,7 +2300,7 @@ document.getElementById('copy').addEventListener('click', function () {
       } else {
         mostrarRes('No pudimos enviar tu reserva. Inténtalo de nuevo o escríbenos por WhatsApp.', false);
       }
-      if (j && j.ok) { if (j.fotos && fotK().length) lgPost({ accion: 'araFotosCorreo', t: j.fotos, p: fotK(), f: fotK().map(function (k) { return FOT.F[k].f; }) }); S.dia = null; S.hora = null; S.reservado = true; S.personas = EQUIPO; fotBorra(); estadiaPoner(''); LINK = null; salNota(''); if (PR.token) { PR.fresco = false; prPropsCargar(); } }
+      if (j && j.ok) { if (j.fotos && fotK().length) lgPost({ accion: 'araFotosCorreo', t: j.fotos, p: fotK(), f: fotK().map(function (k) { return FOT.F[k].f; }) }); S.dia = null; S.hora = null; S.reservado = true; fotBorra(); estadiaPoner(''); LINK = null; salNota(''); if (PR.token) { PR.fresco = false; prPropsCargar(); } }
     })
     .catch(function (e) { avisaFalla('Reserva', e, 1); mostrarRes('No pudimos enviar tu reserva. Revisa tu conexión e inténtalo de nuevo.', false); })
     .then(function () { S.enviando = false; btn.textContent = COTA ? 'Agendar limpieza' : 'Reservar limpieza'; cargarDisp(true); actualizar(); });
@@ -2341,14 +2346,14 @@ function tareasTipicas(d, b) {
 
 function construirInicio() {
   var ej = [[1, 1], [2, 2], [3, 2]].map(function (p) {
-    return { d: p[0], b: p[1], m2: m2Est(p[0], p[1]), base: baseTotal(p[0], p[1]), tip: Math.min(CONFIG.tope, totalTipico(p[0], p[1])), min: minTipico(p[0], p[1]), tareas: tareasTipicas(p[0], p[1]) };
+    return { d: p[0], b: p[1], m2: m2Est(p[0], p[1]), base: baseTotal(p[0], p[1]), tip: Math.min(CONFIG.topeB, totalTipico(p[0], p[1])), min: minTipico(p[0], p[1]), tareas: tareasTipicas(p[0], p[1]) };
   });
   document.getElementById('ej-grid').innerHTML = ej.map(function (e) {
     return '<div class="card"><div class="ej-meta">' + e.d + (e.d === 1 ? ' dormitorio' : ' dormitorios') + ', ' + e.b + (e.b === 1 ? ' baño' : ' baños') + ', unos ' + e.m2 + ' m²</div>' +
       '<div class="ej-price">' + clp(e.base) + '</div><div class="ej-meta">precio base</div>' +
-      '<div class="ej-meta" style="margin-top:8px">Con un recambio típico (' + e.tareas.join(' y ') + '), <b style="color:var(--ink)">' + clp(e.tip) + '</b></div><div class="ej-meta">Demora ' + durTxt(repartirMin(tiempoDe(e.d, e.b), EQUIPO)) + ' con ' + personasTxt(EQUIPO) + '</div></div>';
+      '<div class="ej-meta" style="margin-top:8px">Con un recambio típico (' + e.tareas.join(' y ') + '), <b style="color:var(--ink)">' + clp(e.tip) + '</b></div><div class="ej-meta">Demora ' + durTxt(tiempoDe(e.d, e.b)) + ' con 1 persona</div></div>';
   }).join('');
-  document.getElementById('ej-note').textContent = 'Los extras suman aparte, pero ninguna limpieza cuesta más de ' + clp(CONFIG.tope) + '. El servicio completo queda cerca o por debajo de la referencia de mercado de cada tamaño.';
+  document.getElementById('ej-note').textContent = 'Los extras suman aparte, pero una limpieza básica nunca cuesta más de ' + clp(CONFIG.topeB) + ', ni una profunda más de ' + clp(CONFIG.tope) + '. El servicio completo queda cerca o por debajo de la referencia de mercado de cada tamaño.';
 
 }
 
@@ -3464,7 +3469,7 @@ function prCambio(id, s, txt) {
   prPintar(); lgMsg('pr-cal-msg', txt, true); cargarDisp(true); salRefrescar(false);
 }
 /* Nueva limpieza desde Admin: el mismo cotizador con todas las horas y los datos del cliente elegido. COTA es null en una reserva normal. */
-function cotaHoras(k, min) { var H = CONFIG.horario, r = [], blq = bloque(min), h = new Date(), ya = k === clave(h) ? h.getHours() * 60 + h.getMinutes() : -1; for (var t = H.abre; t < H.cierra && t + blq <= 1380; t += H.paso) if (t > ya && (EQUIPO < 2 || S.personas > 1 || k < EQUIPO_DESDE[0] || (k === EQUIPO_DESDE[0] && t < EQUIPO_DESDE[1]))) r.push(t); return r; }
+function cotaHoras(k, min) { var H = CONFIG.horario, r = [], blq = bloque(min), h = new Date(), ya = k === clave(h) ? h.getHours() * 60 + h.getMinutes() : -1; for (var t = H.abre; t < H.cierra && t + blq <= 1380; t += H.paso) if (t > ya && (EQUIPO < 2 || S.personas === debenIr() || k < EQUIPO_DESDE[0] || (k === EQUIPO_DESDE[0] && t < EQUIPO_DESDE[1]))) r.push(t); return r; }
 function cotaCliente() { return ((LG.admCu && LG.admCu.cuentas) || []).filter(function (a) { return a.tipo === 'propietario' && a.id === COTA.u; })[0] || null; }
 function cotProps() { if (!COTA) return (PR.token && PR.props) || []; var u = cotaCliente(); return (u && u.props) || []; }
 function cotaAviso() { var L = document.getElementById('cota-av'), m = document.getElementById('in-mail').value.trim(); L.hidden = !COTA || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m) || (S.dia && S.dia < clave(hoy0())); L.lastChild.textContent = 'Enviar el correo de reserva confirmada a ' + m; }
@@ -3473,7 +3478,7 @@ function cotaDatos(u) {
   document.getElementById('in-nom').value = S.nom; document.getElementById('in-tel').value = S.tel || formatoTel(''); document.getElementById('in-mail').value = u ? u.mail : ''; usarDepto('');
 }
 function cotaModo(si) {
-  COTA = si ? { u: '' } : null; S.mio = ''; S.dia = null; S.hora = null; S.mes = 0; S.personas = EQUIPO; S.reservado = false; S.on = {}; S.qty = {};
+  COTA = si ? { u: '' } : null; S.mio = ''; S.dia = null; S.hora = null; S.mes = 0; S.personas = debenIr(); S.reservado = false; S.on = {}; S.qty = {};
   salNota(''); document.getElementById('cota').hidden = !si; document.getElementById('copy').textContent = si ? 'Agendar limpieza' : 'Reservar limpieza'; document.getElementById('reserva-res').hidden = true;
   if (si) { var U = document.getElementById('cota-u'); U.textContent = ''; [['', 'Cliente sin cuenta']].concat(((LG.admCu && LG.admCu.cuentas) || []).filter(function (a) { return a.tipo === 'propietario' && a.estado !== 'pendiente'; }).map(function (a) { return [a.id, a.nombre]; })).forEach(function (x) { var o = admEl('option', x[1]); o.value = x[0]; U.appendChild(o); }); U.value = ''; if (AC.dia && AC.dia >= clave(hoy0())) { S.dia = AC.dia; S.mes = AC.mes; } }
   cotaDatos(null); misDeptosPintar(); actualizar();
@@ -3829,7 +3834,7 @@ function pagMio(editar) {
 }
 document.getElementById('pag-av-go').addEventListener('click', function () { var x = document.getElementById('mio-titular'); if (x) { x.scrollIntoView({ block: 'center' }); x.focus(); } });
 function ajPintar() {
-  var a = LG.aj, pl = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'], L = { 'aj-pro': [['cobro', 'Cobro semanal', 'Los ' + pl[(a && a.dia || 1) - 1] + ' a las 18:00, un solo correo por cliente con todo lo hecho hasta el día anterior y sin pagar, los comprobantes y tus datos para transferir.'], ['entrada', 'Pedir la llave o la clave', 'Un día antes, solo si todavía falta.'], ['salidas', 'Proponer una limpieza cuando se va un huésped', 'Tres días antes, si el depto tiene conectado su calendario de Airbnb o Booking y esa salida no tiene limpieza.'], ['resena', 'Pedir una reseña en Google', 'Un solo correo por cliente, dos semanas después de su primera limpieza. También le ofrece reservar de nuevo con sus datos puestos. Si reservó sin correo, te llega a ti el mensaje listo para WhatsApp.'], ['fotos', 'ARA en el cotizador', 'El propietario puede subir fotos del depto y ARA ajusta el tipo de limpieza. Si reserva, las fotos te llegan por correo. Cada revisión queda en la hoja “ARA” de LimpIA Operaciones.']], 'aj-equ': [['equipo', 'Equipos de 2', 'Toda limpieza nueva va con 2 personas a la vez y cuesta lo mismo que con una. El cotizador solo muestra los horarios en que ambas pueden. Tú eliges la pareja en el Calendario.'], ['asignar', 'Asignar solo', 'Una limpieza sin nadie asignado se le ofrece por correo a quien tenga ese horario libre, de a una persona: primero a quien acumula más horas trabajadas con LimpIA. Si no puede, o no responde en 4 horas (menos si queda poco), pasa a la siguiente. Si nadie la toma, te llega a ti.'], ['instr', 'Instrucciones de aseo', '15 minutos antes de cada limpieza, a quien la hace: por dónde partir, los videos de cada espacio, las fotos de lo roto o manchado y que se cuide. Llega como notificación y por correo.'], ['ara', 'ARA, ayuda con manchas', 'El limpiador manda una foto de una mancha y ARA le explica cómo sacarla. Cada consulta queda en la hoja “ARA” de LimpIA Operaciones, sin la foto.']], 'aj-mio': [['pago', 'Avisarme antes de cobrar y si no pagan', 'El día del cobro a las 9:00, la lista de a quién se cobra. Tres días después, quién sigue debiendo. Y si una limpieza terminó sin nadie asignado, quién la hizo.'], ['entrega', 'Recordarme entregar una llave', 'Un día antes, si la tiene alguien que no es quien limpia.'], ['viernes', 'Cuentas de la semana', 'Los viernes desde las 18:00: a quién transferir, quién te debe y qué boletas faltan.'], ['insumos', 'Cuándo comprar insumos', 'Desde las 9:00, si algo no alcanza para las limpiezas de los próximos 7 días.'], ['nadie', 'Limpieza sin nadie asignado', 'Un día antes.']] };
+  var a = LG.aj, pl = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'], L = { 'aj-pro': [['cobro', 'Cobro semanal', 'Los ' + pl[(a && a.dia || 1) - 1] + ' a las 18:00, un solo correo por cliente con todo lo hecho hasta el día anterior y sin pagar, los comprobantes y tus datos para transferir.'], ['entrada', 'Pedir la llave o la clave', 'Un día antes, solo si todavía falta.'], ['salidas', 'Proponer una limpieza cuando se va un huésped', 'Tres días antes, si el depto tiene conectado su calendario de Airbnb o Booking y esa salida no tiene limpieza.'], ['resena', 'Pedir una reseña en Google', 'Un solo correo por cliente, dos semanas después de su primera limpieza. También le ofrece reservar de nuevo con sus datos puestos. Si reservó sin correo, te llega a ti el mensaje listo para WhatsApp.'], ['fotos', 'ARA en el cotizador', 'El propietario puede subir fotos del depto y ARA ajusta el tipo de limpieza. Si reserva, las fotos te llegan por correo. Cada revisión queda en la hoja “ARA” de LimpIA Operaciones.']], 'aj-equ': [['equipo', 'Equipos de 2', 'Cada limpieza profunda nueva va con 2 personas a la vez y cuesta lo mismo que con una. El cotizador solo muestra los horarios en que ambas pueden y tú eliges la pareja en el Calendario. La básica siempre va con 1.'], ['asignar', 'Asignar solo', 'Una limpieza sin nadie asignado se le ofrece por correo a quien tenga ese horario libre, de a una persona: primero a quien acumula más horas trabajadas con LimpIA. Si no puede, o no responde en 4 horas (menos si queda poco), pasa a la siguiente. Si nadie la toma, te llega a ti.'], ['instr', 'Instrucciones de aseo', '15 minutos antes de cada limpieza, a quien la hace: por dónde partir, los videos de cada espacio, las fotos de lo roto o manchado y que se cuide. Llega como notificación y por correo.'], ['ara', 'ARA, ayuda con manchas', 'El limpiador manda una foto de una mancha y ARA le explica cómo sacarla. Cada consulta queda en la hoja “ARA” de LimpIA Operaciones, sin la foto.']], 'aj-mio': [['pago', 'Avisarme antes de cobrar y si no pagan', 'El día del cobro a las 9:00, la lista de a quién se cobra. Tres días después, quién sigue debiendo. Y si una limpieza terminó sin nadie asignado, quién la hizo.'], ['entrega', 'Recordarme entregar una llave', 'Un día antes, si la tiene alguien que no es quien limpia.'], ['viernes', 'Cuentas de la semana', 'Los viernes desde las 18:00: a quién transferir, quién te debe y qué boletas faltan.'], ['insumos', 'Cuándo comprar insumos', 'Desde las 9:00, si algo no alcanza para las limpiezas de los próximos 7 días.'], ['nadie', 'Limpieza sin nadie asignado', 'Un día antes.']] };
   if (a) Object.keys(L).forEach(function (id) { L[id] = L[id].filter(function (x) { return x[0] in a.on; }); }); // un servidor anterior no conoce los más nuevos
   Object.keys(L).forEach(function (id) {
     var C = document.getElementById(id); C.textContent = ''; if (!a) { C.appendChild(admEl('p', 'Cargando…', 'pag-m')); return; }
@@ -3945,21 +3950,21 @@ var PRE = { ts: 0, v: null, d: null, niv: 'g' };
 var PRE_CAMPOS = TIPOS_P.map(function (k) { return { k: k, n: k.replace('-', 'D') + 'B', c: k.replace('-', 'D') + 'B', al: 'Precio base, ' + tipoTxt(+k.charAt(0), +k.charAt(2)), min: 17900, max: 300000, m: 100, en: 'pre-b' }; })
   .concat([['sarro', 'Sacar sarro', 'por baño'], ['oxido', 'Quitar óxido', 'por baño'], ['hongos', 'Quitar hongos', 'por baño'], ['repo', 'Reponer artículos', 'por baño'], ['sabanas', 'Lavar sábanas', 'por cama'], ['toallas', 'Lavar toallas', 'por persona'], ['terraza', 'Terraza o balcón', 'en un 2D2B, cambia con el tamaño']].map(function (x) { return { k: x[0], n: x[1], c: x[1], u: x[2], min: 0, max: 50000, m: 100, en: 'pre-x' }; }))
   .concat([['prof', 'Profunda, 3 meses o más', 300], ['sin', 'Sin amoblar', 60]].map(function (x) { return { k: x[0], n: x[1], c: x[1].split(',')[0], min: 0, max: x[2], m: 1, pct: 1, en: 'pre-p' }; }))
-  .concat([{ k: 'tope', n: 'Precio máximo', c: 'Precio máximo', al: 'Precio máximo de una limpieza', min: 17900, max: 300000, m: 100, en: 'pre-p' }]);
+  .concat([['topeB', 'básica'], ['tope', 'profunda']].map(function (x) { return { k: x[0], n: 'Máximo de una ' + x[1], c: 'Máximo de una ' + x[1], al: 'Precio máximo de una limpieza ' + x[1], min: 17900, max: 300000, m: 100, en: 'pre-p' }; }));
 function preTxt(c, n) { return c.pct ? n + '%' : clp(n); }
 function preMal(c) { var n = PRE.d[c.k]; return !(n >= c.min && n <= c.max); }
 function preNota(c) {
-  var d = PRE.d, n = d[c.k], m = c.en === 'pre-b' && n > d.tope ? d.tope : n, R = PRE.r, p, b = d['2-2'], t = CONFIG.impuesto / 100, s = m * (2 - t) / 2;
-  if (preMal(c)) return c.pct ? 'Va de 0% a ' + c.max + '%' : c.min ? 'No puede bajar de ' + clp(c.min) + ', para que ' + (EQUIPO > 1 ? 'quienes limpian reciban' : 'quien limpia reciba') + ' su mínimo' : 'Va de $0 a ' + clp(c.max);
-  if (c.en === 'pre-b') { p = s <= R.base ? Math.min(s, R.minimo) : R.minimo + Math.round((s - R.base) * R.limpiador); if (R.tope) p = Math.max(p, s - Math.round(s * R.tope)); p = Math.max(R.minimo, Math.round(p * (2 - 2 * t) / (2 - t))); return (m < n ? 'Se cobran ' + clp(m) + ', el precio máximo. ' : '') + 'Tú ' + clp(m - Math.round(m * t) - p) + ', ' + (EQUIPO > 1 ? 'cada limpiador ' + clp(p / 2) : 'quien limpia ' + clp(p)) + ', impuesto ' + clp(m * t); }
-  if (c.k === 'tope') return 'Con extras y todo. Lo que pase de ahí se descuenta';
+  var d = PRE.d, n = d[c.k], m = c.en === 'pre-b' && n > d.topeB ? d.topeB : n, R = PRE.r, p, b = d['2-2'], t = CONFIG.impuesto / 100, s = m * (2 - t) / 2;
+  if (preMal(c)) return c.pct ? 'Va de 0% a ' + c.max + '%' : c.min ? 'No puede bajar de ' + clp(c.min) + ', para que ' + (c.k === 'tope' && EQUIPO > 1 ? 'quienes limpian reciban' : 'quien limpia reciba') + ' su mínimo' : 'Va de $0 a ' + clp(c.max);
+  if (c.en === 'pre-b') { p = s <= R.base ? Math.min(s, R.minimo) : R.minimo + Math.round((s - R.base) * R.limpiador); if (R.tope) p = Math.max(p, s - Math.round(s * R.tope)); p = Math.max(R.minimo, Math.round(p * (2 - 2 * t) / (2 - t))); return (m < n ? 'Se cobran ' + clp(m) + ', el precio máximo. ' : '') + 'Tú ' + clp(m - Math.round(m * t) - p) + ', quien limpia ' + clp(p) + ', impuesto ' + clp(m * t); }
+  if (/^tope/.test(c.k)) return 'Con extras y todo. Lo que pase de ahí se descuenta';
   if (c.u) return c.u;
   if (c.k === 'sin') return 'En un 2D2B, ' + clp(Math.max(0, Math.min(Math.round(b * n / 10000) * 100, b - CONFIG.sinAmoblar.piso))) + ' menos. El precio base no baja de ' + clp(CONFIG.sinAmoblar.piso);
   return 'En un 2D2B, ' + clp(Math.round(b * n / 10000) * 100) + ' más';
 }
 function preCambios(a, v) { return PRE_CAMPOS.filter(function (c) { return a[c.k] !== v[c.k]; }).map(function (c) { return c.c + ' de ' + preTxt(c, a[c.k]) + ' a ' + preTxt(c, v[c.k]); }); }
-/* Todos los extras con las cantidades con que parte el cotizador, una cama por dormitorio, 4 toallas y 1 terraza, sin pasar del precio máximo. */
-function preTodo(v, d, b, pct) { var x = v[d + '-' + b]; return Math.min(v.tope, x + Math.round(x * pct / 10000) * 100 + (v.sarro + v.oxido + v.hongos + v.repo) * b + v.sabanas * d + v.toallas * itemCfg('toallas').q.def + Math.round(v.terraza * m2Est(d, b) / m2Est(2, 2) / 100) * 100); }
+/* Todos los extras con las cantidades con que parte el cotizador, una cama por dormitorio, 4 toallas y 1 terraza, sin pasar del precio máximo del tipo. */
+function preTodo(v, d, b, prof) { var x = v[d + '-' + b]; return Math.min(prof ? v.tope : v.topeB, x + (prof ? Math.round(x * v.prof / 10000) * 100 : 0) + (v.sarro + v.oxido + v.hongos + v.repo) * b + v.sabanas * d + v.toallas * itemCfg('toallas').q.def + Math.round(v.terraza * m2Est(d, b) / m2Est(2, 2) / 100) * 100); }
 function preRango(k, niv) { var M = PRE.m || {}, g = (M.g || {})[k] || RANGO_REF[k], p = (M.p || {})[k] || RANGO_PROF[k]; return niv === 'p' ? p : g; }
 function preCargar() {
   if (!LG.admin || Date.now() - PRE.ts < 120000) return; PRE.ts = Date.now(); if (!PRE.v) prePintar();
@@ -3992,7 +3997,7 @@ function preFila(c) {
 function preAviva() { [].forEach.call(document.querySelectorAll('#adm-sec-pre .pre-r'), function (d) { d.pinta(); }); preMercado(); preBarra(); }
 /* Los botones de tipo se crean una sola vez: si se rehacen al salir de un campo, se pierde el toque. */
 function preMercado() {
-  var C = document.getElementById('pre-m'), W = C.querySelector('.pre-niv'), T = admEl('table'), H = admEl('tr'), h = admEl('thead'), B = admEl('tbody'), pct = PRE.niv === 'p' ? PRE.d.prof : 0, M = PRE.m, p = admEl('p', '', 'hint');
+  var C = document.getElementById('pre-m'), W = C.querySelector('.pre-niv'), T = admEl('table'), H = admEl('tr'), h = admEl('thead'), B = admEl('tbody'), prof = PRE.niv === 'p', max = PRE.d[prof ? 'tope' : 'topeB'], M = PRE.m, p = admEl('p', '', 'hint');
   if (!W) {
     C.textContent = ''; W = C.appendChild(admEl('div', null, 'pre-niv')); W.setAttribute('role', 'group'); W.setAttribute('aria-label', 'Tipo de limpieza');
     [['g', 'Básica'], ['p', 'Profunda']].forEach(function (x) { var b = admEl('button', x[1], 'seg-b'); b.type = 'button'; b.dataset.niv = x[0]; b.addEventListener('click', function () { PRE.niv = x[0]; preMercado(); }); W.appendChild(b); });
@@ -4001,10 +4006,10 @@ function preMercado() {
   [].forEach.call(W.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.niv === PRE.niv)); });
   ['Depto', 'Con todo', 'Mercado', 'Frente al mínimo'].forEach(function (t) { var c = admEl('th', t); c.scope = 'col'; H.appendChild(c); }); h.appendChild(H); T.appendChild(h);
   TIPOS_P.forEach(function (k) {
-    var f = admEl('tr'), g = preRango(k, PRE.niv), n = preTodo(PRE.d, +k.charAt(0), +k.charAt(2), pct), x = n - g[0], t = admEl('th', k.replace('-', 'D') + 'B'), u = admEl('td', isNaN(x) ? '' : (x < 0 ? '−' : x ? '+' : '') + clp(Math.abs(x)), x > g[0] * 0.1 ? 'pre-sob' : x < 0 ? 'pre-baj' : ''); t.scope = 'row';
+    var f = admEl('tr'), g = preRango(k, PRE.niv), n = preTodo(PRE.d, +k.charAt(0), +k.charAt(2), prof), x = n - g[0], t = admEl('th', k.replace('-', 'D') + 'B'), u = admEl('td', isNaN(x) ? '' : (x < 0 ? '−' : x ? '+' : '') + clp(Math.abs(x)), x > g[0] * 0.1 ? 'pre-sob' : x < 0 ? 'pre-baj' : ''); t.scope = 'row';
     f.appendChild(t); f.appendChild(admEl('td', isNaN(n) ? '' : clp(n))); f.appendChild(admEl('td', clp(g[0]) + ' a ' + clp(g[1]))); f.appendChild(u); B.appendChild(f);
   });
-  T.appendChild(B); C.appendChild(T); C.appendChild(admEl('p', 'Con todos los extras, 4 toallas y 1 terraza' + (PRE.d.tope >= 0 ? ', sin pasar de ' + clp(PRE.d.tope) : '') + '. La última columna es cuánto queda sobre el mínimo de mercado (+) o bajo él (−); en naranjo, si lo pasa en más de 10%.', 'hint'));
+  T.appendChild(B); C.appendChild(T); C.appendChild(admEl('p', 'Con todos los extras, 4 toallas y 1 terraza' + (max >= 0 ? ', sin pasar de ' + clp(max) : '') + '. La última columna es cuánto queda sobre el mínimo de mercado (+) o bajo él (−); en naranjo, si lo pasa en más de 10%.', 'hint'));
   p.textContent = (M ? 'Mercado al ' + pagDia(M.f) + '. ' : '') + 'Se revisa los días 1 y 15. '; if (M && /^https:\/\/docs\.google\.com\//.test(M.url)) { var a = admEl('a', 'Ver fuentes'); a.href = M.url; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a); } C.appendChild(p);
 }
 function preBarra() {
