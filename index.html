@@ -4315,8 +4315,8 @@ function araFoto(file, lado, cal) {
     im.src = u;
   });
 }
-/* Lo que ARA respondió, en texto, para que recuerde de qué venían hablando. */
-function araTexto(R) { return (R.que ? R.que + ' ' : '') + (R.pregunta || '') + R.pasos.map(function (p, i) { return ' ' + (i + 1) + ') ' + p.t + (p.min ? ' (' + p.min + ' min)' : ''); }).join('') + (R.usa.length ? ' Usar: ' + R.usa.join(', ') + '.' : '') + (R.sino ? ' Si no sale: ' + R.sino : ''); }
+/* Lo que ARA respondió, en texto, para que recuerde de qué venían hablando. Lo de "Si no sale" va como algo sin probar: medido con la IA de verdad el 27-12-2026, si no se le aclara cree que ya se hizo y en 3 de 6 veces se salta ese método o se rinde; aclarándolo, en 0 de 6. */
+function araTexto(R) { return (R.que ? R.que + ' ' : '') + (R.pregunta || '') + R.pasos.map(function (p, i) { return ' ' + (i + 1) + ') ' + p.t + (p.min ? ' (' + p.min + ' min)' : ''); }).join('') + (R.usa.length ? ' Usar: ' + R.usa.join(', ') + '.' : '') + (R.sino ? ' Todavía no ha probado, es lo que sigue si no sale: ' + R.sino : ''); }
 function araTel(t) { var a = admEl('a', t || ARA_TEL); a.href = 'tel:+56226353800'; return a; }
 function araWsp(R, t) { var a = admEl('a', t || 'Mandarle la foto a Martín', 'ara-w'); a.href = 'https://wa.me/56944100640?text=' + encodeURIComponent('Hola Martín, tengo una mancha que no sale' + (R && R.que ? ': ' + R.que.replace(/\.$/, '').toLowerCase() : '') + '. Te mando la foto.'); a.target = '_blank'; a.rel = 'noopener'; return a; }
 function araRespuesta(R, ultima) {
