@@ -616,6 +616,10 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .ac-l { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-left: 5px solid var(--accent-text); border-radius: 12px; }
 .ac-l.sin { border-left-color: #e8833a; }
 .ac-l.pasado { opacity: .7; }
+.ac-l.pasado:has(.cam-p:not([hidden])) { opacity: 1; }
+.ac-d i.nh, .cal-leg i.d-nh { background: #9AA8A0; }
+.ac-l.nh { border-left-color: #9AA8A0; opacity: 1; }
+.nh-t, .ac-l > small.nh-t { color: #A8430F; font-weight: 600; }
 #view-login .llv select { min-width: 176px; font-weight: 600; } #view-login .llv.no select { border-color: #E8833A; background-color: #FDF1E6; color: #A8430F; } #view-login .llv.si select { border-color: var(--accent-text); background-color: var(--accent-soft); color: var(--accent-text); }
 .en-t { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .en-f { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; } .en-f span { min-width: 0; overflow-wrap: anywhere; }
 .llv small { margin-left: 8px; color: var(--muted); font-weight: 400; }
@@ -685,6 +689,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
 .adm-row.his { border: 0; border-left: 4px solid var(--h); border-radius: 10px; background: var(--hs); padding: 10px 12px; margin-top: 8px; }
 .adm-row.his.si { --h: var(--accent); --hs: var(--accent-soft); }
 .adm-row.his.no { --h: #D9B56A; --hs: #FBF5E6; }
+.adm-row.his.nh { --h: #9AA8A0; --hs: #F3F4F2; }
 .adm-row.his > div { flex: 1 1 240px; min-width: 0; }
 .adm-row.his > .his-asg { flex: 0 1 auto; display: flex; flex-direction: column; gap: 6px; }
 .adm-row.his small { opacity: 1; color: var(--muted); }
@@ -976,7 +981,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
       <div id="adm-sec-cal" hidden>
         <div class="lg-semana"><button type="button" class="lg-nav" id="ac-prev" aria-label="Mes anterior">‹</button><strong id="ac-mes"></strong><button type="button" class="lg-nav" id="ac-next" aria-label="Mes siguiente">›</button></div>
         <div class="ac-grid" id="ac-grid"></div>
-        <div class="cal-leg"><span><i class="d-disp"></i>Con limpiador y llave o clave</span><span><i class="d-limp"></i>Falta alguna de las dos</span><span id="ac-leg-b" hidden><i class="d-blq"></i><span id="ac-leg-bt">Bloqueado para todos</span></span></div>
+        <div class="cal-leg"><span><i class="d-disp"></i>Con limpiador y llave o clave</span><span><i class="d-limp"></i>Falta alguna de las dos</span><span id="ac-leg-n" hidden><i class="d-limp d-nh"></i>No se hizo</span><span id="ac-leg-b" hidden><i class="d-blq"></i><span id="ac-leg-bt">Bloqueado para todos</span></span></div>
         <div class="ac-acc"><button type="button" class="seg-b" id="ac-blq-go" aria-expanded="false" aria-controls="ac-blq">Bloquear días</button><button type="button" class="seg-b" id="ac-nueva">Nueva limpieza</button></div>
         <div class="ac-p" id="ac-blq" hidden></div>
         <div class="ac-av" id="ac-av" role="status" hidden></div>
@@ -2485,7 +2490,7 @@ function lgPintar() {
     st += '<button type="button" class="cal-c' + (pas ? ' pasado' : '') + (k === clave(hoy) ? ' hoy' : '') + (k === selK ? ' sel' : '') + (libre.length ? ' tiene' : '') + (sv.length ? ' limp' : '') + '" data-sel="' + k + '" aria-pressed="' + (k === selK) + '" aria-label="' + DIAS[f.getDay()] + ' ' + f.getDate() + '"><small>' + DIAS[f.getDay()].slice(0, 3) + '</small><b>' + f.getDate() + '</b><span class="cal-d"><i class="d-disp"></i><i class="d-limp"></i></span></button>';
     h += '<div class="lg-dia' + (pas ? ' pasado' : '') + (k === selK ? ' sel' : '') + '" data-k="' + k + '"><div class="lg-dia-top"><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + '</b></div>';
     if (sv.length) h += '<div class="lg-sub lim"><h4>' + (sv.length === 1 ? 'Limpieza agendada' : 'Limpiezas agendadas') + '</h4></div>';
-    sv.forEach(function (s) { h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong>' + (s.tipo ? '<small>Depto ' + lgEsc(s.tipo) + '</small>' : '') + '' + (s.id ? '<button type="button" class="linkbtn" style="align-self:flex-start;font-size:14px;padding:6px 0 0" data-det="' + lgEsc(s.id) + '">Ver detalles</button>' : '') + '<a class="lg-mapa" href="' + lgMapaUrl(s.depto) + '" target="_blank" rel="noopener">Ver en Google Maps</a></div><b style="text-align:right"><small style="display:block;font-weight:500">Ganas</small>' + admPesos(s.monto) + '</b></div>'; });
+    sv.forEach(function (s) { h += '<div class="lg-limp"><span>' + lgEsc(s.hora) + '</span><div><strong>' + lgEsc(s.depto) + '</strong>' + (s.tipo ? '<small>Depto ' + lgEsc(s.tipo) + '</small>' : '') + '' + (s.id ? '<button type="button" class="linkbtn" style="align-self:flex-start;font-size:14px;padding:6px 0 0" data-det="' + lgEsc(s.id) + '">Ver detalles</button>' : '') + '<a class="lg-mapa" href="' + lgMapaUrl(s.depto) + '" target="_blank" rel="noopener">Ver en Google Maps</a></div>' + (s.nohecha ? '<b class="nh-t">No se hizo</b>' : '<b style="text-align:right"><small style="display:block;font-weight:500">Ganas</small>' + admPesos(s.monto) + '</b>') + '</div>'; });
     var propio = k in LG.disp, fijo = LG.semana && !propio, todo = B.some(function (b) { return b[0] <= CONFIG.horario.abre && b[1] >= CONFIG.horario.cierra; }), lejos = Math.round((f - hoy) / 86400000) > 55;
     h += '<div class="lg-mia"><div class="lg-sub dis"><h4>Tu disponibilidad</h4>' + (pas || todo || lejos || fijo ? '' : '<button type="button" class="linkbtn" data-add="' + k + '">+ Agregar horario</button>') + '</div>';
     if (pas) { h += '<p class="lg-vacio">Día pasado.</p></div></div>'; continue; }
@@ -2649,7 +2654,7 @@ function admNorm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\
 function admPagos() {
   var j = LG.admSv, D = { de: {}, sin: 0 }; if (!j || !j.ok) return null;
   j.servicios.forEach(function (s) {
-    if (!(s.tf < Date.now())) return;
+    if (s.nohecha || !(s.tf < Date.now())) return;
     if (!admCompleta(s)) D.sin++;
     admPartes(s).forEach(function (q) {
       if (!q.limpiador) return;
@@ -2688,7 +2693,7 @@ function recPintar() {
 function semPintar() {
   var V = document.getElementById('adm-sem'), j = LG.admSv; if (!V || !j) return; V.textContent = '';
   if (!j.ok) { V.appendChild(admEl('span', 'No se pudieron cargar las limpiezas de la semana.')); return; }
-  var cu = function (w) { var a = clave(lgLunes(w)), b = clave(lgLunes(w + 1)); return j.servicios.filter(function (s) { var k = s.fecha.slice(0, 10); return k >= a && k < b; }).length; };
+  var cu = function (w) { var a = clave(lgLunes(w)), b = clave(lgLunes(w + 1)); return j.servicios.filter(function (s) { var k = s.fecha.slice(0, 10); return !s.nohecha && k >= a && k < b; }).length; };
   var n = cu(0), a = cu(-1), p = a ? Math.round((n - a) / a * 100) : null, T = admEl('div');
   T.appendChild(admEl('b', String(n))); T.appendChild(admEl('span', n === 1 ? 'Limpieza esta semana' : 'Limpiezas esta semana')); V.appendChild(T);
   var R = admEl('div'); R.appendChild(admEl('b', p === null ? '–' : p > 0 ? '▲ ' + p + '%' : p < 0 ? '▼ ' + -p + '%' : '= 0%', p > 0 ? 'sube' : p < 0 ? 'baja' : ''));
@@ -2746,7 +2751,7 @@ function admSemana(a) {
       if (!rs) { carga = true; R.appendChild(admEl('span', DISP_ESTADO === 'error' ? 'No cargó' : 'Cargando…', 'nada')); }
       else if (!rs.length) R.appendChild(admEl('span', pas ? 'Pasado' : 'No disponible', 'nada'));
       else rs.forEach(function (r) { min += r[1] - r[0]; R.appendChild(admEl('span', dsemHora(hhmm(r[0]), hhmm(r[1])))); });
-      dia.filter(function (s) { return [s.limpiador, s.personas > 1 ? s.limpiador2 : ''].some(function (n) { return n && (a.fund ? admYo(n) : admNorm(n) === yo); }); }).sort(function (x, y) { return x.t - y.t; }).forEach(function (s) { R.appendChild(admEl('span', 'Limpieza ' + dsemHora(s.fecha.slice(11), s.fin), 'lim')); });
+      dia.filter(function (s) { return !s.nohecha && [s.limpiador, s.personas > 1 ? s.limpiador2 : ''].some(function (n) { return n && (a.fund ? admYo(n) : admNorm(n) === yo); }); }).sort(function (x, y) { return x.t - y.t; }).forEach(function (s) { R.appendChild(admEl('span', 'Limpieza ' + dsemHora(s.fecha.slice(11), s.fin), 'lim')); });
     }
     tot.textContent = carga ? '' : min ? String(Math.round(min / 6) / 10).replace('.', ',') + ' h' : 'Sin horas';
   };
@@ -3131,7 +3136,7 @@ function prHistorial() {
   hechos.forEach(function (x) {
     var row = admEl('div', null, 'adm-row'), izq = admEl('div');
     izq.appendChild(admEl('strong', x.depto));
-    izq.appendChild(admEl('small', prFecha(x.fecha) + ' · ' + x.hora));
+    izq.appendChild(admEl('small', prFecha(x.fecha) + ' · ' + x.hora)); if (x.nohecha) izq.appendChild(admEl('small', 'No se hizo. No se cobra.', 'nh-t'));
     row.appendChild(izq); L.appendChild(row);
   });
 }
@@ -3321,9 +3326,9 @@ function prPropsPintar() {
 })();
 function prFecha(f) { var p = String(f).split('-'); return p[2] + '-' + p[1] + '-' + p[0]; }
 function prPintar() {
-  var s = PR.serv || [], hechos = s.filter(function (x) { return x.pasado; }), total = hechos.reduce(function (a, x) { return a + x.monto; }, 0);
+  var s = PR.serv || [], hechos = s.filter(function (x) { return x.pasado && !x.nohecha; }), total = hechos.reduce(function (a, x) { return a + x.monto; }, 0);
   var g = document.getElementById('pr-resumen'); g.textContent = '';
-  [['Servicios realizados', hechos.length], ['Total pagado', admPesos(total)], ['Próximos', s.length - hechos.length]].forEach(function (x) { var c = admEl('div', null, 'adm-s'); c.appendChild(admEl('b', String(x[1]))); c.appendChild(admEl('span', x[0])); g.appendChild(c); });
+  [['Servicios realizados', hechos.length], ['Total pagado', admPesos(total)], ['Próximos', s.filter(function (x) { return !x.pasado; }).length]].forEach(function (x) { var c = admEl('div', null, 'adm-s'); c.appendChild(admEl('b', String(x[1]))); c.appendChild(admEl('span', x[0])); g.appendChild(c); });
   var L = document.getElementById('pr-lista'); L.textContent = '';
   if (!s.length) { L.appendChild(admEl('p', 'Todavía no hay servicios asociados a tu cuenta. Cuando reserves con el correo de tu cuenta, aparecerán aquí.', 'hint')); return; }
   s.forEach(function (x) {
@@ -3441,7 +3446,8 @@ function blqLista() {
 }
 document.getElementById('ac-blq-go').addEventListener('click', function () { var C = document.getElementById('ac-blq'); if (C.hidden) blqAbrir(); else { C.hidden = true; this.setAttribute('aria-expanded', 'false'); } });
 /* Mover o cancelar una limpieza. Lo usan el Admin, con cualquiera, y el propietario, con las suyas y hasta 24 horas antes. */
-var CAM_ERR = { plazo: 'Faltan menos de 24 horas, así que ya no se puede desde aquí. Escríbenos por WhatsApp.', ocupado: 'Esa hora se acaba de ocupar. Elige otra.', fecha: 'Elige una fecha y una hora que no hayan pasado.', noexiste: 'Esa limpieza ya no está en el calendario. Actualiza la página.', limite: 'Hiciste varios cambios seguidos. Espera un rato o escríbenos por WhatsApp.', pagada: 'Tiene un pago marcado. Desmárcalo primero en Historial.', pasada: 'Esta limpieza ya pasó.', sesion: 'Tu sesión venció. Entra de nuevo.', red: 'No pudimos conectar. Revisa tu internet y reintenta.' };
+var CAM_ERR = { plazo: 'Faltan menos de 24 horas, así que ya no se puede desde aquí. Escríbenos por WhatsApp.', ocupado: 'Esa hora se acaba de ocupar. Elige otra.', fecha: 'Elige una fecha y una hora que no hayan pasado.', noexiste: 'Esa limpieza ya no está en el calendario. Actualiza la página.', limite: 'Hiciste varios cambios seguidos. Espera un rato o escríbenos por WhatsApp.', pagada: 'Tiene un pago marcado. Desmárcalo primero en Historial.', pasada: 'Esta limpieza ya pasó.', futura: 'Todavía no empieza. Si no se va a hacer, muévela o cancélala.', sesion: 'Tu sesión venció. Entra de nuevo.', red: 'No pudimos conectar. Revisa tu internet y reintenta.' };
+var CAM_NO = ['No teníamos las llaves', 'El huésped todavía estaba', 'No llegó quien la hacía', 'El propietario avisó que no fuéramos'];
 function camCuando(s) { var f = deClave(s.fecha.slice(0, 10)); return DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + ' a las ' + (s.hora || s.fecha.slice(11)); }
 function camLugar(s) { return s.depto || s.titulo.replace(/\s*\([^()]*\)\s*$/, ''); }
 /* Mensaje de WhatsApp ya escrito, para que Martín lo revise y lo mande. */
@@ -3455,7 +3461,7 @@ function acIr(k) { var h = hoy0(), f = deClave(k); AC.mes = (f.getFullYear() - h
 /* Deja la lista del Admin al día sin volver a pedirla. */
 function acPoner(id, s) { var j = LG.admSv; if (!j || !j.servicios) return; j.servicios = j.servicios.filter(function (x) { return x.id !== id; }).concat(s ? [s] : []).sort(function (a, b) { return b.t - a.t; }); admServ(); admCuentas(); lgAdminCargar(true); cargarDisp(true); salRefrescar(true); }
 /* Al repintar, el panel que la persona tiene abierto se conserva si su limpieza no cambió. */
-function camLlave(s) { return [s.id, s.fecha, s.hora, s.limpiador, s.limpiador2].join('|'); }
+function camLlave(s) { return [s.id, s.fecha, s.hora, s.limpiador, s.limpiador2, s.nohecha].join('|'); }
 function camVivo(C) { var P = C.querySelector('.cam-p:not([hidden])'), B = P && P.parentNode; return function (s) { return B && B._k === camLlave(s) ? B : null; }; }
 function camAcciones(s, adm) {
   var B = admEl('div', null, 'cam'), P = admEl('div', null, 'cam-p'), M = admEl('p', '', 'lg-msg'), noYo = adm ? [s.limpiador, s.limpiador2].filter(function (n) { return n && !admYo(n); }) : [], av = null; P.hidden = true; M.setAttribute('role', 'status'); B._k = camLlave(s);
@@ -3465,10 +3471,10 @@ function camAcciones(s, adm) {
   var boton = function (txt, fn) { var b = admEl('button', txt, 'linkbtn'); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', function () { var ya = b.getAttribute('aria-expanded') === 'true'; B.querySelectorAll('[aria-expanded]').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); }); P.hidden = ya; P.textContent = ''; dice(''); if (ya) return; b.setAttribute('aria-expanded', 'true'); fn(); P.appendChild(M); P.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); B.appendChild(b); };
   var avisar = function () { av = null; if (!noYo.length) return; var l = admEl('label', null, 'his-p'); av = document.createElement('input'); av.type = 'checkbox'; av.checked = true; l.appendChild(av); l.appendChild(admEl('span', 'Avisar a ' + noYo.join(' y '))); P.appendChild(l); };
   var avisados = function (j) { return !av || !av.checked ? '' : j.avisados ? ' Le avisamos a ' + noYo.join(' y ') + '.' : ' No pudimos avisar a ' + noYo.join(' y ') + '.'; }, hoja = function (j) { return j.fila ? '' : ' Ojo: no se encontró su fila en la planilla de operaciones, revísala.'; };
-  boton(adm ? 'Mover' : 'Cambiar fecha', function () {
+  if (!adm || s.tf > Date.now() || s.nohecha) boton(adm ? 'Mover' : 'Cambiar fecha', function () {
     var dos = admEl('div', null, 'ac-2'), d = document.createElement('input'), h = document.createElement('select'), ok = admEl('button', adm ? 'Mover limpieza' : 'Cambiar fecha', 'btn'), n = 0, act = s.fecha.slice(0, 10), nota = admEl('p', '', 'hint'), H = [];
     var campo = function (et, i, id) { var c = admEl('div', null, 'field'), l = admEl('label', et); l.htmlFor = i.id = id; i.className = 'input'; c.appendChild(l); c.appendChild(i); dos.appendChild(c); }, op = function (v, t) { var o = admEl('option', t); o.value = v; h.appendChild(o); };
-    d.type = 'date'; d.min = clave(hoy0()); d.value = act; ok.type = 'button'; P.appendChild(admEl('h4', 'Ahora: ' + camCuando(s))); campo('Nuevo día', d, 'cam-d'); campo('Hora de llegada', h, 'cam-h'); P.appendChild(dos); P.appendChild(nota); avisar(); P.appendChild(ok);
+    d.type = 'date'; d.min = clave(hoy0()); d.value = s.nohecha ? clave(new Date(hoy0().getTime() + 129600000)) : act; ok.type = 'button'; P.appendChild(admEl('h4', (s.nohecha ? 'Era el ' : 'Ahora: ') + camCuando(s))); campo('Nuevo día', d, 'cam-d'); campo('Hora de llegada', h, 'cam-h'); P.appendChild(dos); P.appendChild(nota); avisar(); P.appendChild(ok);
     var carga = function () {
       var v = ++n, k = d.value; h.textContent = ''; h.disabled = ok.disabled = true; dice(''); nota.textContent = ''; if (!k) return; op('', 'Cargando…');
       pide('Horas', { dia: k }).then(function (j) {
@@ -3490,7 +3496,7 @@ function camAcciones(s, adm) {
       });
     });
   });
-  boton(adm ? 'Cancelar limpieza' : 'Cancelar', function () {
+  if (!adm || (s.tf > Date.now() && !s.nohecha)) boton(adm ? 'Cancelar limpieza' : 'Cancelar', function () {
     var si = admEl('button', 'Sí, cancelar la limpieza', 'btn peligro'); si.type = 'button'; P.appendChild(admEl('h4', '¿Cancelar la limpieza del ' + camCuando(s) + '?')); P.appendChild(admEl('p', adm ? 'Se borra del calendario y de la planilla de operaciones. No se puede deshacer.' : 'No tiene costo. Si te arrepientes, tendrás que reservar de nuevo.', 'hint')); avisar(); P.appendChild(si);
     si.addEventListener('click', function () {
       si.disabled = true; dice('Cancelando…', true);
@@ -3498,6 +3504,24 @@ function camAcciones(s, adm) {
         if (!j) return; if (!j.ok) { si.disabled = false; error(j); return; }
         if (adm) { acPoner(s.id, null); if (AC.dia && !LG.admSv.servicios.some(function (x) { return x.fecha.slice(0, 10) === AC.dia; })) { AC.dia = null; admCalPintar(); } acAviso('✓ Cancelada la limpieza del ' + camCuando(s) + '.' + avisados(j) + hoja(j), camWsp(s, 'Te confirmo que cancelamos la limpieza de ' + camLugar(s) + ' del ' + camCuando(s) + '.'), !j.fila); }
         else prCambio(s.id, null, '✓ Listo. Cancelamos tu limpieza del ' + camCuando(s) + ', sin costo.');
+      });
+    });
+  });
+  if (adm && s.nohecha) boton('Sí se hizo', function () {
+    var si = admEl('button', 'Sí, se hizo', 'btn'); si.type = 'button'; P.appendChild(admEl('h4', '¿Esta limpieza sí se hizo?')); P.appendChild(admEl('p', 'Se borra el motivo y vuelve a cobrarse, a pagarse y a contar en tus números.', 'hint')); P.appendChild(si);
+    si.addEventListener('click', function () { si.disabled = true; dice('Guardando…', true); pide('NoHecha', { motivo: '', deshacer: 1 }).then(function (j) { if (!j) return; if (!j.ok) { si.disabled = false; error(j); return; } acPoner(s.id, j.servicio); acAviso('✓ Volvió a quedar como hecha.' + hoja(j), '', !j.fila); }); });
+  });
+  else if (adm && 'nohecha' in s && s.t <= Date.now()) boton('No se hizo', function () {
+    if (s.cobrado || s.pagado || s.pagado2) { dice(CAM_ERR.pagada); return; }
+    var c = admEl('div', null, 'field'), l = admEl('label', '¿Por qué no se hizo?'), e = document.createElement('select'), x = document.createElement('input'), si = admEl('button', 'Marcar que no se hizo', 'btn'); l.htmlFor = e.id = 'cam-nh'; e.className = x.className = 'input'; x.type = 'text'; x.maxLength = 120; x.placeholder = 'Escribe el motivo'; x.setAttribute('aria-label', 'Motivo'); x.hidden = true; x.style.marginTop = '8px'; si.type = 'button';
+    CAM_NO.concat('Otro motivo').forEach(function (t) { e.appendChild(admEl('option', t)); }); e.addEventListener('change', function () { x.hidden = e.value !== 'Otro motivo'; if (!x.hidden) x.focus(); });
+    c.appendChild(l); c.appendChild(e); c.appendChild(x); P.appendChild(c); P.appendChild(admEl('p', 'No se cobra, no se paga y no cuenta en tus números. Quien iba a hacerla ve el motivo; el propietario solo ve que no se hizo.' + (s.avisado ? ' Ojo: ya iba en el cobro del ' + s.avisado.slice(8) + '-' + s.avisado.slice(5, 7) + ', avísale al cliente que esa no la pague.' : ''), 'hint')); P.appendChild(si);
+    si.addEventListener('click', function () {
+      var m = x.hidden ? e.value.charAt(0).toLowerCase() + e.value.slice(1) : x.value.trim(); if (!m) { dice('Escribe el motivo.'); x.focus(); return; }
+      si.disabled = e.disabled = x.disabled = true; dice('Guardando…', true);
+      pide('NoHecha', { motivo: m, llave: e.value === CAM_NO[0] ? 1 : 0 }).then(function (j) {
+        if (!j) return; if (!j.ok) { si.disabled = e.disabled = x.disabled = false; error(j); return; }
+        admOtras(j.otras); acPoner(s.id, j.servicio); acAviso('✓ Anotada: no se hizo, ' + m + '. No se cobra ni se paga.' + (j.sinLlave ? ' También quité la marca de que tenías la llave de ese depto.' : '') + hoja(j), camWsp(s, 'La limpieza de ' + camLugar(s) + ' del ' + camCuando(s) + ' quedó sin hacer, así que no se cobra. ¿Qué día te acomoda que vayamos?'), !j.fila);
       });
     });
   });
@@ -3537,7 +3561,7 @@ window.addEventListener('hashchange', function () { if (COTA && !S.enviando && l
 /* Calendario del admin: todas las limpiezas del mes, o las del día elegido. */
 var AC = { mes: 0, dia: null };
 /* Punto verde solo con limpiador asignado y con la llave o la clave. En las que ya pasaron, la llave no se exige. */
-function admLista(s) { return admCompleta(s) && (!!s.llave || !('llave' in s) || s.t < Date.now()); }
+function admLista(s) { return !!s.nohecha || admCompleta(s) && (!!s.llave || !('llave' in s) || s.t < Date.now()); }
 function admPunto(s) { document.querySelectorAll('#adm-sec-cal [data-srv]').forEach(function (e) { if (e.dataset.srv === s.id) e.classList.toggle('sin', !admLista(s)); }); }
 function admCalPintar() {
   var j = LG.admSv, G = document.getElementById('ac-grid'), L = document.getElementById('ac-lista'), h0 = hoy0(), hoy = clave(h0), ref = new Date(h0.getFullYear(), h0.getMonth() + AC.mes, 1), pre = clave(ref).slice(0, 7), vivo = camVivo(L);
@@ -3559,24 +3583,24 @@ function admCalPintar() {
     }
     if (k >= hoy && !(bq && !bt)) b.classList.add('lib');
     b.type = 'button'; b.disabled = !sv.length; b.setAttribute('aria-pressed', String(k === AC.dia)); b.setAttribute('aria-label', d + ' de ' + MESES[ref.getMonth()] + ': ' + (sv.length ? sv.length + (sv.length === 1 ? ' limpieza' : ' limpiezas') : 'sin limpiezas') + (bq ? ', bloqueado para todos' + (bt ? ' ' + bt : '') : ''));
-    sv.slice(0, 4).forEach(function (s) { var o = admEl('i', null, admLista(s) ? '' : 'sin'); o.dataset.srv = s.id; p.appendChild(o); }); b.appendChild(p);
+    sv.slice(0, 4).forEach(function (s) { var o = admEl('i', null, s.nohecha ? 'nh' : admLista(s) ? '' : 'sin'); o.dataset.srv = s.id; p.appendChild(o); }); b.appendChild(p);
     b.addEventListener('click', function () { AC.dia = AC.dia === k ? null : k; admCalPintar(); }); G.appendChild(b);
   })(pre + '-' + pad(i), i);
-  document.getElementById('ac-leg-b').hidden = !hayB; document.getElementById('ac-leg-bt').textContent = 'Bloqueado para todos' + (parte.length ? ' (' + parte.join('; ') + ')' : '');
+  document.getElementById('ac-leg-n').hidden = !mes.some(function (s) { return s.nohecha; }); document.getElementById('ac-leg-b').hidden = !hayB; document.getElementById('ac-leg-bt').textContent = 'Bloqueado para todos' + (parte.length ? ' (' + parte.join('; ') + ')' : '');
   var ver = AC.dia ? mes.filter(function (s) { return s.fecha.slice(0, 10) === AC.dia; }) : mes, T = admEl('div', null, 'ac-top');
   T.appendChild(admEl('h3', (AC.dia ? DIAS[deClave(AC.dia).getDay()] + ' ' + Number(AC.dia.slice(8)) + ' de ' : 'Limpiezas de ') + MESES[ref.getMonth()] + ' (' + ver.length + ')', 'adm-h'));
   if (AC.dia) { var t = admEl('button', 'Ver todo el mes', 'linkbtn'); t.type = 'button'; t.addEventListener('click', function () { AC.dia = null; admCalPintar(); }); T.appendChild(t); }
   L.appendChild(T);
   if (!ver.length) L.appendChild(admEl('p', 'No hay limpiezas agendadas este mes.', 'hint'));
   ver.forEach(function (s) {
-    var f = deClave(s.fecha.slice(0, 10)), c = admEl('div', null, 'ac-l' + (admLista(s) ? '' : ' sin') + (s.t < Date.now() ? ' pasado' : '')), D = admEl('dl', null, 'bco'); c.dataset.srv = s.id;
+    var f = deClave(s.fecha.slice(0, 10)), c = admEl('div', null, 'ac-l' + (s.nohecha ? ' nh' : admLista(s) ? '' : ' sin') + (s.t < Date.now() ? ' pasado' : '')), D = admEl('dl', null, 'bco'); c.dataset.srv = s.id;
     var dato = function (et, v) { if (!v) return; var dd = admEl('dd'); if (v.nodeType) dd.appendChild(v); else dd.textContent = v; D.appendChild(admEl('dt', et)); D.appendChild(dd); };
     var link = function (txt, url) { if (!txt) return ''; var a = admEl('a', txt, 'lg-mapa'); a.href = url; return a; };
-    c.appendChild(admEl('small', DIAS[f.getDay()].slice(0, 3) + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + ' · ' + s.fecha.slice(11) + (s.fin ? ' a ' + s.fin : ''))); c.appendChild(admEl('strong', s.titulo));
+    c.appendChild(admEl('small', DIAS[f.getDay()].slice(0, 3) + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + ' · ' + s.fecha.slice(11) + (s.fin ? ' a ' + s.fin : ''))); c.appendChild(admEl('strong', s.titulo)); if (s.nohecha) c.appendChild(admEl('small', 'No se hizo: ' + s.nohecha, 'nh-t')); dato('Intento anterior', s.intento);
     if (s.personas > 1) { dato('Personas', '2'); dato('Limpiador 1', admSelLimp(s)); dato('Limpiador 2', admSelLimp(s, true)); } else dato('Limpiador', admSelLimp(s)); if (s.t > Date.now()) dato('Oferta', ofEstado(s)); dato('Cliente', s.nombre); dato('Teléfono', link(s.tel, 'tel:' + String(s.tel).replace(/[^\d+]/g, ''))); dato('Correo', link(s.correo, 'mailto:' + s.correo)); dato('Estacionamiento', s.estac); dato('Acceso', s.acceso); if ('llave' in s) dato('Llave o clave', admLlave(s)); if ('ent' in s) dato(s.ent ? entradaEt(s.ent.t) : 'Clave o retiro', entradaFila(s)); dato('Herramientas', s.herr); dato('Último huésped', s.huesped); dato('Según las fotos', s.fotos); dato('Extras', s.extras);
-    dato('Total', admPesos(s.monto)); dato('Tu comisión', admPesos(s.comision)); dato('Impuesto', s.imp ? admPesos(s.imp) + ', para la boleta' : ''); dato('Pago limpiador', admPesos(admPagoTot(s)) + (s.personas > 1 ? ' entre los dos' : '')); dato('Nota del pago', s.acuerdo);
+    if (s.nohecha) dato('Total', admPesos(s.monto) + ', no se cobra ni se paga'); else { dato('Total', admPesos(s.monto)); dato('Tu comisión', admPesos(s.comision)); dato('Impuesto', s.imp ? admPesos(s.imp) + ', para la boleta' : ''); dato('Pago limpiador', admPesos(admPagoTot(s)) + (s.personas > 1 ? ' entre los dos' : '')); } dato('Nota del pago', s.acuerdo);
     var m = link('Ver en Google Maps', lgMapaUrl(s.titulo.replace(/\s*\([^()]*\)\s*$/, ''))); m.target = '_blank'; m.rel = 'noopener'; dato('Mapa', m);
-    c.appendChild(D); var lt = admEl('button', 'Ver lista de tareas', 'linkbtn'); lt.type = 'button'; lt.addEventListener('click', function () { pautaAdmin(s); }); if (s.tf > Date.now()) { var ca = vivo(s); if (!ca) { ca = camAcciones(s, true); ca.insertBefore(lt, ca.firstChild); } c.appendChild(ca); } else c.appendChild(lt); L.appendChild(c);
+    c.appendChild(D); var lt = admEl('button', 'Ver lista de tareas', 'linkbtn'); lt.type = 'button'; lt.addEventListener('click', function () { pautaAdmin(s); }); if (s.tf > Date.now() || 'nohecha' in s) { var ca = vivo(s); if (!ca) { ca = camAcciones(s, true); ca.insertBefore(lt, ca.firstChild); } c.appendChild(ca); } else c.appendChild(lt); L.appendChild(c);
   });
 }
 document.getElementById('ac-prev').addEventListener('click', function () { AC.mes--; AC.dia = null; admCalPintar(); });
@@ -3628,8 +3652,8 @@ function certDetalle(s) {
   var V = s.valores || [], t = V.reduce(function (a, v) { return a + v[1]; }, 0);
   return V.length && t === s.monto ? V.map(function (v) { return [/^Precio base/.test(v[0]) ? 'Limpieza base' : v[0].replace(/\s*\([^()]*\)$/, ''), v[1]]; }) : [['Limpieza de recambio', s.monto]];
 }
-/* ¿Ya terminó la limpieza? */
-function srvHecha(s) { var min = function (h) { return Number(h.slice(0, 2)) * 60 + Number(h.slice(3)); }; return s.t + (min(s.fin) - min(s.fecha.slice(11))) * 60000 <= Date.now(); }
+/* ¿Ya terminó la limpieza? 'nohecha' trae el motivo de una que no se pudo hacer (pedido de Martín, 28-12-2026): queda a la vista, pero no se cobra, no se paga y no cuenta. */
+function srvHecha(s) { var min = function (h) { return Number(h.slice(0, 2)) * 60 + Number(h.slice(3)); }; return !s.nohecha && s.t + (min(s.fin) - min(s.fecha.slice(11))) * 60000 <= Date.now(); }
 function certFila(s) {
   var b = admEl('button', s.cert ? 'Certificado N° ' + certNum(s.cert.n) : 'Emitir certificado', 'linkbtn his-c'); b.type = 'button';
   b.addEventListener('click', function () { certAbrir(s); });
@@ -3682,7 +3706,7 @@ function admServ() {
   if (!j.ok || !j.servicios.length) { S.appendChild(admEl('p', j.ok ? 'No hay servicios recientes.' : 'No se pudieron cargar los servicios.', 'hint')); return; }
   j.servicios.forEach(function (s) {
     var ya = Date.now(), hecha = srvHecha(s);
-    var row = admEl('div', null, 'adm-row his ' + (hecha ? 'si' : 'no')), izq = admEl('div'); izq.appendChild(admEl('small', hecha ? '✓ Realizada' : s.t <= ya ? 'En curso' : 'Por realizar', 'his-e')); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision))); if (s.huesped) izq.appendChild(admEl('small', 'Último huésped: ' + s.huesped)); if ('cert' in s) izq.appendChild(certFila(s)); if ('cobrado' in s) izq.appendChild(cobroFila(s));
+    var row = admEl('div', null, 'adm-row his ' + (s.nohecha ? 'nh' : hecha ? 'si' : 'no')), izq = admEl('div'); izq.appendChild(admEl('small', s.nohecha ? '✕ No se hizo: ' + s.nohecha : hecha ? '✓ Realizada' : s.t <= ya ? 'En curso' : 'Por realizar', 'his-e')); izq.appendChild(admEl('strong', s.titulo)); izq.appendChild(admEl('small', s.fecha)); izq.appendChild(admEl('small', s.nohecha ? 'Valía ' + admPesos(s.monto) + '. No se cobra ni se paga' : 'Total ' + admPesos(s.monto) + ' · Tu comisión ' + admPesos(s.comision))); if (s.huesped) izq.appendChild(admEl('small', 'Último huésped: ' + s.huesped)); if (!s.nohecha && 'cert' in s) izq.appendChild(certFila(s)); if (!s.nohecha && 'cobrado' in s) izq.appendChild(cobroFila(s));
     var asg = admEl('div', null, 'his-asg'); asg.appendChild(admSelLimp(s)); if (s.personas > 1) asg.appendChild(admSelLimp(s, true)); row.appendChild(izq); row.appendChild(asg); S.appendChild(row);
   });
 }
@@ -3773,11 +3797,11 @@ function lgHistorial(C, arr) {
   var g = {}, orden = [];
   arr.slice().sort(function (a, b) { return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0; }).forEach(function (s) { var m = String(s.fecha).slice(0, 7); if (!g[m]) { g[m] = []; orden.push(m); } g[m].push(s); });
   orden.forEach(function (m) {
-    var L = g[m], tot = 0; L.forEach(function (s) { if (s.pasado) tot += Number(s.monto) || 0; });
+    var L = g[m], tot = 0, n = 0; L.forEach(function (s) { if (!s.nohecha) n++; if (s.pasado) tot += Number(s.monto) || 0; });
     var p = m.split('-'), tit = MESES[Number(p[1]) - 1] + ' ' + p[0];
-    var cab = admEl('div', null, 'hist-mes'); cab.appendChild(admEl('strong', tit.charAt(0).toUpperCase() + tit.slice(1))); cab.appendChild(admEl('span', L.length + (L.length === 1 ? ' limpieza · ' : ' limpiezas · ') + admPesos(tot)));
+    var cab = admEl('div', null, 'hist-mes'); cab.appendChild(admEl('strong', tit.charAt(0).toUpperCase() + tit.slice(1))); cab.appendChild(admEl('span', n + (n === 1 ? ' limpieza · ' : ' limpiezas · ') + admPesos(tot)));
     C.appendChild(cab);
-    L.forEach(function (s) { var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', prFecha(s.fecha) + ' · ' + s.hora + (s.pasado ? '' : ' (próximo)'))); izq.appendChild(admEl('small', s.depto + (s.tipo ? ' · ' + s.tipo : ''))); if (s.id) { var vd = admEl('button', 'Ver detalles', 'linkbtn'); vd.type = 'button'; vd.addEventListener('click', function () { lgDetalle(s); }); izq.appendChild(vd); } row.appendChild(izq); row.appendChild(admEl('strong', admPesos(s.monto))); C.appendChild(row); });
+    L.forEach(function (s) { var row = admEl('div', null, 'adm-row'), izq = admEl('div'); izq.appendChild(admEl('strong', prFecha(s.fecha) + ' · ' + s.hora + (s.pasado ? '' : ' (próximo)'))); izq.appendChild(admEl('small', s.depto + (s.tipo ? ' · ' + s.tipo : ''))); if (s.id) { var vd = admEl('button', 'Ver detalles', 'linkbtn'); vd.type = 'button'; vd.addEventListener('click', function () { lgDetalle(s); }); izq.appendChild(vd); } row.appendChild(izq); row.appendChild(admEl('strong', s.nohecha ? 'No se hizo' : admPesos(s.monto), s.nohecha ? 'nh-t' : '')); C.appendChild(row); });
   });
 }
 function lgInd() {
@@ -4500,10 +4524,10 @@ function lgDetalle(s, ins) {
   var D = document.getElementById('ld'), f = deClave(s.fecha), C = document.getElementById('ld-cuerpo'), dl = admEl('dl', null, 'bco');
   C.textContent = '';
   [['Fecha', DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]], ['Horario', s.hora + (s.fin ? ' a ' + s.fin : '')], ['Dirección', s.depto], ['Estacionamiento', s.estac], ['Acceso', s.ent ? '' : s.acceso], [s.ent ? entradaEt(s.ent.t) : 'Llave o clave', s.ent ? s.ent.x : s.pasado || !('ent' in s) || s.llaveEn ? '' : 'Por confirmar'], ['Llave', { yo: 'La tienes tú', martin: 'La tiene Martín. Ponte de acuerdo con él para recibirla', otro: 'La tiene otra persona del equipo. Martín te la hará llegar', par: 'La tiene ' + s.con + ', que va contigo' }[s.llaveEn]], ['Herramientas', s.herr], ['Último huésped', s.huesped], ['Según las fotos', s.fotos], ['Vas con', s.personas > 1 ? s.con || 'Otra persona, por confirmar' : ''], ['Tipo de depto', s.tipo]].forEach(function (x) { if (x[1]) { dl.appendChild(admEl('dt', x[0])); dl.appendChild(admEl('dd', x[1])); } });
-  var g = admEl('div', null, 'ld-gana'); g.appendChild(admEl('span', s.pasado ? 'Ganaste' : 'Vas a ganar')); g.appendChild(admEl('b', admPesos(s.monto)));
+  var g = admEl('div', null, 'ld-gana'); if (s.nohecha) g = admEl('p', 'No se hizo: ' + s.nohecha, 'nh-t'); else { g.appendChild(admEl('span', s.pasado ? 'Ganaste' : 'Vas a ganar')); g.appendChild(admEl('b', admPesos(s.monto))); }
   var m = admEl('a', 'Abrir en Google Maps', 'btn'); m.href = lgMapaUrl(s.depto); m.target = '_blank'; m.rel = 'noopener';
   if (ins && !s.pasado) C.appendChild(insVer(true)); // viene del aviso: lo primero que ve son las instrucciones
-  C.appendChild(g); C.appendChild(dl); C.appendChild(m); if (!ins && !s.pasado) C.appendChild(insVer(s.fecha === clave(new Date()))); C.appendChild(pautaVer(s));
+  C.appendChild(g); C.appendChild(dl); C.appendChild(m); if (!ins && !s.pasado) C.appendChild(insVer(s.fecha === clave(new Date()))); if (!s.nohecha) C.appendChild(pautaVer(s));
   if (!D.open) D.showModal(); D.scrollTop = 0;
 }
 /* La notificación trae el id de la limpieza. Con la copia local solo se abre si está; el aviso de que ya no está espera los datos nuevos. */
