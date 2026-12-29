@@ -4993,6 +4993,16 @@ document.getElementById('ver-detalle').addEventListener('click', function () {
 });
 window.addEventListener('hashchange', ruta);
 
+/* Si la app del limpiador quedó abierta de antes y hay una versión nueva, se recarga sola cuando vuelve a mirarla: así nadie limpia con el panel antiguo. Nunca en medio de algo: con una ventana abierta, un video subiendo, un campo en uso o un horario sin guardar, espera a la próxima vez. */
+var VERS = { ya: Date.now(), mia: Date.parse(document.lastModified) || Date.now() };
+function versLibre() { var a = document.activeElement; return !document.hidden && !!LG.token && !LG.admin && location.hash === '#login' && !LG.sucio && !SUB.L.length && !document.querySelector('dialog[open]') && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+function versMira() {
+  if (document.hidden || Date.now() - VERS.ya < 300000 || !versLibre()) return; VERS.ya = Date.now();
+  fetch(location.pathname, { method: 'HEAD', cache: 'no-cache' }).then(function (r) { var n = r.ok ? Date.parse(r.headers.get('last-modified')) : 0; if (n > VERS.mia + 1000 && versLibre()) location.reload(); }).catch(function () {});
+}
+document.addEventListener('visibilitychange', versMira);
+window.addEventListener('pageshow', function (e) { if (e.persisted) versMira(); });
+
 document.getElementById('aviso-min').textContent = 'Las reservas se reciben con un mínimo de ' + CONFIG.horario.avisoHoras + ' horas de anticipación.';
 construirCobertura();
 try { ponPrecios(JSON.parse(localStorage.getItem('limpia_precios') || 'null')); } catch (e) {}
