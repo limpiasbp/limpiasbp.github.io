@@ -4714,10 +4714,10 @@ function vidSuelta() { if (VID.st) VID.st.getTracks().forEach(function (t) { t.o
 function vidOlvida() { if (VID.url) URL.revokeObjectURL(VID.url); VID.url = ''; VID.b = null; VID.B = []; vidEl('w').removeAttribute('src'); }
 async function vidCamara() {
   var n = ++VID.n, A = VID.p === 1, st = null, err = {}, V = { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } }; vidSuelta(); vidOlvida(); vidFase('abre');
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { vidFase('tel'); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { avisaFalla('Cámara', 'la app no puede grabar en este equipo'); vidFase('tel'); return; }
   try { st = await navigator.mediaDevices.getUserMedia({ video: V, audio: A }); } catch (e) { err = e; if (A) try { st = await navigator.mediaDevices.getUserMedia({ video: V }); } catch (e2) { err = e2; } } // sin micrófono graba igual, sin sonido
   if (n !== VID.n) { if (st) st.getTracks().forEach(function (t) { t.stop(); }); return; }
-  if (!st) { vidFase('tel', err.name === 'NotAllowedError' ? 'permiso' : ''); return; }
+  if (!st) { avisaFalla('Cámara', 'no abrió: ' + (err.name || err)); vidFase('tel', err.name === 'NotAllowedError' ? 'permiso' : ''); return; }
   VID.st = st; vidEl('v').srcObject = st; vidEl('v').play().catch(function () {}); vidFase('lista');
 }
 function vidFase(f, x) {
@@ -4729,10 +4729,10 @@ function vidFase(f, x) {
 }
 function vidGraba() {
   var r, son = VID.st.getAudioTracks().length > 0, o = { videoBitsPerSecond: VID_BPS }, m = vidTipo(son); if (m) o.mimeType = m; if (son) o.audioBitsPerSecond = 64000; VID.B = []; VID.corte = false;
-  try { r = new MediaRecorder(VID.st, o); } catch (e) { try { r = new MediaRecorder(VID.st); } catch (e2) { vidSuelta(); vidFase('tel'); return; } }
-  VID.rec = r; r.ondataavailable = function (e) { if (VID.rec === r && e.data && e.data.size) VID.B.push(e.data); }; r.onerror = function () { vidPara(); }; r.onstop = function () { if (VID.rec === r) vidListo(r.mimeType || m); };
+  try { r = new MediaRecorder(VID.st, o); } catch (e) { try { r = new MediaRecorder(VID.st); } catch (e2) { avisaFalla('Cámara', 'no graba: ' + (e2.name || e2)); vidSuelta(); vidFase('tel'); return; } }
+  VID.rec = r; r.ondataavailable = function (e) { if (VID.rec === r && e.data && e.data.size) VID.B.push(e.data); }; r.onerror = function (e) { avisaFalla('Cámara', 'se cortó: ' + (e.error && e.error.name || 'sin detalle')); vidPara(); }; r.onstop = function () { if (VID.rec === r) vidListo(r.mimeType || m); };
   VID.st.getVideoTracks()[0].onended = function () { VID.corte = true; vidPara(); };
-  try { r.start(1000); } catch (e) { vidSuelta(); vidFase('tel'); return; }
+  try { r.start(1000); } catch (e) { avisaFalla('Cámara', 'no parte: ' + (e.name || e)); vidSuelta(); vidFase('tel'); return; }
   VID.t0 = Date.now(); vidEl('r').textContent = '0:00'; VID.T = setInterval(vidReloj, 250); vidFase('graba'); if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { if (VID.f === 'graba') VID.w = w; else w.release(); }, function () {});
 }
 function vidReloj() {
@@ -4743,7 +4743,7 @@ function vidReloj() {
 function vidPara() { clearInterval(VID.T); VID.s = (Date.now() - VID.t0) / 1000; var r = VID.rec; if (r && r.state !== 'inactive') r.stop(); }
 function vidListo(tipo) {
   if (VID.s < PAS_SEG && !VID.corte) { VID.rec = null; vidFase('lista', 'Quedó muy corto: ' + pasDura(VID.s) + '. Graba todo el depto y toca el botón al terminar.'); return; }
-  VID.rec = null; var b = new Blob(VID.B, { type: String(tipo || 'video/mp4').split(';')[0] }); vidSuelta(); if (!b.size) { vidFase('tel'); return; } vidMuestra(b, VID.corte ? 'Se cortó al salir de la app y duró ' + pasDura(VID.s) + '. Úsalo si se ve todo, o graba de nuevo.' : '');
+  VID.rec = null; var b = new Blob(VID.B, { type: String(tipo || 'video/mp4').split(';')[0] }); vidSuelta(); if (!b.size) { avisaFalla('Cámara', 'el video quedó vacío'); vidFase('tel'); return; } vidMuestra(b, VID.corte ? 'Se cortó al salir de la app y duró ' + pasDura(VID.s) + '. Úsalo si se ve todo, o graba de nuevo.' : '');
 }
 function vidMuestra(b, x) { vidOlvida(); VID.b = b; VID.url = URL.createObjectURL(b); vidEl('w').src = VID.url; vidFase('ver', x); }
 function vidMide(b) { return new Promise(function (ok) { var v = document.createElement('video'), u = URL.createObjectURL(b), t, fin = function (s) { clearTimeout(t); v.removeAttribute('src'); URL.revokeObjectURL(u); ok(s); }; t = setTimeout(function () { fin(0); }, 6000); v.preload = 'metadata'; v.muted = true; v.onloadedmetadata = function () { fin(isFinite(v.duration) ? v.duration : 0); }; v.onerror = function () { fin(0); }; v.src = u; }); }
@@ -4752,7 +4752,7 @@ function vidMide(b) { return new Promise(function (ok) { var v = document.create
   vidEl('g').addEventListener('click', function () { if (VID.f === 'graba') vidPara(); else if (VID.f === 'lista') vidGraba(); });
   vidEl('x').addEventListener('click', function () { D.close(); });
   vidEl('ok').addEventListener('click', function () { var b = VID.b; if (!b) return; VID.b = null; subAgrega(VID.serv.id, VID.p, b, VID.s); D.close(); });
-  vidEl('de').addEventListener('click', function () { if (VID.f === 'lista') { VID.n++; vidSuelta(); vidFase('tel'); } else vidCamara(); });
+  vidEl('de').addEventListener('click', function () { if (VID.f === 'lista') { VID.n++; vidSuelta(); avisaFalla('Cámara', 'prefirió la cámara del teléfono'); vidFase('tel'); } else vidCamara(); });
   vidEl('in').addEventListener('change', function () {
     var f = (this.files || [])[0], n = VID.n; this.value = ''; if (!f) return;
     if (f.size > VID_MB * 1048576) { vidFase('tel', 'Ese video pesa ' + Math.round(f.size / 1048576) + ' MB y demoraría mucho en subir. Baja la cámara a 720p o mándaselo a Martín por WhatsApp.'); return; }
@@ -4791,7 +4791,7 @@ function subCorre(ya) {
     if (r === 'listo') { subQuita(x); pasPinta(); pasPanel(); subCorre(); return; }
     if (r === 'otra') { x.n++; if (x.n < 12) { subCorre(); return; } r = 'luego'; }
     if (r === 'luego') { x.n++; x.luego = true; pasPinta(); pasPanel(); subPinta(x); SUB.T = setTimeout(function () { SUB.T = null; subCorre(); }, SUB_ESPERA[Math.min(x.n, SUB_ESPERA.length) - 1] * 1000); return; }
-    x.mal = r; pasPinta(); pasPanel(); subCorre();
+    x.mal = r; if (!/^(aprobada|noexiste)$/.test(r)) avisaFalla('Subir video', 'no se pudo: ' + r); pasPinta(); pasPanel(); subCorre();
   });
 }
 async function subUno(x) {
@@ -4804,7 +4804,7 @@ async function subUno(x) {
     if (!x.srv) { r = await subDirecto(x, x.a, b); x.en = 0; if (!sigue()) return 'fuera'; if (r.f) { x.f = r.f; break; } if (r.c === 308) { x.a = r.h === null ? b : r.h; x.int = 0; x.n = 0; continue; } j = await pasPost({ accion: 'pasoTrozo', k: k, u: x.u, n: N }); }
     else { j = await subTrozo(x, k, x.a, b); }
     if (j.f) { x.f = j.f; break; } if (!j.ok) { if (j.error === 'vencida') { x.u = ''; subDir(x.key, ''); return 'otra'; } return 'luego'; }
-    if (j.hasta > x.a) { x.int = 0; x.n = 0; } else { x.int = (x.int || 0) + 1; if (x.int > 1) { if (x.srv) return 'luego'; x.srv = true; } } x.a = j.hasta;
+    if (j.hasta > x.a) { x.int = 0; x.n = 0; } else { x.int = (x.int || 0) + 1; if (x.int > 1) { if (x.srv) return 'luego'; x.srv = true; avisaFalla('Subir video', 'no subió directo, sigue por el servidor'); } } x.a = j.hasta;
   }
   x.a = N; subPinta(x); j = await pasPost({ accion: 'pasoListo', k: k, p: x.p, f: x.f, s: x.s }); if (!j.ok) return luego(j.error); if (sigue()) subQuita(x); pasPon(x.id, j.p); return 'listo';
 }
