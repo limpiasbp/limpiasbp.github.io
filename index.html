@@ -141,6 +141,33 @@ button, input, select { font: inherit; color: inherit; }
 .iad ol { margin: 0; padding: 0 16px; list-style: none; counter-reset: iad; } .iad li { position: relative; padding: 0 0 12px 38px; font-size: 15px; line-height: 1.4; counter-increment: iad; }
 .iad li::before { content: counter(iad); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; font-weight: 700; line-height: 26px; text-align: center; }
 .iad p { margin: 0 16px 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-size: 15px; line-height: 1.4; } .iad .hint { margin: 0 16px 12px; padding: 0; background: none; font-size: 14px; } .iad > a { display: inline-block; margin: 0 16px 14px; color: var(--accent-text); font-size: 15px; font-weight: 700; text-underline-offset: 3px; }
+/* Los 3 pasos de cada limpieza */
+#pas-pan:not(:empty) { padding-top: 18px; } #pas-pan > .iad { margin: 0 0 18px; } #pas-av { margin-top: 14px; } .pau-av span { display: block; }
+.pas-c { margin: 0 0 18px; padding: 16px; border: 1px solid var(--accent); border-radius: 16px; background: #fff; box-shadow: 0 6px 18px rgba(20, 50, 40, .07); animation: selIn .25s ease; } .pas-c > small { display: block; color: var(--accent-text); font-size: 13px; font-weight: 700; } .pas-c > strong { display: block; margin-top: 2px; font-family: var(--font-display); font-size: 18px; line-height: 1.25; } .pas-c .btn { margin-top: 14px; }
+.pas-m { display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px 0 0; padding: 0; list-style: none; } .pas-m li { position: relative; padding: 0 4px; font-size: 13px; line-height: 1.25; text-align: center; color: var(--muted); } .pas-m li + li::before { content: ''; position: absolute; top: 14px; right: 50%; width: 100%; height: 2px; background: var(--line); } .pas-m li.va + li.va::before, .pas-m li.va + li.es::before { background: var(--accent-text); }
+.pas-m i, .pas-n { display: flex; align-items: center; justify-content: center; flex: none; position: relative; box-sizing: border-box; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 50%; background: #fff; color: var(--muted); font-size: 14px; font-style: normal; font-weight: 700; } .pas-m i { z-index: 1; margin: 0 auto 6px; }
+.pas-m small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); } .pas-m .es { color: var(--ink); font-weight: 600; } .pas-m .es i, .pas-p.es .pas-n { border-color: var(--accent-text); color: var(--accent-text); } .pas-m .va i, .pas-p.va .pas-n { border-color: var(--accent-text); background: var(--accent-text); color: #fff; }
+.pau .pau-n { margin: 4px 0 0; } .pas-l { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.35; } .pas { margin-top: 14px; } .pas-p { margin-top: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; transition: border-color .25s ease, background-color .25s ease; } .pas-p.es { border-color: var(--accent); box-shadow: 0 4px 16px rgba(20, 50, 40, .08); } .pas-p.va { background: #F7FBF9; } .pas-p.no { background: #FBF9F4; }
+.pas-h { display: flex; align-items: center; gap: 12px; } .pas-h h3 { margin: 0; font-size: 17px; line-height: 1.25; } .pas-h small { display: block; margin-top: 1px; font-size: 14px; color: var(--muted); } .pas-h > div { min-width: 0; flex: 1; } .pas-p.no h3 { color: var(--muted); } .pas-p > p { margin: 10px 0 0; font-size: 15px; line-height: 1.4; } .pas-p > .btn { margin-top: 12px; } .pas-p .linkbtn { padding: 10px 0 0; font-size: 14px; }
+.pas-p .btn:disabled { background: var(--track); color: var(--muted); cursor: default; } .pas-p summary { padding: 10px 0 0; color: var(--accent-text); font-size: 14px; font-weight: 600; cursor: pointer; } .pas-p .pau { margin-top: 14px; } .pas-p .pau input:disabled { opacity: .45; cursor: default; } .pas-p .pau label:has(input:disabled) { cursor: default; } .pas-p[hidden], .pas-p [hidden] { display: none; }
+.pas-e { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: var(--accent-soft); font-size: 15px; line-height: 1.4; animation: selIn .25s ease; } .pas-e strong { display: block; margin-bottom: 2px; font-family: var(--font-display); font-size: 18px; } .pas-e.mal { background: #FDE6D6; color: #8A3509; } .pas-e.ok { background: var(--accent-text); color: #fff; } .pas-e p { margin: 0; } .pas-e .pas-q { margin: 8px 0 2px; padding: 10px 12px; border-radius: 10px; background: #fff; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; } .pas-e a { display: inline-block; margin: 8px 18px 0 0; color: inherit; font-weight: 700; } .pas-e.es strong::before { content: ''; display: inline-block; width: 10px; height: 10px; margin: 0 9px 1px 1px; border-radius: 50%; background: var(--accent-text); animation: pasLat 1.6s ease-in-out infinite; }
+.pas-c .pas-e { margin-top: 14px; }
+.pas-s { margin-top: 12px; font-size: 14px; } .pas-s > span { display: flex; justify-content: space-between; gap: 12px; } .pas-s .pau-b { margin: 6px 0 0; } .pas-s.mal { color: #A8430F; } .pas-s p { margin: 6px 0 0; color: var(--muted); }
+.pas-x { margin-top: 12px; padding-top: 4px; border-top: 1px solid var(--line); } .pas-x label { display: block; margin-top: 10px; font-size: 14px; font-weight: 600; } .pas-t { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: #F6F2E9; color: var(--ink); font: inherit; line-height: 1.35; resize: vertical; } .pas-x .btn, .rv-f .btn { min-height: 44px; margin-top: 10px; }
+.pas-ti { display: inline-block; margin: 0 0 0 8px; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 700; vertical-align: 2px; white-space: nowrap; } .pas-ti.p { background: #FDE6D6; color: #A8430F; }
+@keyframes pasLat { 50% { transform: scale(.55); opacity: .45; } }
+/* La cámara de la app, a pantalla completa */
+.pc { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; overflow: hidden; background: #0C1613; color: #fff; } .pc::backdrop { background: #0C1613; } .pc video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0C1613; } .pc video[hidden] { display: none; }
+.pc-a { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 26px; background: linear-gradient(rgba(12, 22, 19, .8), transparent); } .pc-a h2 { flex: 1; margin: 0; font-size: 18px; color: #fff; } .pc-a .linkbtn { color: #fff; }
+.pc-r { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: rgba(12, 22, 19, .7); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; } .pc-r::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #E5484D; } .pc-r.va::before { animation: pasLat 1.2s ease-in-out infinite; } .pc-r[hidden] { display: none; }
+.pc-b { position: absolute; bottom: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 34px 20px calc(22px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(12, 22, 19, .88) 42%); } .pc-b.ver { gap: 8px; padding-top: 14px; background: #0C1613; } .pc-b p { max-width: 420px; margin: 0; font-size: 16px; line-height: 1.35; text-align: center; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); } .pc-b .btn { max-width: 420px; margin: 0; } .pc-b .linkbtn { color: #fff; padding: 10px; } .pc-b [hidden] { display: none; }
+.pc-g { width: 76px; height: 76px; padding: 0; border: 4px solid #fff; border-radius: 50%; background: none; cursor: pointer; } .pc-g::before { content: ''; display: block; width: 58px; height: 58px; margin: 5px; border-radius: 50%; background: #E5484D; transition: transform .2s ease, border-radius .2s ease; } .pc-g.va::before { transform: scale(.5); border-radius: 14px; } .pc-g:disabled { opacity: .4; } .pc-g:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.pc input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; } .pc-f { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 420px; min-height: 50px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; } .pc input[type=file]:focus-visible + .pc-f { outline: 3px solid #fff; outline-offset: 2px; }
+/* Revisión de Martín */
+#rv { width: min(560px, calc(100vw - 32px)); padding-bottom: 0; } #rv h3 { margin: 20px 0 8px; font-size: 17px; } .rv-v { margin-top: 8px; } .rv-v video { display: block; width: 100%; max-height: 62vh; border-radius: 14px; background: #0C1613; } .rv-v .btn { margin-top: 0; background: var(--accent-soft); color: var(--accent-text); } .rv-v .hint { margin: 6px 0 0; } .rv-v .linkbtn { margin-right: 18px; font-size: 14px; } .rv-p { margin: 0; padding: 0 0 0 20px; font-size: 15px; line-height: 1.45; } #rv summary { padding: 10px 0 0; color: var(--accent-text); font-size: 14px; font-weight: 600; cursor: pointer; }
+.rv-f { position: sticky; bottom: 0; margin: 20px -20px 0; padding: 12px 20px 16px; border-top: 1px solid var(--line); background: #fff; } .rv-f .btn { min-height: 50px; margin: 0; } .rv-f .linkbtn { display: block; width: 100%; padding: 12px 0 0; text-align: center; } .rv-f label { display: block; font-size: 14px; font-weight: 600; } .rv-f .btn + .linkbtn { margin: 0; } .rv-f .pas-t + .btn { margin-top: 10px; }
+.pas-f { display: block; } .pas-f .linkbtn { display: block; padding: 4px 0 0; }
+@media (prefers-reduced-motion: reduce) { .pas-c, .pas-e, .pas-e strong::before, .pc-r::before { animation: none !important; } .pc-g::before, .pas-p { transition: none; } }
 /* ARA, ayuda con manchas */
 .ara-c { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 18px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 14px; background: var(--accent-soft); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; } .ara-c:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(20, 50, 40, .12); } .ara-c[hidden] { display: none; }
 .ara-c svg, .ara-n svg { flex: none; width: 40px; height: 40px; } .ara-c strong { display: block; font-size: 16px; } .ara-c small { display: block; margin-top: 1px; color: var(--muted); font-size: 14px; line-height: 1.35; } .ara-c::after { content: ''; flex: none; width: 9px; height: 9px; margin: 0 4px 0 auto; border: solid var(--accent-text); border-width: 2px 2px 0 0; transform: rotate(45deg); }
@@ -957,6 +984,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
     <div class="card lg-card" id="lg-admin" hidden style="max-width:760px">
       <div class="lg-top"><h2>Hola, Martín Marín</h2><span class="adm-acc"><button type="button" class="linkbtn" id="adm-ref">Actualizar</button><button type="button" class="linkbtn" id="adm-salir">Cerrar sesión</button></span></div>
       <div class="lg-tabs tabs-sec" id="adm-tabs-sec" role="group" aria-label="Sección"><button type="button" class="seg-b" id="adm-s-est" aria-pressed="true">Estadísticas</button><button type="button" class="seg-b" id="adm-s-per" aria-pressed="false">Perfiles</button><button type="button" class="seg-b" id="adm-s-cal" aria-pressed="false">Calendario</button><button type="button" class="seg-b" id="adm-s-his" aria-pressed="false">Historial</button><button type="button" class="seg-b" id="adm-s-pag" aria-pressed="false">Pagos</button><button type="button" class="seg-b" id="adm-s-ins" aria-pressed="false">Insumos</button><button type="button" class="seg-b" id="adm-s-pre" aria-pressed="false">Precios</button><button type="button" class="seg-b" id="adm-s-aj" aria-pressed="false">Ajustes</button></div>
+      <div class="bco-av" id="pas-av" hidden></div>
       <div id="adm-sec-est">
       <div class="adm-grid" id="adm-stats"></div>
       <div class="uti" id="adm-uti"></div>
@@ -1068,6 +1096,7 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
         <p class="lg-msg" id="bco-msg" role="status"></p>
       </div>
       <div id="lg-stats-box">
+  <div id="pas-pan"></div>
   <div class="bco-av" id="of-av" hidden><span id="of-av-n"></span><button type="button" class="linkbtn" id="of-av-go">Responder</button></div>
   <div class="bco-av" id="hor-av" hidden><span>Aún no marcas tu horario. Sin él no te podemos ofrecer limpiezas.</span><button type="button" class="linkbtn" id="hor-av-go">Marcarlo</button></div>
   <div class="bco-av" id="bco-av" hidden><span>Faltan tus datos bancarios para transferirte tu parte.</span><button type="button" class="linkbtn" id="bco-av-go">Agregarlos</button></div>
@@ -1354,6 +1383,9 @@ body[data-dir="izq"] #view-login { animation-name: vista-izq; }
   <p class="lg-msg" id="ara-m" role="status"></p>
   <p class="ara-pie">ARA es una inteligencia artificial y puede equivocarse. Si algo no te calza, no lo hagas y pregúntale a Martín.</p></dialog>
 <dialog class="ld" id="cd" aria-labelledby="cd-tit"><div class="lg-top"><h2 id="cd-tit">Emitir certificado</h2><button type="button" class="linkbtn" id="cd-x">Cerrar</button></div><div id="cd-cuerpo"></div></dialog>
+<dialog class="pc" id="pc" aria-labelledby="pc-tit"><video id="pc-v" playsinline muted></video><video id="pc-w" playsinline controls hidden></video><div class="pc-a"><h2 id="pc-tit">Video de llegada</h2><span class="pc-r" id="pc-r" role="timer" hidden>0:00</span><button type="button" class="linkbtn" id="pc-x">Cerrar</button></div>
+  <div class="pc-b" id="pc-b"><p id="pc-n" role="status"></p><button type="button" class="pc-g" id="pc-g" aria-label="Empezar a grabar"></button><button type="button" class="btn" id="pc-ok" hidden>Usar este video</button><input type="file" id="pc-in" accept="video/*"><label class="pc-f" id="pc-f" for="pc-in" hidden>Elegir el video</label><button type="button" class="linkbtn" id="pc-de" hidden>Grabar de nuevo</button></div></dialog>
+<dialog class="ld" id="rv" aria-labelledby="rv-tit"><div class="lg-top"><h2 id="rv-tit">Revisar la limpieza</h2><button type="button" class="linkbtn" id="rv-x">Cerrar</button></div><div id="rv-cuerpo"></div></dialog>
 <script>
 /* Si algo falla en la app, le avisa al servidor sin datos personales: qué falló, en qué pantalla, qué equipo y qué versión. Va aparte y primero, para enterarse aunque lo de abajo no alcance a cargar. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzygnuvy6mNtv2gOvdq6-xVDxXArPTLZvlOGu13tJE-iqZYWr9_iKCh3jNg0_QDwiXQxg/exec';
@@ -2399,7 +2431,7 @@ try { ['l', 'a', 'p'].forEach(function (k) { localStorage.removeItem('limpia_c_'
 function lgGuardarCred(id, clave) { try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) navigator.credentials.store(new PasswordCredential({ id: id, password: clave })); } catch (e) {} }
 function lgMsg(id, txt, ok) { var el = document.getElementById(id); el.textContent = txt || ''; el.classList.toggle('ok', !!ok); }
 function lgGuardarToken(t) {
-  if (t !== LG.token) { cacheBorrar('l'); araBorra(); document.getElementById('ara-pan').textContent = ''; LG.servs = []; LG.st = null; LG.stTs = 0; LG.of = null; ofAviso(); LG.dispVieja = false; bcoLimpiar(); ['lg-st-res', 'lg-st-ser', 'lg-st-nota'].forEach(function (id) { document.getElementById(id).textContent = ''; }); }
+  if (t !== LG.token) { cacheBorrar('l'); araBorra(); pasBorra(); document.getElementById('ara-pan').textContent = ''; LG.servs = []; LG.st = null; LG.stTs = 0; LG.of = null; ofAviso(); LG.dispVieja = false; bcoLimpiar(); ['lg-st-res', 'lg-st-ser', 'lg-st-nota'].forEach(function (id) { document.getElementById(id).textContent = ''; }); }
   LG.token = t; try { if (t) localStorage.setItem('limpia_tok', t); else localStorage.removeItem('limpia_tok'); } catch (e) {} }
 function lgModo(m) {
   LG.modo = m;
@@ -2427,7 +2459,7 @@ function lgVista() {
   if (LG.admin) { document.getElementById('lg-entrada').hidden = true; document.getElementById('lg-panel').hidden = true; lgAdminCargar(); return; }
   document.getElementById('lg-entrada').hidden = dentro;
   document.getElementById('lg-panel').hidden = !dentro;
-  if (dentro) { document.getElementById('lg-hola').textContent = 'Hola, ' + LG.nombre; lgPintar(); lgSeccion(LG.sec || 'stats'); if (!LG.dispVieja) lgCache(); }
+  if (dentro) { document.getElementById('lg-hola').textContent = 'Hola, ' + LG.nombre; lgPintar(); lgSeccion(LG.sec || 'stats'); if (!LG.dispVieja) lgCache(); subRetoma(); }
 }
 /* 'semana' es el horario que se repite, de lunes a domingo; 'disp', solo los días distintos; 'bloq', los días en que LimpIA no agenda. */
 function lgDispTxt(j) { var d = j.disp || {}; return JSON.stringify([Object.keys(d).sort().map(function (k) { return [k, d[k]]; }), j.semana || null, j.bloq || []]); }
@@ -3598,7 +3630,7 @@ function admCalPintar() {
     var link = function (txt, url) { if (!txt) return ''; var a = admEl('a', txt, 'lg-mapa'); a.href = url; return a; };
     c.appendChild(admEl('small', DIAS[f.getDay()].slice(0, 3) + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + ' · ' + s.fecha.slice(11) + (s.fin ? ' a ' + s.fin : ''))); c.appendChild(admEl('strong', s.titulo)); if (s.nohecha) c.appendChild(admEl('small', 'No se hizo: ' + s.nohecha, 'nh-t')); dato('Intento anterior', s.intento);
     if (s.personas > 1) { dato('Personas', '2'); dato('Limpiador 1', admSelLimp(s)); dato('Limpiador 2', admSelLimp(s, true)); } else dato('Limpiador', admSelLimp(s)); if (s.t > Date.now()) dato('Oferta', ofEstado(s)); dato('Cliente', s.nombre); dato('Teléfono', link(s.tel, 'tel:' + String(s.tel).replace(/[^\d+]/g, ''))); dato('Correo', link(s.correo, 'mailto:' + s.correo)); dato('Estacionamiento', s.estac); dato('Acceso', s.acceso); if ('llave' in s) dato('Llave o clave', admLlave(s)); if ('ent' in s) dato(s.ent ? entradaEt(s.ent.t) : 'Clave o retiro', entradaFila(s)); dato('Herramientas', s.herr); dato('Último huésped', s.huesped); dato('Según las fotos', s.fotos); dato('Extras', s.extras);
-    if (s.nohecha) dato('Total', admPesos(s.monto) + ', no se cobra ni se paga'); else { dato('Total', admPesos(s.monto)); dato('Tu comisión', admPesos(s.comision)); dato('Impuesto', s.imp ? admPesos(s.imp) + ', para la boleta' : ''); dato('Pago limpiador', admPesos(admPagoTot(s)) + (s.personas > 1 ? ' entre los dos' : '')); } dato('Nota del pago', s.acuerdo);
+    if (s.nohecha) dato('Total', admPesos(s.monto) + ', no se cobra ni se paga'); else { dato('Total', admPesos(s.monto)); dato('Tu comisión', admPesos(s.comision)); dato('Impuesto', s.imp ? admPesos(s.imp) + ', para la boleta' : ''); dato('Pago limpiador', admPesos(admPagoTot(s)) + (s.personas > 1 ? ' entre los dos' : '')); } dato('Nota del pago', s.acuerdo); dato('3 pasos', pasAdmin(s));
     var m = link('Ver en Google Maps', lgMapaUrl(s.titulo.replace(/\s*\([^()]*\)\s*$/, ''))); m.target = '_blank'; m.rel = 'noopener'; dato('Mapa', m);
     c.appendChild(D); var lt = admEl('button', 'Ver lista de tareas', 'linkbtn'); lt.type = 'button'; lt.addEventListener('click', function () { pautaAdmin(s); }); if (s.tf > Date.now() || 'nohecha' in s) { var ca = vivo(s); if (!ca) { ca = camAcciones(s, true); ca.insertBefore(lt, ca.firstChild); } c.appendChild(ca); } else c.appendChild(lt); L.appendChild(c);
   });
@@ -3701,7 +3733,7 @@ function certAbrir(s) {
 (function () { var D = document.getElementById('cd'); document.getElementById('cd-x').addEventListener('click', function () { D.close(); }); window.addEventListener('hashchange', function () { if (D.open) D.close(); }); })();
 function admServ() {
   var j = LG.admSv; if (!j || !LG.admCu) return;
-  admCalPintar(); recPintar(); semPintar(); pagPintar();
+  admCalPintar(); recPintar(); semPintar(); pagPintar(); pasAviso();
   var S = document.getElementById('adm-serv'); S.textContent = '';
   if (!j.ok || !j.servicios.length) { S.appendChild(admEl('p', j.ok ? 'No hay servicios recientes.' : 'No se pudieron cargar los servicios.', 'hint')); return; }
   j.servicios.forEach(function (s) {
@@ -3898,7 +3930,7 @@ function pagMio(editar) {
 }
 document.getElementById('pag-av-go').addEventListener('click', function () { var x = document.getElementById('mio-titular'); if (x) { x.scrollIntoView({ block: 'center' }); x.focus(); } });
 function ajPintar() {
-  var a = LG.aj, pl = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'], L = { 'aj-pro': [['cobro', 'Cobro semanal', 'Los ' + pl[(a && a.dia || 1) - 1] + ' a las 18:00, un solo correo por cliente con todo lo hecho hasta el día anterior y sin pagar, los comprobantes y tus datos para transferir.'], ['entrada', 'Pedir la llave o la clave', 'Un día antes, solo si todavía falta.'], ['salidas', 'Proponer una limpieza cuando se va un huésped', 'Tres días antes, si el depto tiene conectado su calendario de Airbnb o Booking y esa salida no tiene limpieza.'], ['resena', 'Pedir una reseña en Google', 'Un solo correo por cliente, dos semanas después de su primera limpieza. También le ofrece reservar de nuevo con sus datos puestos. Si reservó sin correo, te llega a ti el mensaje listo para WhatsApp.'], ['fotos', 'ARA en el cotizador', 'El propietario puede subir fotos del depto y ARA ajusta el tipo de limpieza. Si reserva, las fotos te llegan por correo. Cada revisión queda en la hoja “ARA” de LimpIA Operaciones.']], 'aj-equ': [['equipo', 'Equipos de 2', 'Cada limpieza profunda nueva va con 2 personas a la vez y cuesta lo mismo que con una. El cotizador solo muestra los horarios en que ambas pueden y tú eliges la pareja en el Calendario. La básica siempre va con 1.'], ['asignar', 'Asignar solo', 'Una limpieza sin nadie asignado se le ofrece por correo a quien tenga ese horario libre, de a una persona: primero a quien acumula más horas trabajadas con LimpIA. Si no puede, o no responde en 4 horas (menos si queda poco), pasa a la siguiente. Si nadie la toma, te llega a ti.'], ['instr', 'Instrucciones de aseo', '15 minutos antes de cada limpieza, a quien la hace: por dónde partir, los videos de cada espacio, las fotos de lo roto o manchado y que se cuide. Llega como notificación y por correo.'], ['ara', 'ARA, ayuda con manchas', 'El limpiador manda una foto de una mancha y ARA le explica cómo sacarla. Cada consulta queda en la hoja “ARA” de LimpIA Operaciones, sin la foto.']], 'aj-mio': [['pago', 'Avisarme antes de cobrar y si no pagan', 'El día del cobro a las 9:00, la lista de a quién se cobra. Tres días después, quién sigue debiendo. Y si una limpieza terminó sin nadie asignado, quién la hizo.'], ['entrega', 'Recordarme entregar una llave', 'Un día antes, si la tiene alguien que no es quien limpia.'], ['viernes', 'Cuentas de la semana', 'Los viernes desde las 18:00: a quién transferir, quién te debe y qué boletas faltan.'], ['insumos', 'Cuándo comprar insumos', 'Desde las 9:00, si algo no alcanza para las limpiezas de los próximos 7 días.'], ['nadie', 'Limpieza sin nadie asignado', 'Un día antes.']] };
+  var a = LG.aj, pl = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'], L = { 'aj-pro': [['cobro', 'Cobro semanal', 'Los ' + pl[(a && a.dia || 1) - 1] + ' a las 18:00, un solo correo por cliente con todo lo hecho hasta el día anterior y sin pagar, los comprobantes y tus datos para transferir.'], ['entrada', 'Pedir la llave o la clave', 'Un día antes, solo si todavía falta.'], ['salidas', 'Proponer una limpieza cuando se va un huésped', 'Tres días antes, si el depto tiene conectado su calendario de Airbnb o Booking y esa salida no tiene limpieza.'], ['resena', 'Pedir una reseña en Google', 'Un solo correo por cliente, dos semanas después de su primera limpieza. También le ofrece reservar de nuevo con sus datos puestos. Si reservó sin correo, te llega a ti el mensaje listo para WhatsApp.'], ['fotos', 'ARA en el cotizador', 'El propietario puede subir fotos del depto y ARA ajusta el tipo de limpieza. Si reserva, las fotos te llegan por correo. Cada revisión queda en la hoja “ARA” de LimpIA Operaciones.']], 'aj-equ': [['equipo', 'Equipos de 2', 'Cada limpieza profunda nueva va con 2 personas a la vez y cuesta lo mismo que con una. El cotizador solo muestra los horarios en que ambas pueden y tú eliges la pareja en el Calendario. La básica siempre va con 1.'], ['asignar', 'Asignar solo', 'Una limpieza sin nadie asignado se le ofrece por correo a quien tenga ese horario libre, de a una persona: primero a quien acumula más horas trabajadas con LimpIA. Si no puede, o no responde en 4 horas (menos si queda poco), pasa a la siguiente. Si nadie la toma, te llega a ti.'], ['pasos', 'Los 3 pasos de cada limpieza', 'Video al llegar, lista de tareas y video final. No se van hasta que apruebes. Al encenderlo se le explica una vez a todo el equipo, por notificación y correo.'], ['instr', 'Instrucciones de aseo', a && a.on.pasos ? '15 minutos antes de cada limpieza, a quien la hace: los 3 pasos y que se cuide. Llega como notificación y por correo.' : '15 minutos antes de cada limpieza, a quien la hace: por dónde partir, los videos de cada espacio, las fotos de lo roto o manchado y que se cuide. Llega como notificación y por correo.'], ['ara', 'ARA, ayuda con manchas', 'El limpiador manda una foto de una mancha y ARA le explica cómo sacarla. Cada consulta queda en la hoja “ARA” de LimpIA Operaciones, sin la foto.']], 'aj-mio': [['llegada', 'Video de llegada', 'Apenas lo suben, por si hay algo roto que preguntarle al propietario. El video final te llega siempre, porque esperan tu aprobación para irse.'], ['pago', 'Avisarme antes de cobrar y si no pagan', 'El día del cobro a las 9:00, la lista de a quién se cobra. Tres días después, quién sigue debiendo. Y si una limpieza terminó sin nadie asignado, quién la hizo.'], ['entrega', 'Recordarme entregar una llave', 'Un día antes, si la tiene alguien que no es quien limpia.'], ['viernes', 'Cuentas de la semana', 'Los viernes desde las 18:00: a quién transferir, quién te debe y qué boletas faltan.'], ['insumos', 'Cuándo comprar insumos', 'Desde las 9:00, si algo no alcanza para las limpiezas de los próximos 7 días.'], ['nadie', 'Limpieza sin nadie asignado', 'Un día antes.']] };
   if (a) Object.keys(L).forEach(function (id) { L[id] = L[id].filter(function (x) { return x[0] in a.on; }); }); // un servidor anterior no conoce los más nuevos
   Object.keys(L).forEach(function (id) {
     var C = document.getElementById(id); C.textContent = ''; if (!a) { C.appendChild(admEl('p', 'Cargando…', 'pag-m')); return; }
@@ -3906,7 +3938,7 @@ function ajPintar() {
       var l = admEl('label', null, 'aj-i'), t = admEl('span'), i = admEl('input'); i.type = 'checkbox'; i.setAttribute('role', 'switch'); i.checked = !!a.on[x[0]]; t.appendChild(admEl('strong', x[1])); t.appendChild(admEl('small', x[2])); l.appendChild(t); l.appendChild(i); C.appendChild(l); if (x[0] === 'cobro') ajDia(C, a); if (x[0] === 'ara' && a.on.ara) C.appendChild(araTarjeta());
       i.addEventListener('change', function () {
         i.disabled = true; admPost({ accion: 'adminAviso', k: x[0], si: i.checked ? 1 : 0 }).then(function (j) {
-          i.disabled = false; if (j && j.ok) { LG.aj = j; i.checked = !!j.on[x[0]]; if (x[0] === 'equipo') cargarDisp(true); lgMsg('aj-msg', '“' + x[1] + '” quedó ' + (i.checked ? 'encendido.' : 'apagado.'), true); ajPintar(); pagPintar(); return; }
+          i.disabled = false; if (j && j.ok) { LG.aj = j; i.checked = !!j.on[x[0]]; if (x[0] === 'equipo') cargarDisp(true); if (x[0] === 'pasos') LG.admCargado = false; lgMsg('aj-msg', '“' + x[1] + '” quedó ' + (i.checked ? 'encendido.' : 'apagado.'), true); ajPintar(); pagPintar(); return; }
           i.checked = !i.checked; lgMsg('aj-msg', 'No se pudo guardar. Reintenta.');
         });
       });
@@ -4297,11 +4329,12 @@ function admLlave(s) {
   return w;
 }
 /* Lista de tareas de una limpieza: lo que incluye el precio base más los extras contratados, por espacio y en orden de trabajo. 's.cant' trae la cantidad de cada extra, sin precios.
-   Las tareas de la profunda (TAREAS_NIVEL) van solo si 's.huesped' trae los días, como en 'Último huésped: 200 días (limpieza profunda)': esas reservas tienen agendado el tiempo que toman. Las anteriores al 26-12-2026 dicen 'más de 6 meses' y siguen con el tiempo de una básica. */
+   La lista depende del tipo de limpieza, como pidió Martín el 28-12-2026: las tareas de la profunda (TAREAS_NIVEL) van en toda reserva cuyo 'Último huésped' termina en '(limpieza profunda)'. */
+function pautaProf(s) { return /\(limpieza profunda\)$/i.test(String(s.huesped || '').trim()); }
 function pautaDe(s) {
   var tp = /(\d)D(\d)B/.exec(s.tipo || ''), d = tp ? Number(tp[1]) : 1, b = tp ? Number(tp[2]) : 1, X = String(s.extras || ''), sin = /sin amoblar/i.test(X), G = [];
   var hay = function (re) { return re.test(X); }, cant = function (k) { return s.cant && s.cant[k] ? ' (' + s.cant[k] + ')' : ''; }, cada = b > 1 ? ' en cada baño' : '';
-  var mas = function (e) { return !/^\d+ días? \(limpieza profunda\)$/.test(String(s.huesped || '').trim()) ? [] : tareasNivel('profunda', e, sin).map(function (t) { return { t: t, x: true, e: 'Profunda' }; }); };
+  var mas = function (e) { return !pautaProf(s) ? [] : tareasNivel('profunda', e, sin).map(function (t) { return { t: t, x: true, e: 'Profunda' }; }); };
   var grupo = function (t, base, ex) { ex = ex.filter(function (e) { return hay(e[0]); }).map(function (e) { return { t: e[1], x: true }; }); if (base.length || ex.length) G.push({ t: t, l: base.map(function (t) { return t.t ? t : { t: t }; }).concat(ex) }); };
   grupo(d > 1 ? 'Dormitorios (' + d + ')' : 'Dormitorio', (sin ? [] : ['Retirar el juego de sábanas usadas y poner el juego de repuesto (sólo si hay)', 'Tender las camas']).concat(['Sacar el polvo de muebles y superficies', 'Barrer y aspirar el polvo, luego trapear el piso', 'Limpiar los clósets por fuera y por dentro']), [[/s[áa]banas/i, 'Lavar y secar las sábanas usadas' + cant('sabanas')]]);
   grupo(b > 1 ? 'Baños (' + b + ')' : 'Baño', ['Limpiar y desinfectar inodoro, lavamanos y espejo', 'Limpiar y desinfectar ducha o tina'].concat(mas('banos'), ['Barrer y aspirar el polvo, luego trapear el piso'], sin ? [] : ['Retirar toallas usadas y reponer con juego de repuesto (sólo si hay)']), [
@@ -4315,23 +4348,24 @@ function pautaDe(s) {
   grupo('Al terminar', ['Sacar la basura', 'Revisar que todo quede en orden', 'Informar daños o faltantes, con fotos'], []);
   return G;
 }
-/* Las marcas quedan guardadas solo en este teléfono. */
-function pautaVer(s) {
-  var k = 'limpia_pauta_' + s.id, M = {}, G = pautaDe(s), W = admEl('div', null, 'pau'), n = 0, T = admEl('div', null, 'pau-top'), av = admEl('span'), ba = admEl('div', null, 'pau-b'), bi = admEl('i'), GR = [], fin = admEl('p', '¡Todo listo! Avisa si encontraste daños o faltantes.', 'pau-fin');
-  try { M = JSON.parse(localStorage.getItem(k)) || {}; } catch (e) {}
-  G.forEach(function (g) { g.l.forEach(function (q) { if (M[q.t]) M[g.t + '|' + q.t] = 1; }); }); G.forEach(function (g) { g.l.forEach(function (q) { delete M[q.t]; }); }); // marcas guardadas antes del 27-12-2026, que no traen el espacio
-  ba.setAttribute('aria-hidden', 'true'); ba.appendChild(bi); T.appendChild(admEl('h3', 'Qué hay que hacer')); T.appendChild(av); var A = admEl('div', null, 'pau-av'); A.appendChild(admEl('strong', '¿Algo roto o manchado?')); A.appendChild(admEl('span', s.admin ? 'Los limpiadores deben enviarte fotos de cortinas, cubrecamas, sábanas, almohadas, etc. que encuentren rotas o manchadas.' : 'Si encuentras cortinas, cubrecamas, sábanas, almohadas, etc. rotas o manchadas, envíale fotos a Martín.')); if (!s.admin) { var wa = admEl('a', 'Enviar fotos por WhatsApp'); wa.href = 'https://wa.me/56944100640?text=' + encodeURIComponent('Hola Martín, encontré algo roto o manchado en ' + (s.depto || 'el departamento') + '. Te envío las fotos.'); wa.target = '_blank'; wa.rel = 'noopener'; A.appendChild(wa); } W.appendChild(A); if (s.admin || araHay()) W.appendChild(araTarjeta()); W.appendChild(T); W.appendChild(ba);
+/* Sin los 3 pasos, las marcas quedan guardadas solo en este teléfono. Con ellos viene 'h': M, las tareas hechas; bloq, si todavía no se puede marcar; y cambia(clave, si), que las guarda en el servidor. '_pon' actualiza la lista sin rehacerla. */
+function pautaVer(s, h) {
+  var k = 'limpia_pauta_' + s.id, M = {}, G = pautaDe(s), W = admEl('div', null, 'pau'), n = 0, T = admEl('div', null, 'pau-top'), av = admEl('span'), ba = admEl('div', null, 'pau-b'), bi = admEl('i'), GR = [], fin = admEl('p', h ? '¡Lista completa! Ahora graba el video final.' : '¡Todo listo! Avisa si encontraste daños o faltantes.', 'pau-fin'), I = [];
+  if (h) M = h.M; else try { M = JSON.parse(localStorage.getItem(k)) || {}; } catch (e) {}
+  if (!h) G.forEach(function (g) { g.l.forEach(function (q) { if (M[q.t]) M[g.t + '|' + q.t] = 1; }); }); if (!h) G.forEach(function (g) { g.l.forEach(function (q) { delete M[q.t]; }); }); // marcas guardadas antes del 27-12-2026, que no traen el espacio
+  ba.setAttribute('aria-hidden', 'true'); ba.appendChild(bi); T.appendChild(admEl('h3', 'Qué hay que hacer')); T.appendChild(av); var A = admEl('div', null, 'pau-av'); A.appendChild(admEl('strong', '¿Algo roto o manchado?')); A.appendChild(admEl('span', s.admin ? 'Los limpiadores deben enviarte fotos de cortinas, cubrecamas, sábanas, almohadas, etc. que encuentren rotas o manchadas.' : 'Si encuentras cortinas, cubrecamas, sábanas, almohadas, etc. rotas o manchadas, envíale fotos a Martín.')); if (!s.admin) { var wa = admEl('a', 'Enviar fotos por WhatsApp'); wa.href = 'https://wa.me/56944100640?text=' + encodeURIComponent('Hola Martín, encontré algo roto o manchado en ' + (s.depto || 'el departamento') + '. Te envío las fotos.'); wa.target = '_blank'; wa.rel = 'noopener'; A.appendChild(wa); } W.appendChild(A); if (s.admin || araHay()) W.appendChild(araTarjeta()); W.appendChild(T); if (h && h.nota) W.appendChild(admEl('p', h.nota, 'hint pau-n')); W.appendChild(ba);
   var cuenta = function () { var h = W.querySelectorAll('input:checked').length; av.textContent = h + ' de ' + n; bi.style.width = (n ? h * 100 / n : 0) + '%'; fin.hidden = h < n; GR.forEach(function (x) { x[0].classList.toggle('ok', !x[1].querySelector('input:not(:checked)')); }); };
   G.forEach(function (g) {
     var H = admEl('h4', g.t), U = admEl('ul'); W.appendChild(H); GR.push([H, U]);
     g.l.forEach(function (q) {
-      var li = admEl('li'), l = admEl('label', null, q.x ? 'ex' : ''), i = document.createElement('input'), t = admEl('span'), c = g.t + '|' + q.t; n++; t.appendChild(admEl('b', q.t));
-      i.type = 'checkbox'; i.checked = !!M[c]; if (q.x) t.appendChild(admEl('em', q.e || 'Extra')); l.appendChild(i); l.appendChild(t); li.appendChild(l); U.appendChild(li);
-      i.addEventListener('change', function () { if (i.checked) M[c] = 1; else delete M[c]; l.classList.toggle('ya', i.checked); try { localStorage.setItem(k, JSON.stringify(M)); } catch (e) {} cuenta(); });
+      var li = admEl('li'), l = admEl('label', null, q.x ? 'ex' : ''), i = document.createElement('input'), t = admEl('span'), c = h ? pasClave(g.t, q.t) : g.t + '|' + q.t; n++; t.appendChild(admEl('b', q.t));
+      i.type = 'checkbox'; i.checked = !!M[c]; i.disabled = !!(h && h.bloq); I.push([i, c, l]); if (q.x) t.appendChild(admEl('em', q.e || 'Extra')); l.appendChild(i); l.appendChild(t); li.appendChild(l); U.appendChild(li);
+      i.addEventListener('change', function () { l.classList.toggle('ya', i.checked); if (h) { cuenta(); h.cambia(c, i.checked); return; } if (i.checked) M[c] = 1; else delete M[c]; try { localStorage.setItem(k, JSON.stringify(M)); } catch (e) {} cuenta(); });
     });
     W.appendChild(U);
   });
   fin.setAttribute('role', 'status'); W.appendChild(fin); W.appendChild(admEl('p', 'Lo que no aparece en esta lista no está contratado.', 'hint')); cuenta();
+  W._pon = function (M, bloq) { I.forEach(function (x) { if (x[0].checked !== !!M[x[1]]) { x[0].checked = !!M[x[1]]; x[2].classList.remove('ya'); } x[0].disabled = !!bloq; }); cuenta(); };
   return W;
 }
 /* Instrucciones de aseo: texto aprobado por Martín el 25-12-2026. Es el mismo del aviso que llega 15 minutos antes (INSTR en WebApp.gs): si cambia uno, cambiar el otro. */
@@ -4339,10 +4373,14 @@ var INSTR = [['Parte por la habitación de más al fondo', ' y avanza hacia la s
   ['Apenas termines cada espacio, graba un video', ' que muestre cómo quedó, sin hablar. Mándaselo al tiro a Martín por WhatsApp: él se lo envía al propietario, que así alcanza a avisar un detalle antes de que te vayas.'],
   ['Sácale una foto a todo lo roto o manchado', ' (lo sucio no cuenta) y mándasela a Martín. No lo botes: él le pregunta al propietario si se bota o se deja.']];
 var INSTR_FIN = ['Lo más importante eres tú.', ' No te exijas de más ni te arriesgues a una lesión o un accidente. Si algo pesa mucho, está muy alto o te parece peligroso, no lo hagas y avísale a Martín.'];
-function insVer(abierta, admin) {
+/* Con los 3 pasos encendidos son estas, aprobadas por Martín el 28-12-2026, 22:36 (INSTR_PASOS en WebApp.gs). */
+var INSTR_PASOS = [['Al llegar, graba un video de todo el depto.', ' Antes de limpiar, muestra de cerca todo lo roto, manchado o sucio que encuentres. No botes lo roto: Martín le pregunta al propietario.'],
+  ['Limpia y marca la lista de tareas.', ' Cambia según si la limpieza es básica o profunda. Parte por la habitación de más al fondo y avanza hacia la salida.'],
+  ['Al terminar, graba un video de cómo quedó y espera.', ' Muestra cada espacio, sin hablar. Martín lo revisa y te avisa por la app. Ándate solo cuando diga “Aprobada”.']];
+function insVer(abierta, admin, tit) {
   var D = admEl('details', null, 'iad'), O = admEl('ol'), F = admEl('p'), a = admEl('a', 'Abrir el WhatsApp de Martín'), pon = function (e, t) { e.appendChild(admEl('strong', t[0])); e.appendChild(document.createTextNode(t[1])); return e; };
-  D.open = !!abierta; D.appendChild(admEl('summary', 'Instrucciones de aseo')); if (admin) D.appendChild(admEl('p', 'Le llegan a cada limpiador 15 minutos antes de su limpieza.', 'hint'));
-  INSTR.forEach(function (t) { O.appendChild(pon(admEl('li'), t)); }); D.appendChild(O); D.appendChild(pon(F, INSTR_FIN));
+  D.open = !!abierta; D.appendChild(admEl('summary', tit || 'Instrucciones de aseo')); if (admin) D.appendChild(admEl('p', 'Le llegan a cada limpiador 15 minutos antes de su limpieza.', 'hint'));
+  ((admin ? LG.admSv && LG.admSv.pasos : LG.st && LG.st.pasos) ? INSTR_PASOS : INSTR).forEach(function (t) { O.appendChild(pon(admEl('li'), t)); }); D.appendChild(O); D.appendChild(pon(F, INSTR_FIN));
   if (!admin) { a.href = 'https://wa.me/56944100640'; a.target = '_blank'; a.rel = 'noopener'; D.appendChild(a); }
   return D;
 }
@@ -4519,15 +4557,356 @@ function pautaAdmin(s) {
   C.appendChild(insVer(false, true)); C.appendChild(pautaVer({ admin: true, id: s.id, tipo: s.titulo.slice(s.titulo.lastIndexOf('(')), extras: s.extras, huesped: s.huesped, cant: pautaCant(s.valores) }));
   if (!D.open) D.showModal();
 }
+/* ===== Los 3 pasos de cada limpieza ===== */
+/* Pedido de Martín (28-12-2026, 22:01). 1) Al llegar, un video de todo el depto que muestre sus desperfectos. 2) La lista de tareas, que cambia si la limpieza es básica o profunda. 3) Al terminar, un video de cómo quedó y esperar su aprobación: recién ahí se pueden ir.
+   El avance lo guarda el servidor (WebApp.gs, 'Los 3 pasos de cada limpieza') y los videos quedan en el Drive de limpia.sbp. Aquí van la vista del limpiador (pas…), la cámara (vid…), la subida (sub…) y la revisión de Martín (rev…). Con un servidor anterior a la v94, o con el interruptor de Ajustes apagado, nada de esto aparece. */
+var PAS = { E: {}, id: '', s: null, C: null, T: null, n: 0 }, PAS_SEG = 10, PAS_TOPE = 600, PAS_ANTES = 54e5, PAS_DESPUES = 432e5, PAS_COLA = 'limpia_paso_', PAS_TEL = '56944100640', PAS_NOM = ['Video de llegada', 'Lista de tareas', 'Video final'];
+function pasVa(s) { return !!(s && s.paso && s.paso.va && !s.nohecha); }
+/* Se abren 90 minutos antes de la hora y se cierran 12 horas después de terminar, igual que en el servidor. */
+function pasAbierta(s) { var h = Date.now(); return pasVa(s) && h >= s.t - PAS_ANTES && h <= s.tf + PAS_DESPUES; }
+function pasHora(t) { var d = new Date(t); return d.getHours() + ':' + pad(d.getMinutes()); }
+function pasDura(s) { s = Math.round(s || 0); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + s % 60 + ' s' : ''); }
+function pasPost(o, ms) { return Promise.race([lgPost(o), new Promise(function (ok) { setTimeout(function () { ok({ ok: false, error: 'red' }); }, ms || 45000); })]).then(function (j) { return j || { ok: false, error: 'red' }; }); }
+function pasBoton(t, cls, f) { var b = admEl('button', t, cls); b.type = 'button'; b.addEventListener('click', f); return b; }
+function pasWsp(t) { return 'https://wa.me/' + PAS_TEL + '?text=' + encodeURIComponent(t); }
+/* Clave corta de cada tarea, para guardarla en el servidor. Si cambia el texto de una tarea, cambia su clave. */
+function pasClave(g, t) { var h = 2166136261, x = g.replace(/ \(\d+\)$/, '') + '|' + t, i; for (i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+function pasTareas(s) { var L = []; pautaDe(s).forEach(function (g) { g.l.forEach(function (q) { L.push({ c: pasClave(g.t, q.t), t: q.t, g: g.t }); }); }); return L; }
+function pasTipo(s) { var p = pautaProf(s); return admEl('span', p ? 'Profunda' : 'Básica', 'pas-ti' + (p ? ' p' : '')); }
+/* Lo que se sabe de una limpieza: k llave para el servidor, p avance, si y no las marcas que faltan por enviar (quedan en el teléfono hasta que llegan). */
+function pasE(id) {
+  if (PAS.E[id]) return PAS.E[id]; var E = PAS.E[id] = { k: '', yo: 0, p: null, si: {}, no: {}, n: 0, mal: '' }, g;
+  try { g = JSON.parse(localStorage.getItem(PAS_COLA + id)); if (g) { E.si = g.si || {}; E.no = g.no || {}; } } catch (e) {} return E;
+}
+function pasCola(id) { var E = pasE(id); try { if (Object.keys(E.si).length + Object.keys(E.no).length) localStorage.setItem(PAS_COLA + id, JSON.stringify({ si: E.si, no: E.no })); else localStorage.removeItem(PAS_COLA + id); } catch (e) {} }
+function pasServ(id) { return (LG.servs || []).filter(function (x) { return x.id === id; })[0]; }
+/* Marcas a la vista: lo del servidor más lo que todavía no se envía. */
+function pasHechas(id) { var E = pasE(id), c = {}; (E.p ? E.p.c : []).forEach(function (k) { c[k] = 1; }); Object.keys(E.si).forEach(function (k) { c[k] = 1; }); Object.keys(E.no).forEach(function (k) { delete c[k]; }); return c; }
+function pasEst(s) {
+  var E = pasE(s.id), q = s.paso, L = pasTareas(s), M = pasHechas(s.id), o = { e: q.e, u1: subDe(s.id, 1), u2: subDe(s.id, 2), v1: !!q.v1, n: L.length, x: E.p ? E.p.x : q.x, M: M };
+  o.h = E.p || E.k ? L.filter(function (x) { return M[x.c]; }).length : Math.min(q.c, o.n); o.lista = o.h >= o.n || !!o.x; E.n = o.n;
+  o.f = o.e || (!(o.v1 || o.u1) ? 1 : !o.lista ? 2 : 3); return o;
+}
+function pasPon(id, p) {
+  var E = pasE(id), s = pasServ(id), v = function (n) { return p ? p.v.filter(function (x) { return x.p === n; }) : []; }; E.p = p; E.mal = '';
+  if (s) { s.paso = { va: 1, e: p ? p.e : '', et: p ? p.et : 0, c: p ? p.c.length : 0, n: p ? p.n : 0, x: p ? p.x : '', m: p ? p.m : '', v1: v(1).length || p && p.s ? 1 : 0, v2: v(2).length, t1: (v(1)[0] || {}).t || 0 }; if (!LG.dispVieja) lgCache(); }
+  pasPinta(); pasPanel(); pasSondeo();
+}
+function pasLlave(id) {
+  var E = pasE(id), tok = LG.token; if (E.k) return Promise.resolve(E.k);
+  return pasPost({ accion: 'pasoAbre', token: tok, id: id }).then(function (j) {
+    if (LG.token !== tok) return ''; if (j.ok) { E.k = j.k; E.yo = j.yo; pasPon(id, j.p); return j.k; }
+    E.mal = j.error; if (j.error === 'apagado') { var s = pasServ(id); if (s) { s.paso = null; pasPanel(); if (PAS.id === id && document.getElementById('ld').open) lgDetalle(s); } } else pasPinta(); return '';
+  });
+}
+function pasTrae(id) {
+  var E = pasE(id); if (!E.k) return pasLlave(id).then(function (k) { if (k) pasEnvia(id); });
+  return pasPost({ accion: 'pasoVer', k: E.k }).then(function (j) { if (j.ok) { pasPon(id, j.p); pasEnvia(id); } else if (j.error === 'sesion') E.k = ''; });
+}
+function pasMarca(id, c, si) { var E = pasE(id); delete E.si[c]; delete E.no[c]; E[si ? 'si' : 'no'][c] = 1; pasCola(id); clearTimeout(E.T); E.T = setTimeout(function () { pasEnvia(id); }, 900); pasPinta(); pasPanel(); }
+/* Envía las marcas de a una tanda. Sin señal quedan en cola y se reintenta. 'x': por qué quedó alguna tarea sin hacer. */
+function pasEnvia(id, x) {
+  var E = pasE(id), si, no, dx; if (x !== undefined) E.x = x; clearTimeout(E.T); if (E.env) return E.env.then(function () { return pasEnvia(id); });
+  si = Object.keys(E.si); no = Object.keys(E.no); dx = E.x; if (!si.length && !no.length && dx === undefined || !E.n) return Promise.resolve(true);
+  E.env = pasLlave(id).then(function (k) { if (!k) return { error: 'red' }; var o = { accion: 'pasoMarca', k: k, si: si, no: no, n: E.n }; if (dx !== undefined) o.x = dx; return pasPost(o); }).then(function (j) {
+    E.env = null; if (!j.ok) { if (j.error === 'sesion') E.k = ''; E.T = setTimeout(function () { pasEnvia(id); }, 12000); return false; }
+    si.forEach(function (c) { delete E.si[c]; }); no.forEach(function (c) { delete E.no[c]; }); if (E.x === dx) E.x = undefined; pasCola(id); pasPon(id, j.p); return true;
+  });
+  return E.env;
+}
+/* Mientras se espera a Martín, o si van dos personas, se mira cada 15 o 30 segundos si algo cambió. */
+function pasSondeo() {
+  if (PAS.T || !(LG.servs || []).some(pasAbierta)) return;
+  PAS.T = setInterval(function () {
+    var L = (LG.servs || []).filter(pasAbierta), D = document.getElementById('ld').open; if (!L.length || !LG.token) { clearInterval(PAS.T); PAS.T = null; return; }
+    if (document.hidden) return; PAS.n++; L.forEach(function (s) { if (s.paso.e === 'espera' || (s.personas > 1 && D && PAS.id === s.id && s.paso.e !== 'ok' && PAS.n % 2 === 0)) pasTrae(s.id); });
+  }, 15000);
+}
+/* Recuadro de estado: esperando, falta algo o aprobada. */
+function pasCaja(s, o) {
+  var yo = pasE(s.id).yo || admYo(LG.nombre), f = o.f, D, a;
+  if (f !== 'ok' && f !== 'espera' && !(f === 'falta' && !o.u2)) return null;
+  D = admEl('div', null, 'pas-e ' + (f === 'ok' ? 'ok' : f === 'falta' ? 'mal' : 'es'));
+  D.appendChild(admEl('strong', f === 'ok' ? (yo ? 'Limpieza lista' : 'Aprobada, ya te puedes ir') : f === 'falta' ? 'Falta un detalle antes de irte' : 'Espera la aprobación de Martín'));
+  if (f === 'falta') D.appendChild(admEl('p', s.paso.m, 'pas-q'));
+  D.appendChild(admEl('p', f === 'ok' ? (yo ? 'Quedaron guardados los videos y la lista.' : 'Martín revisó el video. ¡Gracias por tu trabajo!') : f === 'falta' ? 'Cuando esté listo, graba otro video final.' : 'No te vayas todavía. Ya le avisamos y apenas la revise te lo decimos aquí y por notificación.'));
+  if (f === 'espera') { a = admEl('a', 'Escribirle por WhatsApp'); a.href = pasWsp('Hola Martín, terminé la limpieza de ' + s.depto + ' y espero tu aprobación para irme.'); a.target = '_blank'; a.rel = 'noopener'; D.appendChild(a); a = admEl('a', 'Llamarlo'); a.href = 'tel:+' + PAS_TEL; D.appendChild(a); }
+  return D;
+}
+/* Tarjeta de la limpieza de hoy, arriba en el panel. Sin una limpieza cerca, quedan ahí las instrucciones. */
+function pasPanel() {
+  var C = document.getElementById('pas-pan'), s, o, D, M, b, hoy, u; C.textContent = ''; if (LG.admin || !LG.token || !LG.st || !LG.st.pasos) return;
+  s = (LG.servs || []).filter(function (x) { return pasAbierta(x) && (x.paso.e !== 'ok' || Date.now() - x.paso.et < 36e5); }).sort(function (a, b) { return (a.paso.e === 'ok') - (b.paso.e === 'ok') || a.t - b.t; })[0];
+  if (!s) { C.appendChild(insVer(false, false, 'Cada limpieza, en 3 pasos')); return; }
+  o = pasEst(s); D = admEl('div', null, 'pas-c'); M = admEl('ol', null, 'pas-m'); hoy = s.fecha === clave(new Date());
+  D.appendChild(admEl('small', (hoy ? 'Tu limpieza de hoy' : 'Tu limpieza') + ' · ' + s.hora.replace(/^0/, '') + (s.fin ? ' a ' + s.fin.replace(/^0/, '') : ''))); D.appendChild(admEl('strong', s.depto));
+  [o.f !== 1, typeof o.f === 'string' || o.f === 3, o.f === 'ok' || o.f === 'espera'].forEach(function (va, i) {
+    var li = admEl('li', null, va ? 'va' : (i === 0 && o.f === 1) || (i === 1 && o.f === 2) || (i === 2 && (o.f === 3 || o.f === 'falta')) ? 'es' : ''), n = admEl('i', va ? '✓' : String(i + 1)); n.setAttribute('aria-hidden', 'true');
+    li.appendChild(n); li.appendChild(admEl('span', PAS_NOM[i])); if (i === 1 && o.f !== 1) li.appendChild(admEl('small', o.h + ' de ' + o.n)); if (va) li.setAttribute('aria-label', PAS_NOM[i] + ', listo'); M.appendChild(li);
+  });
+  D.appendChild(M); b = pasCaja(s, o); if (b) D.appendChild(b); u = o.u2 || o.u1; if (u) D.appendChild(pasSubida(u));
+  D.appendChild(pasBoton({ 1: 'Empezar por el video de llegada', 2: 'Seguir con la lista de tareas', 3: o.u2 ? 'Ver mi limpieza' : 'Grabar el video final', falta: o.u2 ? 'Ver mi limpieza' : 'Grabar otro video final' }[o.f] || 'Ver mi limpieza', 'btn', function () { lgDetalle(s); })); C.appendChild(D);
+}
+/* Los 3 pasos en el detalle. La lista se arma una sola vez, para no perder el lugar mientras se marca. */
+function pasVer(s) {
+  var W = admEl('section', null, 'pas'), h = { M: {}, bloq: true, cambia: function (c, si) { pasMarca(s.id, c, si); } }; W.setAttribute('aria-label', 'Los 3 pasos de esta limpieza');
+  PAS.id = s.id; PAS.s = s; PAS.C = W; W._e = admEl('div'); W._e.setAttribute('aria-live', 'polite'); W.appendChild(W._e);
+  W._p = PAS_NOM.map(function () { var P = admEl('div', null, 'pas-p'); W.appendChild(P); return P; }); W._a = [admEl('div'), admEl('div')]; W._l = pautaVer(s, h); W._p[1].appendChild(W._a[0]); W._p[1].appendChild(W._l); W._p[1].appendChild(W._a[1]); W._ver = false;
+  pasPinta(); pasTrae(s.id); return W;
+}
+function pasPinta() {
+  var W = PAS.C, s = pasServ(PAS.id) || PAS.s, E, o, yo, k, caja, p, uno, dos, tres; if (!W || !s || !s.paso) return;
+  PAS.s = s; E = pasE(s.id); o = pasEst(s); yo = E.yo || admYo(LG.nombre); p = E.p || { v: [] }; caja = pasCaja(s, o);
+  k = JSON.stringify([o.f, caja && caja.textContent]); if (W._ek !== k) { W._ek = k; W._e.textContent = ''; if (caja) W._e.appendChild(caja); }
+  var cab = function (P, i, cls, sub, ex) { var H = admEl('div', null, 'pas-h'), n = admEl('span', cls === 'va' ? '✓' : String(i + 1), 'pas-n'), d = admEl('div'), t = admEl('h3', PAS_NOM[i]); n.setAttribute('aria-hidden', 'true'); if (ex) t.appendChild(ex); d.appendChild(t); if (sub) d.appendChild(admEl('small', sub)); H.appendChild(n); H.appendChild(d); P.appendChild(H); };
+  var quien = function (n) { return p.v.filter(function (v) { return v.p === n; }).map(function (v) { return (yo ? '' : v.q + ', ') + (yo ? 'A' : 'a') + ' las ' + pasHora(v.t) + (v.w ? ', por WhatsApp' : v.s ? ' · ' + pasDura(v.s) : ''); }).slice(-1)[0] || (s.paso.t1 && n === 1 ? 'A las ' + pasHora(s.paso.t1) : 'Listo'); };
+  var pon = function (P, cls, llave, f) { P.className = 'pas-p ' + cls; if (P._k === llave) return; P._k = llave; f(); }, cierra = o.f === 'ok' || o.f === 'espera';
+  // Paso 1
+  uno = o.v1 && !o.u1 ? 'va' : 'es';
+  pon(W._p[0], uno, JSON.stringify([uno, o.u1 && [o.u1.key, o.u1.mal, o.u1.n], p.v.length, p.s, o.f === 'ok', E.mal, yo]), function () {
+    var P = W._p[0], otro = p.s && !p.v.some(function (v) { return v.p === 1; }) && !o.u1; P.textContent = ''; cab(P, 0, uno, uno !== 'va' ? '' : otro ? p.s.q + ' lo está subiendo' : quien(1));
+    if (o.u1) P.appendChild(pasSubida(o.u1));
+    else if (uno === 'es') { P.appendChild(admEl('p', 'Antes de limpiar, graba todo el depto. Acércate a todo lo roto, manchado o sucio que encuentres.')); P.appendChild(pasBoton('Grabar video de llegada', 'btn', function () { vidAbre(s, 1); })); if (E.mal) P.appendChild(admEl('p', PAS_ERR[E.mal] || PAS_ERR.red, 'lg-msg')); }
+    else if (o.f !== 'ok') P.appendChild(pasBoton('Agregar otro video', 'linkbtn', function () { vidAbre(s, 1); }));
+  });
+  // Paso 2
+  dos = o.f === 1 ? 'no' : o.lista ? 'va' : 'es'; W._l._pon(o.M, o.f === 1 || cierra); W._l.hidden = dos !== 'es' && !W._ver; W._p[1].className = 'pas-p ' + dos;
+  k = JSON.stringify([dos, o.h, o.x, W._ver, cierra]); if (W._k2 !== k) { W._k2 = k;
+    var A = W._a[0], B = W._a[1], chip = pasTipo(s); A.textContent = ''; cab(A, 1, dos, dos === 'no' ? 'Se abre cuando grabes el video de llegada' : o.h + ' de ' + o.n + (o.h < o.n && o.x ? ', y le explicaste a Martín lo que faltó' : '')); A.querySelector('h3').appendChild(chip);
+    if (dos !== 'es') A.appendChild(pasBoton(W._ver ? 'Ocultar la lista' : 'Ver la lista', 'linkbtn', function () { W._ver = !W._ver; pasPinta(); }));
+    if (W._bk !== (dos === 'no' || cierra || o.h >= o.n ? '' : o.x || '-')) { W._bk = dos === 'no' || cierra || o.h >= o.n ? '' : o.x || '-'; B.textContent = ''; if (W._bk) pasMotivo(B, s, o.x); }
+  }
+  // Paso 3
+  tres = cierra ? 'va' : o.f === 3 || o.f === 'falta' ? 'es' : 'no';
+  pon(W._p[2], tres, JSON.stringify([tres, o.f, o.u2 && [o.u2.key, o.u2.mal, o.u2.n], p.v.length, yo]), function () {
+    var P = W._p[2]; P.textContent = ''; cab(P, 2, tres, tres === 'no' ? 'Se abre cuando completes la lista' : tres === 'va' ? quien(2) : '');
+    if (o.u2) P.appendChild(pasSubida(o.u2)); else if (tres === 'es') { P.appendChild(admEl('p', yo ? 'Muestra cómo quedó cada espacio. Al mandarlo, la limpieza queda lista.' : 'Muestra cómo quedó cada espacio, sin hablar. Martín lo revisa y te avisa: ándate solo cuando diga “Aprobada”.')); P.appendChild(pasBoton(o.f === 'falta' ? 'Grabar otro video final' : 'Grabar video final', 'btn', function () { pasEnvia(s.id); vidAbre(s, 2); })); }
+    else if (o.f === 'espera') P.appendChild(pasBoton('Agregar otro video', 'linkbtn', function () { vidAbre(s, 2); }));
+  });
+}
+/* Si algo no se pudo hacer, se puede terminar igual explicándole por qué a Martín. */
+function pasMotivo(B, s, x) {
+  var D = admEl('div', null, 'pas-x'), abre = function () { var l = admEl('label', '¿Qué faltó y por qué?'), t = admEl('textarea', null, 'pas-t'), g, m = admEl('p', '', 'lg-msg'); D.textContent = ''; l.htmlFor = t.id = 'pas-mot'; t.rows = 2; t.maxLength = 300; t.value = x || ''; m.setAttribute('role', 'status');
+    g = pasBoton('Guardar', 'btn', function () { var v = t.value.replace(/\s+/g, ' ').trim(); if (v.length < 4 && !x) { m.textContent = 'Cuéntale en pocas palabras.'; return; } g.disabled = true; m.textContent = ''; pasEnvia(s.id, v).then(function (ok) { if (!ok && D.isConnected) { g.disabled = false; m.textContent = PAS_ERR.red; } }); }); D.appendChild(l); D.appendChild(t); D.appendChild(g); D.appendChild(m); t.focus({ preventScroll: true }); };
+  if (x) D.appendChild(admEl('p', 'Le vas a decir a Martín: “' + x + '”')); D.appendChild(pasBoton(x ? 'Cambiar' : '¿Algo no se pudo hacer?', 'linkbtn', abre)); B.appendChild(D);
+}
+/* Al salir o cambiar de cuenta. Los videos a medio subir quedan guardados en el teléfono y siguen cuando esa persona vuelve a entrar. */
+function pasBorra() { PAS.E = {}; PAS.C = null; PAS.id = ''; PAS.s = null; SUB.L.splice(0).forEach(function (x) { if (x.xhr) try { x.xhr.abort(); } catch (e) {} }); SUB.X = null; clearTimeout(SUB.T); SUB.T = null; document.getElementById('pas-pan').textContent = ''; }
+var PAS_ERR = { red: 'Sin conexión. Revisa tu internet y vuelve a intentarlo.', hora: 'Los pasos se abren 90 minutos antes de la limpieza y se cierran 12 horas después.', noexiste: 'Esta limpieza ya no está asignada a ti. Pregúntale a Martín.', aprobada: 'Martín ya aprobó esta limpieza.', orden: 'Primero completa la lista de tareas.', drive: 'No se pudo guardar el video en la app. Mándaselo a Martín por WhatsApp.', sesion: 'Tu sesión venció. Vuelve a entrar.', apagado: 'Los 3 pasos están apagados por ahora.' };
+/* Avance de una subida. La barra se mueve sin rehacer la pantalla (subPinta). */
+function pasSubida(x) {
+  var D = admEl('div', null, 'pas-s' + (x.mal ? ' mal' : '')), t = admEl('span'), b = admEl('div', null, 'pau-b'), i = admEl('i'); D.dataset.sub = x.key;
+  if (x.mal) t.appendChild(admEl('b', PAS_ERR[x.mal] || PAS_ERR.drive)); else { t.appendChild(admEl('b', 'Subiendo el video…')); t.appendChild(admEl('b')); b.setAttribute('aria-hidden', 'true'); b.appendChild(i); } D.appendChild(t); if (!x.mal) { D.appendChild(b); D.appendChild(admEl('p')); }
+  if (x.mal === 'orden' || x.mal === 'hora') D.appendChild(pasBoton('Reintentar', 'linkbtn', function () { x.mal = ''; subCorre(); pasPinta(); pasPanel(); }));
+  if (x.mal && x.mal !== 'aprobada' && x.mal !== 'noexiste' || x.n > 1) { D.appendChild(document.createTextNode(' ')); D.appendChild(pasBoton('Mandarlo por WhatsApp', 'linkbtn', function () { subWsp(x); })); }
+  if (x.mal === 'aprobada' || x.mal === 'noexiste') D.appendChild(pasBoton('Entendido', 'linkbtn', function () { subQuita(x); pasPinta(); pasPanel(); }));
+  subPinta(x, D); return D;
+}
+/* ----- La cámara ----- */
+/* Graba dentro de la app con la cámara trasera, en 720p: unos 17 MB por minuto. Si el teléfono no deja, se usa su cámara y se elige el video. En iPhone se elige de la galería, porque el que se graba desde el selector sale en muy baja calidad. */
+var VID = { n: 0, f: '', st: null, rec: null, B: [], b: null, s: 0, T: null, w: null, url: '' }, VID_BPS = 2200000, VID_MB = 400;
+function vidEl(i) { return document.getElementById('pc-' + i); }
+function vidIos() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+/* Primero H.264 en mp4, que se ve en iPhone, Android y computador. */
+function vidTipo(audio) { var h = 'video/mp4;codecs=avc1.42E01F', L = (audio ? [h + ',mp4a.40.2', h + ',opus', 'video/mp4', 'video/webm;codecs=vp8,opus'] : [h, 'video/mp4', 'video/webm;codecs=vp8']).concat('video/webm'); try { return L.filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0] || ''; } catch (e) { return ''; } }
+function vidAbre(s, p) { VID.serv = s; VID.p = p; vidEl('tit').textContent = PAS_NOM[p === 1 ? 0 : 2]; if (!vidEl('b').closest('dialog').open) document.getElementById('pc').showModal(); vidCamara(); }
+function vidSuelta() { if (VID.st) VID.st.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); VID.st = null; vidEl('v').srcObject = null; clearInterval(VID.T); if (VID.w) { VID.w.release().catch(function () {}); VID.w = null; } }
+function vidOlvida() { if (VID.url) URL.revokeObjectURL(VID.url); VID.url = ''; VID.b = null; VID.B = []; vidEl('w').removeAttribute('src'); }
+async function vidCamara() {
+  var n = ++VID.n, A = VID.p === 1, st = null, err = {}, V = { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } }; vidSuelta(); vidOlvida(); vidFase('abre');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { vidFase('tel'); return; }
+  try { st = await navigator.mediaDevices.getUserMedia({ video: V, audio: A }); } catch (e) { err = e; if (A) try { st = await navigator.mediaDevices.getUserMedia({ video: V }); } catch (e2) { err = e2; } } // sin micrófono graba igual, sin sonido
+  if (n !== VID.n) { if (st) st.getTracks().forEach(function (t) { t.stop(); }); return; }
+  if (!st) { vidFase('tel', err.name === 'NotAllowedError' ? 'permiso' : ''); return; }
+  VID.st = st; vidEl('v').srcObject = st; vidEl('v').play().catch(function () {}); vidFase('lista');
+}
+function vidFase(f, x) {
+  var p1 = VID.p === 1, ios = vidIos(), tel = f === 'tel', ver = f === 'ver', son = VID.st && VID.st.getAudioTracks().length; VID.f = f;
+  vidEl('n').textContent = f === 'abre' ? 'Abriendo la cámara…' : f === 'graba' ? (p1 ? 'Muestra todo. Acércate a lo roto, manchado o sucio.' : 'Muestra cada espacio, partiendo por el del fondo.') : f === 'lista' ? (x || (p1 ? 'Recorre todo el depto y acércate a lo roto, manchado o sucio.' + (son ? ' Se graba con sonido: puedes ir contando lo que ves.' : '') : 'Muestra cómo quedó cada espacio, partiendo por el del fondo. Se graba sin sonido.')) : ver ? (x || 'Dura ' + pasDura(VID.s) + '. ¿Se ve todo?') : tel ? (x === 'permiso' ? 'La app no tiene permiso para usar la cámara. Dáselo en los ajustes del teléfono' + (ios ? ', o graba con la cámara del iPhone y elige el video aquí.' : ', o graba con la cámara del teléfono.') : x || (ios ? 'Graba el video con la cámara del iPhone y después elígelo aquí.' : 'Graba con la cámara del teléfono y vuelve aquí con el video.')) : '';
+  vidEl('g').hidden = ver || tel; vidEl('g').disabled = f === 'abre'; vidEl('g').classList.toggle('va', f === 'graba'); vidEl('g').setAttribute('aria-label', f === 'graba' ? 'Terminar de grabar' : 'Empezar a grabar');
+  vidEl('r').hidden = f !== 'graba'; vidEl('r').classList.toggle('va', f === 'graba'); vidEl('ok').hidden = !ver; vidEl('f').hidden = !tel; vidEl('f').textContent = ios ? 'Elegir el video' : 'Grabar con el teléfono'; if (ios) vidEl('in').removeAttribute('capture'); else vidEl('in').setAttribute('capture', 'environment'); vidEl('in').disabled = !tel;
+  vidEl('de').hidden = !(ver || tel || f === 'lista'); vidEl('de').textContent = ver ? 'Grabar de nuevo' : tel ? 'Probar otra vez la cámara de la app' : '¿No se ve la imagen? Usa la cámara del teléfono'; vidEl('x').hidden = f === 'graba' || ver; vidEl('v').hidden = ver || tel; vidEl('w').hidden = !ver; vidEl('b').classList.toggle('ver', ver);
+}
+function vidGraba() {
+  var r, son = VID.st.getAudioTracks().length > 0, o = { videoBitsPerSecond: VID_BPS }, m = vidTipo(son); if (m) o.mimeType = m; if (son) o.audioBitsPerSecond = 64000; VID.B = []; VID.corte = false;
+  try { r = new MediaRecorder(VID.st, o); } catch (e) { try { r = new MediaRecorder(VID.st); } catch (e2) { vidSuelta(); vidFase('tel'); return; } }
+  VID.rec = r; r.ondataavailable = function (e) { if (VID.rec === r && e.data && e.data.size) VID.B.push(e.data); }; r.onerror = function () { vidPara(); }; r.onstop = function () { if (VID.rec === r) vidListo(r.mimeType || m); };
+  VID.st.getVideoTracks()[0].onended = function () { VID.corte = true; vidPara(); };
+  try { r.start(1000); } catch (e) { vidSuelta(); vidFase('tel'); return; }
+  VID.t0 = Date.now(); vidEl('r').textContent = '0:00'; VID.T = setInterval(vidReloj, 250); vidFase('graba'); if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { if (VID.f === 'graba') VID.w = w; else w.release(); }, function () {});
+}
+function vidReloj() {
+  var s = Math.floor((Date.now() - VID.t0) / 1000); vidEl('r').textContent = Math.floor(s / 60) + ':' + pad(s % 60); if (s >= PAS_TOPE) { vidPara(); return; }
+  if (s === 6 && !VID.B.length && VID.rec) try { VID.rec.requestData(); } catch (e) {}
+  if (s >= 12 && !VID.B.length) { VID.rec = null; vidSuelta(); avisaFalla('Cámara', 'graba sin datos'); vidFase('tel', 'Este teléfono no dejó grabar desde la app. ' + (vidIos() ? 'Graba con la cámara del iPhone y después elige el video aquí.' : 'Graba con la cámara del teléfono.')); } // le pasa a algunos iPhone al reabrir la app
+}
+function vidPara() { clearInterval(VID.T); VID.s = (Date.now() - VID.t0) / 1000; var r = VID.rec; if (r && r.state !== 'inactive') r.stop(); }
+function vidListo(tipo) {
+  if (VID.s < PAS_SEG && !VID.corte) { VID.rec = null; vidFase('lista', 'Quedó muy corto: ' + pasDura(VID.s) + '. Graba todo el depto y toca el botón al terminar.'); return; }
+  VID.rec = null; var b = new Blob(VID.B, { type: String(tipo || 'video/mp4').split(';')[0] }); vidSuelta(); if (!b.size) { vidFase('tel'); return; } vidMuestra(b, VID.corte ? 'Se cortó al salir de la app y duró ' + pasDura(VID.s) + '. Úsalo si se ve todo, o graba de nuevo.' : '');
+}
+function vidMuestra(b, x) { vidOlvida(); VID.b = b; VID.url = URL.createObjectURL(b); vidEl('w').src = VID.url; vidFase('ver', x); }
+function vidMide(b) { return new Promise(function (ok) { var v = document.createElement('video'), u = URL.createObjectURL(b), t, fin = function (s) { clearTimeout(t); v.removeAttribute('src'); URL.revokeObjectURL(u); ok(s); }; t = setTimeout(function () { fin(0); }, 6000); v.preload = 'metadata'; v.muted = true; v.onloadedmetadata = function () { fin(isFinite(v.duration) ? v.duration : 0); }; v.onerror = function () { fin(0); }; v.src = u; }); }
+(function () {
+  var D = document.getElementById('pc');
+  vidEl('g').addEventListener('click', function () { if (VID.f === 'graba') vidPara(); else if (VID.f === 'lista') vidGraba(); });
+  vidEl('x').addEventListener('click', function () { D.close(); });
+  vidEl('ok').addEventListener('click', function () { var b = VID.b; if (!b) return; VID.b = null; subAgrega(VID.serv.id, VID.p, b, VID.s); D.close(); });
+  vidEl('de').addEventListener('click', function () { if (VID.f === 'lista') { VID.n++; vidSuelta(); vidFase('tel'); } else vidCamara(); });
+  vidEl('in').addEventListener('change', function () {
+    var f = (this.files || [])[0], n = VID.n; this.value = ''; if (!f) return;
+    if (f.size > VID_MB * 1048576) { vidFase('tel', 'Ese video pesa ' + Math.round(f.size / 1048576) + ' MB y demoraría mucho en subir. Baja la cámara a 720p o mándaselo a Martín por WhatsApp.'); return; }
+    vidEl('n').textContent = 'Revisando el video…'; vidMide(f).then(function (s) { if (n !== VID.n || VID.f !== 'tel') return; if (s && s < PAS_SEG) { vidFase('tel', 'Ese video es muy corto: ' + pasDura(s) + '. Graba todo el depto.'); return; } VID.s = s; vidMuestra(f, s ? '' : '¿Es este el video?'); });
+  });
+  D.addEventListener('cancel', function (e) { if (VID.f === 'graba' || VID.f === 'ver') e.preventDefault(); });
+  D.addEventListener('close', function () { VID.n++; VID.rec = null; vidSuelta(); vidOlvida(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (VID.f === 'graba' && D.open) { VID.corte = true; vidPara(); } } else { subCorre(true); (LG.servs || []).filter(pasAbierta).forEach(function (s) { if (LG.token && s.paso.e !== 'ok' && (s.paso.e === 'espera' || PAS.E[s.id])) pasTrae(s.id); }); } });
+  window.addEventListener('online', function () { subCorre(true); });
+  window.addEventListener('hashchange', function () { if (D.open && VID.f !== 'graba' && VID.f !== 'ver') D.close(); });
+})();
+/* ----- La subida ----- */
+/* El video queda guardado en el teléfono hasta que llega: si se corta la señal o se cierra la app, sigue desde donde iba. Va directo a Drive en trozos de 4 MB, a la dirección que entrega el servidor. Si esa vía no funciona, pasa por el servidor en trozos más chicos. Y si ninguna resulta, se manda por WhatsApp. */
+var SUB = { L: [], on: null, T: null, X: null }, SUB_PIEZA = 4194304, SUB_CHICA = 2097152, SUB_K = 'limpia_sube', SUB_ESPERA = [3, 6, 12, 25, 40];
+function subDe(id, p) { return SUB.L.filter(function (x) { return x.id === id && x.p === p; })[0]; }
+function subBase(modo, f) { return new Promise(function (ok, mal) { var r = indexedDB.open('limpia_videos', 1); r.onupgradeneeded = function () { r.result.createObjectStore('v', { keyPath: 'key' }); }; r.onerror = function () { mal(r.error); }; r.onsuccess = function () { var d = r.result, t = d.transaction('v', modo), q = f(t.objectStore('v')); t.oncomplete = function () { d.close(); ok(q && q.result); }; t.onabort = t.onerror = function () { d.close(); mal(t.error); }; }; }); }
+function subDir(k, u) { try { var m = JSON.parse(localStorage.getItem(SUB_K) || '{}'); if (u === undefined) return m[k] || ''; if (u) m[k] = u; else delete m[k]; localStorage.setItem(SUB_K, JSON.stringify(m)); } catch (e) {} return ''; }
+function subAgrega(id, p, b, s) {
+  var x = { key: id + '|' + p + '|' + Date.now(), id: id, p: p, b: b, m: b.type || 'video/mp4', s: Math.round(s || 0), q: LG.nombre, ts: Date.now(), u: '', a: 0, n: 0, mal: '', en: 0 }; SUB.L.push(x);
+  subBase('readwrite', function (o) { return o.put({ key: x.key, id: id, p: p, b: b, m: x.m, s: x.s, q: x.q, ts: x.ts }); }).catch(function () {}); pasPinta(); pasPanel(); subCorre(true);
+}
+function subQuita(x) { SUB.L = SUB.L.filter(function (y) { return y !== x; }); subDir(x.key, ''); subBase('readwrite', function (o) { return o.delete(x.key); }).catch(function () {}); if (x.xhr) try { x.xhr.abort(); } catch (e) {} }
+/* Al abrir la app retoma lo que quedó a medias en este teléfono, de la misma cuenta y de los últimos 2 días. */
+function subRetoma() {
+  if (!window.indexedDB || !LG.token || !LG.nombre || SUB.X === LG.token) return; SUB.X = LG.token;
+  subBase('readonly', function (o) { return o.getAll(); }).then(function (L) { (L || []).forEach(function (g) { if (Date.now() - g.ts > 1728e5) { subBase('readwrite', function (o) { return o.delete(g.key); }).catch(function () {}); subDir(g.key, ''); return; } if (g.q !== LG.nombre || SUB.L.some(function (y) { return y.key === g.key; })) return; SUB.L.push({ key: g.key, id: g.id, p: g.p, b: g.b, m: g.m, s: g.s, q: g.q, ts: g.ts, u: subDir(g.key), a: null, n: 0, mal: '', en: 0 }); }); if (SUB.L.length) { pasPinta(); pasPanel(); subCorre(true); } }).catch(function () {});
+}
+function subPct(x) { return Math.min(99, Math.floor(((x.a || 0) + x.en) * 100 / x.b.size)); }
+function subPinta(x, D) {
+  (D ? [D] : [].slice.call(document.querySelectorAll('[data-sub]')).filter(function (e) { return e.dataset.sub === x.key; })).forEach(function (e) { var b = e.querySelectorAll('span b'), i = e.querySelector('i'), p = e.querySelector('p'); if (!i) return; b[0].textContent = x.luego ? 'Esperando señal…' : 'Subiendo el video…'; b[1].textContent = subPct(x) + '%'; i.style.width = subPct(x) + '%'; p.textContent = x.luego ? 'Quedó guardado en tu teléfono y sigue solo cuando vuelva la señal.' : x.p === 1 ? 'Deja la app abierta. Mientras sube, puedes empezar a limpiar.' : 'Deja la app abierta hasta que termine.'; });
+}
+function subCorre(ya) {
+  if (ya) { clearTimeout(SUB.T); SUB.T = null; } if (SUB.on || SUB.T || !LG.token) return; var x = SUB.L.filter(function (y) { return !y.mal; })[0]; if (!x) return; SUB.on = x; if (x.luego) { x.luego = false; subPinta(x); }
+  subUno(x).catch(function (e) { avisaFalla('Subir video', e); return 'luego'; }).then(function (r) {
+    SUB.on = null; if (SUB.L.indexOf(x) < 0) { subCorre(); return; }
+    if (r === 'listo') { subQuita(x); pasPinta(); pasPanel(); subCorre(); return; }
+    if (r === 'otra') { x.n++; if (x.n < 12) { subCorre(); return; } r = 'luego'; }
+    if (r === 'luego') { x.n++; x.luego = true; pasPinta(); pasPanel(); subPinta(x); SUB.T = setTimeout(function () { SUB.T = null; subCorre(); }, SUB_ESPERA[Math.min(x.n, SUB_ESPERA.length) - 1] * 1000); return; }
+    x.mal = r; pasPinta(); pasPanel(); subCorre();
+  });
+}
+async function subUno(x) {
+  var k = await pasLlave(x.id), N = x.b.size, r, j, b, luego = function (e) { return /^(red|error|drive_)$/.test(e) ? 'luego' : e; }, sigue = function () { return SUB.L.indexOf(x) >= 0; };
+  if (!k) return luego(pasE(x.id).mal || 'red'); if (x.p === 2) await pasEnvia(x.id);
+  if (!x.u) { j = await pasPost({ accion: 'pasoSube', k: k, p: x.p, b: N, m: x.m }); if (!j.ok) return luego(j.error); x.u = j.u; x.a = 0; subDir(x.key, x.u); if (x.p === 1 && !pasE(x.id).p) pasTrae(x.id); }
+  if (x.a === null) { j = await pasPost({ accion: 'pasoTrozo', k: k, u: x.u, n: N }); if (!j.ok) { if (j.error !== 'vencida') return 'luego'; x.u = ''; subDir(x.key, ''); return 'otra'; } if (j.f) x.f = j.f; else x.a = j.hasta; }
+  while (!x.f) {
+    if (!sigue()) return 'fuera'; b = Math.min(x.a + (x.srv ? SUB_CHICA : SUB_PIEZA), N); subPinta(x);
+    if (!x.srv) { r = await subDirecto(x, x.a, b); x.en = 0; if (!sigue()) return 'fuera'; if (r.f) { x.f = r.f; break; } if (r.c === 308) { x.a = r.h === null ? b : r.h; x.int = 0; x.n = 0; continue; } j = await pasPost({ accion: 'pasoTrozo', k: k, u: x.u, n: N }); }
+    else { j = await subTrozo(x, k, x.a, b); }
+    if (j.f) { x.f = j.f; break; } if (!j.ok) { if (j.error === 'vencida') { x.u = ''; subDir(x.key, ''); return 'otra'; } return 'luego'; }
+    if (j.hasta > x.a) { x.int = 0; x.n = 0; } else { x.int = (x.int || 0) + 1; if (x.int > 1) { if (x.srv) return 'luego'; x.srv = true; } } x.a = j.hasta;
+  }
+  x.a = N; subPinta(x); j = await pasPost({ accion: 'pasoListo', k: k, p: x.p, f: x.f, s: x.s }); if (!j.ok) return luego(j.error); if (sigue()) subQuita(x); pasPon(x.id, j.p); return 'listo';
+}
+/* Primera vía: directo a Drive. c, código de respuesta (0 si no hubo); h, byte que sigue, si el navegador deja leerlo; f, el archivo cuando está completo. */
+function subDirecto(x, a, b) {
+  return new Promise(function (ok) {
+    var r = x.xhr = new XMLHttpRequest(), fin = function (o) { x.xhr = null; ok(o); }; r.open('PUT', x.u); r.setRequestHeader('Content-Range', 'bytes ' + a + '-' + (b - 1) + '/' + x.b.size); r.timeout = 240000;
+    r.upload.onprogress = function (e) { x.en = e.loaded; subPinta(x); }; r.onerror = r.ontimeout = r.onabort = function () { fin({ c: 0, h: null }); };
+    r.onload = function () { var f = '', h = null; if (r.status === 200 || r.status === 201) try { f = JSON.parse(r.responseText).id; } catch (e) {} if (r.status === 308) { h = /^range:.*-(\d+)\s*$/im.exec(r.getAllResponseHeaders()); h = h ? Number(h[1]) + 1 : null; } fin({ c: r.status, f: f, h: h }); };
+    r.send(x.b.slice(a, b));
+  });
+}
+/* Segunda vía: el trozo viaja en base64 por el servidor. */
+function subTrozo(x, k, a, b) { return new Promise(function (ok) { var l = new FileReader(); l.onerror = function () { ok({ ok: false, error: 'red' }); }; l.onload = function () { pasPost({ accion: 'pasoTrozo', k: k, u: x.u, a: a, n: x.b.size, d: l.result.slice(l.result.indexOf(',') + 1) }, 120000).then(ok); }; l.readAsDataURL(x.b.slice(a, b)); }); }
+function subArchivo(b, m, nom) { return new File([b], nom + (/webm/.test(m) ? '.webm' : /quicktime/.test(m) ? '.mov' : /3gpp/.test(m) ? '.3gp' : '.mp4'), { type: String(m || 'video/mp4').split(';')[0] }); }
+function subBaja(f) { var a = admEl('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
+/* Tercera vía: compartirlo por WhatsApp. El paso queda hecho y a Martín le llega dicho que va por ahí. */
+async function subWsp(x) {
+  var s = pasServ(x.id) || {}, f = subArchivo(x.b, x.m, x.p === 1 ? 'video-de-llegada' : 'video-final'), t = 'Hola Martín, te mando el video ' + (x.p === 1 ? 'de llegada' : 'final') + ' de ' + (s.depto || 'la limpieza') + '.', k, j;
+  try { if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: t }); else throw new Error('sin compartir'); } catch (e) { if (e && e.name === 'AbortError') return; subBaja(f); window.open(pasWsp(t + ' Lo adjunto.'), '_blank', 'noopener'); }
+  k = await pasLlave(x.id); if (x.p === 2) await pasEnvia(x.id); j = k ? await pasPost({ accion: 'pasoWsp', k: k, p: x.p }) : { ok: false, error: 'red' }; if (j.ok) { subQuita(x); pasPon(x.id, j.p); } else { x.mal = j.error === 'error' ? 'red' : j.error; pasPinta(); pasPanel(); }
+}
+/* ----- La revisión de Martín ----- */
+/* Se abre desde Admin o desde el enlace del correo (?rev=), que sirve sin iniciar sesión. Los videos llegan por partes desde el servidor, porque en Drive no están compartidos con nadie. */
+var REV = { id: '', t: '', j: null, n: 0, U: {} }, REV_PIEZA = 6291456, REV_ERR = { vencido: 'Este enlace no es válido. Ábrela desde Admin, en Calendario.', noexiste: 'Esa limpieza ya no está en el calendario.', borrado: 'Este video ya no está: se borran a los 30 días.', drive: 'No se pudo leer el video desde Drive. Reintenta en un momento.', red: 'No se pudo cargar. Revisa tu conexión y reintenta.' };
+function revPide(o) { if (REV.t) { o.t = REV.t; return pasPost(o, 90000); } o.id = REV.id; return admPost(o).then(function (j) { return j || { ok: false, error: 'red' }; }); }
+function revAbre(o) {
+  var D = document.getElementById('rv'), C = document.getElementById('rv-cuerpo'), n = ++REV.n; revOlvida(); REV.id = o.id || ''; REV.t = o.t || ''; REV.j = null; C.textContent = ''; C.appendChild(admEl('p', 'Cargando…', 'hint')); if (!D.open) D.showModal(); D.scrollTop = 0;
+  revPide({ accion: 'pasoRev' }).then(function (j) { if (n !== REV.n || !D.open) return; if (!j.ok) { C.textContent = ''; C.appendChild(admEl('p', REV_ERR[j.error] || REV_ERR.red)); if (!/vencido|noexiste/.test(j.error)) C.appendChild(pasBoton('Reintentar', 'btn', function () { revAbre(o); })); return; } revPinta(j); });
+}
+function revOlvida() { Object.keys(REV.U).forEach(function (k) { URL.revokeObjectURL(REV.U[k].u); }); REV.U = {}; }
+function revQuien(s, a, b) { return enLista(s.quien) + ' ' + (s.quien.length > 1 ? b : a); }
+function enLista(L) { return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1]; }
+function revPinta(j) {
+  var C = document.getElementById('rv-cuerpo'), s = j.s, p = j.p || { v: [], c: [], n: 0, e: '', x: '' }, f = deClave(s.fecha), L = pasTareas(s), M = {}, V1 = p.v.filter(function (v) { return v.p === 1; }), V2 = p.v.filter(function (v) { return v.p === 2; }).reverse(), E, q, F, U; REV.j = j; C.textContent = '';
+  C.appendChild(admEl('p', s.lugar + ' · ' + DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()] + ', ' + s.hora.replace(/^0/, '') + ' a ' + s.fin.replace(/^0/, '') + (s.quien.length ? ' · ' + enLista(s.quien) : ''), 'hint'));
+  E = admEl('div', null, 'pas-e ' + (p.e === 'ok' ? 'ok' : p.e === 'falta' ? 'mal' : p.e === 'espera' ? 'es' : '')); E.setAttribute('role', 'status');
+  E.appendChild(admEl('strong', p.e === 'ok' ? 'Aprobada a las ' + pasHora(p.et) : p.e === 'falta' ? 'Les pediste algo más' : p.e === 'espera' ? revQuien(s, 'espera tu aprobación', 'esperan tu aprobación') : V1.length || p.s ? 'Todavía están limpiando' : 'Todavía no empiezan')); if (p.e === 'falta') E.appendChild(admEl('p', p.m, 'pas-q'));
+  E.appendChild(admEl('p', p.e === 'ok' ? (j.avisados ? 'Ya le' + (s.quien.length > 1 ? 's' : '') + ' avisamos que se ' + (s.quien.length > 1 ? 'pueden' : 'puede') + ' ir.' : 'Ya se ' + (s.quien.length > 1 ? 'pueden' : 'puede') + ' ir.') : p.e === 'falta' ? 'Cuando manden el nuevo video, te avisamos.' : p.e === 'espera' ? 'Desde las ' + pasHora(p.et) + '. No se ' + (s.quien.length > 1 ? 'van' : 'va') + ' hasta que apruebes.' : 'Te avisamos cuando manden el video final.')); C.appendChild(E);
+  C.appendChild(admEl('h3', 'Cómo quedó')); if (!V2.length) C.appendChild(admEl('p', 'Todavía no hay video final.', 'hint')); V2.forEach(function (v, i) { C.appendChild(revVideo(v, s, 'final', i === 0 && p.e !== 'ok')); });
+  C.appendChild(admEl('h3', 'Cómo estaba al llegar')); if (!V1.length) C.appendChild(admEl('p', p.s ? p.s[0] + ' todavía lo está subiendo.' : 'Todavía no hay video de llegada.', 'hint')); V1.forEach(function (v) { C.appendChild(revVideo(v, s, 'llegada', false)); });
+  p.c.forEach(function (c) { M[c] = 1; }); F = L.filter(function (x) { return !M[x.c]; }); q = admEl('h3', 'Lista de tareas: ' + (L.length - F.length) + ' de ' + L.length); q.appendChild(pasTipo(s)); C.appendChild(q);
+  if (F.length && p.c.length) { C.appendChild(admEl('p', 'Sin marcar:', 'hint')); U = admEl('ul', null, 'rv-p'); F.forEach(function (x) { U.appendChild(admEl('li', x.t + ' (' + x.g.replace(/ \(\d+\)$/, '').toLowerCase() + ')')); }); C.appendChild(U); }
+  if (p.x) { q = admEl('div', null, 'pas-e'); q.appendChild(admEl('p', 'Te explican: “' + p.x + '”')); C.appendChild(q); }
+  if (p.c.length) { q = admEl('details'); q.appendChild(admEl('summary', 'Ver las que marcaron')); U = admEl('ul', null, 'rv-p'); L.forEach(function (x) { if (M[x.c]) U.appendChild(admEl('li', x.t)); }); q.appendChild(U); C.appendChild(q); }
+  if (p.e !== 'ok') C.appendChild(revPie(s, p)); else C.appendChild(admEl('p', 'Los videos se borran a los 30 días. Si necesitas alguno para el propietario, guárdalo antes.', 'hint'));
+}
+/* Botones de abajo: siempre a la vista. */
+function revPie(s, p) {
+  var P = admEl('div', null, 'rv-f'), dos = s.quien.length > 1, m = admEl('p', '', 'lg-msg'), hace = function (a, x, b) { b.disabled = true; m.textContent = ''; revPide({ accion: a, x: x || '' }).then(function (j) { b.disabled = false; if (!j.ok) { m.textContent = REV_ERR[j.error] || 'No se pudo guardar. Reintenta.'; return; } var sv = LG.admSv && LG.admSv.ok && LG.admSv.servicios.filter(function (y) { return y.id === j.s.id; })[0]; if (sv && sv.paso) { sv.paso.e = j.p.e; sv.paso.et = j.p.et; sv.paso.m = j.p.m || ''; admCalPintar(); pasAviso(); } revPinta(j); document.getElementById('rv').scrollTop = 0; }); };
+  m.setAttribute('role', 'status');
+  var botones = function () { P.textContent = ''; var b = pasBoton(p.e === 'espera' ? 'Aprobar, ya se ' + (dos ? 'pueden' : 'puede') + ' ir' : 'Aprobar sin esperar el video', 'btn', function () { hace('pasoAprobar', '', b); }); P.appendChild(b); P.appendChild(pasBoton(p.e === 'espera' ? 'Falta algo' : 'Avisarle' + (dos ? 's' : '') + ' que falta algo', 'linkbtn', falta)); P.appendChild(m); };
+  var falta = function () { var l = admEl('label', '¿Qué falta? Se lo mandamos tal cual'), t = admEl('textarea', null, 'pas-t'), b; P.textContent = ''; l.htmlFor = t.id = 'rv-t'; t.rows = 2; t.maxLength = 300; t.value = ''; b = pasBoton('Avisarle' + (dos ? 's' : ''), 'btn', function () { var v = t.value.replace(/\s+/g, ' ').trim(); if (v.length < 3) { m.textContent = 'Escribe qué falta.'; t.focus(); return; } hace('pasoFalta', v, b); }); P.appendChild(l); P.appendChild(t); P.appendChild(b); P.appendChild(pasBoton('Volver', 'linkbtn', botones)); P.appendChild(m); t.focus(); };
+  botones(); return P;
+}
+function revVideo(v, s, cual, ya) {
+  var D = admEl('div', null, 'rv-v'), et = v.q + ', a las ' + pasHora(v.t) + (v.s ? ' · ' + pasDura(v.s) : ''), a, b, m, n = REV.n; if (v.w) { D.appendChild(admEl('p', et + '. Te lo mandaron por WhatsApp, porque no se pudo subir a la app.', 'hint')); return D; }
+  var mb = Math.max(1, Math.round(v.b / 1048576)) + ' MB', pone = function (B, u) {
+    var x = document.createElement('video'), f = subArchivo(B, v.m, 'LimpIA-' + cual + '-' + s.fecha), h = admEl('p', et, 'hint'); x.controls = true; x.playsInline = true; x.preload = 'auto'; x.src = u; D.textContent = ''; D.appendChild(x); D.appendChild(h); revLargo(x);
+    x.addEventListener('error', function () { if (!x.isConnected) return; h.textContent = et + '. Este equipo no puede reproducirlo aquí.'; });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) D.appendChild(pasBoton('Compartir', 'linkbtn', function () { navigator.share({ files: [f] }).catch(function () {}); })); D.appendChild(pasBoton('Descargar', 'linkbtn', function () { subBaja(f); })); D.appendChild(drive());
+  }, drive = function () { a = admEl('a', 'Abrir en Drive', 'linkbtn'); a.href = 'https://drive.google.com/file/d/' + v.f + '/view'; a.target = '_blank'; a.rel = 'noopener'; return a; }, carga = function () {
+    D.textContent = ''; m = admEl('div', null, 'pas-s'); var t = admEl('span'), c = admEl('b', '0%'), q = admEl('div', null, 'pau-b'), i = admEl('i'); t.appendChild(admEl('b', 'Cargando el video, ' + mb)); t.appendChild(c); q.appendChild(i); m.appendChild(t); m.appendChild(q); D.appendChild(m); D.appendChild(drive());
+    revBaja(v, function (x) { c.textContent = i.style.width = Math.round(x * 100) + '%'; }).then(function (B) { if (n !== REV.n) return; REV.U[v.f] = { b: B, u: URL.createObjectURL(B) }; pone(B, REV.U[v.f].u); }, function (e) { if (n !== REV.n) return; D.textContent = ''; D.appendChild(admEl('p', REV_ERR[e.message] || REV_ERR.red, 'lg-msg')); if (e.message !== 'borrado') D.appendChild(pasBoton('Reintentar', 'linkbtn', carga)); });
+  };
+  if (REV.U[v.f]) pone(REV.U[v.f].b, REV.U[v.f].u); else if (ya) carga(); else { b = pasBoton('Ver el video, ' + mb, 'btn', carga); D.appendChild(b); D.appendChild(admEl('p', et, 'hint')); } return D;
+}
+/* Los videos webm no traen su duración: se va al final y se vuelve, para que la barra funcione. */
+function revLargo(x) { x.addEventListener('loadedmetadata', function () { if (x.duration !== Infinity) return; x.addEventListener('timeupdate', function v() { x.removeEventListener('timeupdate', v); x.currentTime = 0; }); x.currentTime = 1e101; }, { once: true }); }
+function revBytes(t) { var s = atob(t), n = s.length, B = new Uint8Array(n), i; for (i = 0; i < n; i++) B[i] = s.charCodeAt(i); return B; }
+async function revBaja(v, av) {
+  var n = Math.ceil(v.b / REV_PIEZA), B = new Array(n), i = 0, hechas = 0, mal = '', uno = async function () { var q, j, z; while (i < n && !mal) { q = i++; j = null; for (z = 0; z < 3 && !(j && j.ok); z++) { j = await revPide({ accion: 'pasoPieza', f: v.f, a: q * REV_PIEZA }); if (!j.ok && /borrado|noexiste|vencido|sesion|datos/.test(j.error)) break; } if (!j.ok) { mal = j.error; return; } B[q] = revBytes(j.d); av(++hechas / n); } };
+  await Promise.all([uno(), uno(), uno()]); if (mal) throw new Error(mal); return new Blob(B, { type: String(v.m || 'video/mp4').split(';')[0] });
+}
+/* En la ficha de cada limpieza y arriba, en Admin. */
+function pasAdmin(s) {
+  var q = s.paso, dos = s.personas > 1, W; if (!q || s.nohecha || !(q.e || q.v1 || q.c || (q.va && Date.now() > s.t - PAS_ANTES))) return null; W = admEl('span', null, 'pas-f');
+  W.appendChild(document.createTextNode(q.e === 'ok' ? 'Aprobada a las ' + pasHora(q.et) : q.e === 'espera' ? 'Terminaron y esperan tu aprobación desde las ' + pasHora(q.et) : q.e === 'falta' ? 'Les pediste: ' + q.m : q.v1 ? 'Con video de llegada. Lista: ' + (q.n ? q.c + ' de ' + q.n : 'sin empezar') : 'Todavía no graban el video de llegada'));
+  if (!dos && /Terminaron/.test(W.textContent)) W.firstChild.data = 'Terminó y espera tu aprobación desde las ' + pasHora(q.et); W.appendChild(pasBoton(q.e === 'espera' ? 'Ver el video y aprobar' : q.e === 'ok' || q.v1 ? 'Ver los videos y la lista' : 'Ver avance', 'linkbtn', function () { revAbre({ id: s.id }); })); return W;
+}
+function pasAviso() {
+  var A = document.getElementById('pas-av'), L = LG.admSv && LG.admSv.ok ? LG.admSv.servicios.filter(function (s) { return s.paso && s.paso.e === 'espera' && !s.nohecha; }) : []; A.textContent = ''; A.hidden = !L.length;
+  L.sort(function (a, b) { return a.paso.et - b.paso.et; }).forEach(function (s) { A.appendChild(admEl('span', 'Esperan tu aprobación desde las ' + pasHora(s.paso.et) + ': ' + s.titulo.replace(/\s*\([^()]*\)\s*$/, ''))); A.appendChild(pasBoton('Revisar', 'linkbtn', function () { revAbre({ id: s.id }); })); });
+}
+(function () {
+  var D = document.getElementById('rv'), t = null; try { t = new URLSearchParams(location.search).get('rev'); } catch (e) {}
+  document.getElementById('rv-x').addEventListener('click', function () { D.close(); });
+  D.addEventListener('close', function () { REV.n++; revOlvida(); document.getElementById('rv-cuerpo').textContent = ''; if (/[?&]rev=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); });
+  if (t) revAbre({ t: t });
+})();
 /* Detalle de una limpieza para el limpiador: se abre desde la notificación, el calendario o el historial. Nunca incluye el contacto del propietario: el servidor no lo envía. */
 function lgDetalle(s, ins) {
   var D = document.getElementById('ld'), f = deClave(s.fecha), C = document.getElementById('ld-cuerpo'), dl = admEl('dl', null, 'bco');
   C.textContent = '';
-  [['Fecha', DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]], ['Horario', s.hora + (s.fin ? ' a ' + s.fin : '')], ['Dirección', s.depto], ['Estacionamiento', s.estac], ['Acceso', s.ent ? '' : s.acceso], [s.ent ? entradaEt(s.ent.t) : 'Llave o clave', s.ent ? s.ent.x : s.pasado || !('ent' in s) || s.llaveEn ? '' : 'Por confirmar'], ['Llave', { yo: 'La tienes tú', martin: 'La tiene Martín. Ponte de acuerdo con él para recibirla', otro: 'La tiene otra persona del equipo. Martín te la hará llegar', par: 'La tiene ' + s.con + ', que va contigo' }[s.llaveEn]], ['Herramientas', s.herr], ['Último huésped', s.huesped], ['Según las fotos', s.fotos], ['Vas con', s.personas > 1 ? s.con || 'Otra persona, por confirmar' : ''], ['Tipo de depto', s.tipo]].forEach(function (x) { if (x[1]) { dl.appendChild(admEl('dt', x[0])); dl.appendChild(admEl('dd', x[1])); } });
+  [['Fecha', DIAS[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]], ['Horario', s.hora + (s.fin ? ' a ' + s.fin : '')], ['Dirección', s.depto], ['Estacionamiento', s.estac], ['Acceso', s.ent ? '' : s.acceso], [s.ent ? entradaEt(s.ent.t) : 'Llave o clave', s.ent ? s.ent.x : s.pasado || !('ent' in s) || s.llaveEn ? '' : 'Por confirmar'], ['Llave', { yo: 'La tienes tú', martin: 'La tiene Martín. Ponte de acuerdo con él para recibirla', otro: 'La tiene otra persona del equipo. Martín te la hará llegar', par: 'La tiene ' + s.con + ', que va contigo' }[s.llaveEn]], ['Herramientas', s.herr], ['Último huésped', s.huesped], ['Según las fotos', s.fotos], ['Aprobación', s.paso && s.paso.e === 'ok' && !pasAbierta(s) ? 'Aprobada a las ' + pasHora(s.paso.et) : ''], ['Vas con', s.personas > 1 ? s.con || 'Otra persona, por confirmar' : ''], ['Tipo de depto', s.tipo]].forEach(function (x) { if (x[1]) { dl.appendChild(admEl('dt', x[0])); dl.appendChild(admEl('dd', x[1])); } });
   var g = admEl('div', null, 'ld-gana'); if (s.nohecha) g = admEl('p', 'No se hizo: ' + s.nohecha, 'nh-t'); else { g.appendChild(admEl('span', s.pasado ? 'Ganaste' : 'Vas a ganar')); g.appendChild(admEl('b', admPesos(s.monto))); }
   var m = admEl('a', 'Abrir en Google Maps', 'btn'); m.href = lgMapaUrl(s.depto); m.target = '_blank'; m.rel = 'noopener';
-  if (ins && !s.pasado) C.appendChild(insVer(true)); // viene del aviso: lo primero que ve son las instrucciones
-  C.appendChild(g); C.appendChild(dl); C.appendChild(m); if (!ins && !s.pasado) C.appendChild(insVer(s.fecha === clave(new Date()))); if (!s.nohecha) C.appendChild(pautaVer(s));
+  var va = pasVa(s), ab = pasAbierta(s); PAS.C = null; PAS.id = s.id;
+  if (ab) { C.appendChild(admEl('p', s.depto, 'pas-l')); C.appendChild(pasVer(s)); } // el día de la limpieza, primero los 3 pasos
+  else if (ins && !s.pasado) C.appendChild(insVer(true)); // viene del aviso: lo primero que ve son las instrucciones
+  C.appendChild(g); C.appendChild(dl); C.appendChild(m); if ((ab || !ins) && !s.pasado) C.appendChild(insVer(!ab && s.fecha === clave(new Date())));
+  if (!s.nohecha && !ab) C.appendChild(va ? pautaVer(s, { M: {}, bloq: true, nota: s.pasado ? '' : 'Se puede marcar desde 90 minutos antes, cuando grabes el video de llegada.' }) : pautaVer(s));
   if (!D.open) D.showModal(); D.scrollTop = 0;
 }
 /* La notificación trae el id de la limpieza. Con la copia local solo se abre si está; el aviso de que ya no está espera los datos nuevos. */
@@ -4541,7 +4920,7 @@ function lgDetallePush(fresco) {
   var D = document.getElementById('ld');
   document.getElementById('ld-x').addEventListener('click', function () { D.close(); });
   D.addEventListener('click', function (e) { if (e.target === D) D.close(); });
-  D.addEventListener('close', function () { if (/[?&]limp=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); });
+  D.addEventListener('close', function () { PAS.C = null; if (/[?&]limp=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); });
   window.addEventListener('hashchange', function () { if (D.open) D.close(); });
   document.getElementById('lg-dias').addEventListener('click', function (e) { var id = e.target.getAttribute('data-det'), s = id && LG.servs.filter(function (x) { return x.id === id; })[0]; if (s) lgDetalle(s); });
 })();
@@ -4566,7 +4945,7 @@ function lgStatsCargar() {
   });
 }
 function lgStatsPintar(j) {
-  LG.st = { resumen: j.resumen, servicios: j.servicios || [], banco: j.banco, ara: j.ara }; bcoAviso(); araPanel(); LG.servs = LG.st.servicios;
+  LG.st = { resumen: j.resumen, servicios: j.servicios || [], banco: j.banco, ara: j.ara, pasos: j.pasos }; bcoAviso(); araPanel(); LG.servs = LG.st.servicios; pasPanel(); pasPinta(); pasSondeo(); subRetoma();
   var r = j.resumen, g = document.getElementById('lg-st-res'); g.textContent = ''; document.getElementById('lg-st-nota').textContent = '';
   [['Limpiezas realizadas', r.hechas], ['Próximas limpiezas', r.proximas], ['Dinero ganado', admPesos(r.montoHecho)], ['Por ganar', admPesos(r.montoProx)]].forEach(function (x) { var c = admEl('div', null, 'adm-s'); c.appendChild(admEl('b', String(x[1]))); c.appendChild(admEl('span', x[0])); g.appendChild(c); });
   lgHistorial(document.getElementById('lg-st-ser'), LG.servs);
